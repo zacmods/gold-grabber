@@ -1,0 +1,14 @@
+; title: Gold Thief
+; hint: That guard just took the gold. Don't let him take it somewhere you can't follow.
+; needs-guards: yes
+                     S
+    @@@@@@@@@@@@@@@@ S
+    @        %     @ S
+     @@@ @@@@@@@@ @  S
+       @ @           S
+       @ @           S
+  & $  @ @           S
+ @@@@@  @            S
+                     S
+@####################@
+@@@@@@@@@@@@@@@@@@@@@@

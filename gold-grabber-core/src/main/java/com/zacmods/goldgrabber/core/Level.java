@@ -15,6 +15,7 @@ import java.util.List;
  *   'H'         ladder       '-'  bar                'X'  trap brick (fall-through)
  *   'S'         hidden ladder (appears once all gold is collected)
  *   '$'         gold         '0'  guard start        '&amp;'  runner start (exactly one)
+ *   '%'         a guard standing on gold (he picks it up straight away)
  * </pre>
  *
  * Lines starting with ';' are comments, except {@code ; key: value} settings: {@code title},
@@ -99,6 +100,10 @@ public final class Level {
                     case 'S' -> t = Tile.HIDDEN_LADDER;
                     case '$' -> gold[y][x] = true;
                     case '0' -> guards.add(new Point(x, y));
+                    case '%' -> {                       // a guard standing on gold: he takes it at once
+                        guards.add(new Point(x, y));
+                        gold[y][x] = true;
+                    }
                     case '&' -> {
                         if (runner != null)
                             throw new IllegalArgumentException(name + ": more than one runner '&'");

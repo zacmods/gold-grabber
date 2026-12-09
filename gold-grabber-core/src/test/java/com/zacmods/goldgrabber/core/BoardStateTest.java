@@ -148,7 +148,7 @@ class BoardStateTest {
 
     @Test
     void holeRefillingCrushesATrappedGuardWhoRespawnsAtTheTop() {
-        Rules slowEscape = new Rules(5, 8, 150, 20, 10_000, 20, 100, 25, 75);
+        Rules slowEscape = new Rules(5, 8, 150, 20, 10_000, 20, 100);
         BoardState b = board(new ClassicBrain(), slowEscape,
                 "        $",
                 "&   0    ",

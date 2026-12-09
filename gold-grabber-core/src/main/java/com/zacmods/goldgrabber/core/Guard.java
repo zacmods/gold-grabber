@@ -19,7 +19,6 @@ public final class Guard extends Actor {
     State state = State.ACTIVE;
     int timer;
     boolean carryingGold;
-    int carryTimer;
     long moveAcc;
     int holeX, holeY;
     int exitDir;

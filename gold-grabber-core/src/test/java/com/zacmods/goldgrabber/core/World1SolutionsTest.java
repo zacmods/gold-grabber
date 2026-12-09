@@ -155,7 +155,31 @@ class World1SolutionsTest {
                 .won();
     }
 
+    @Test
+    void goldThief() {
+        play("w1-11-gold-thief")
+                .go(4)                  // platform gold
+                .go(6)                  // and straight down to the main floor, so he takes the right-hand gap
+                .waitUntil("thief down with the gold", s -> s.guards().get(0).tileY() == 8
+                        && s.guards().get(0).isCarryingGold() && !s.guardFalling(s.guards().get(0)))
+                .waitUntil("thief close", Route.guardWithin(0, 3))
+                .dig(1)
+                .waitUntil("thief trapped", Route.guardTrapped(0))
+                .go(7)                  // the gold popped out on top of his hole
+                .go(21).climb(0)
+                .won();
+    }
+
     // ------------------------------------------------------------------ the puzzles have teeth
+
+    @Test
+    void goldThiefDawdlingLosesTheGoldInThePit() {
+        Route r = play("w1-11-gold-thief").go(4).waitTicks(120);
+        Guard g = r.board().guards().get(0);
+        org.junit.jupiter.api.Assertions.assertTrue(g.tileX() == 8 && g.tileY() == 6 && g.isCarryingGold(),
+                "left on the platform, the thief should carry the gold into the pit\n" + r.board().toAscii());
+    }
+
 
     @Test
     void buryHimDiggingLateDoesNotWork() {

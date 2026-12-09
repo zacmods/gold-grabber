@@ -23,7 +23,8 @@ public final class BuiltInLevels {
             "w1-07-double-dig",
             "w1-08-hidden-door",
             "w1-09-bury-him",
-            "w1-10-bait");
+            "w1-10-bait",
+            "w1-11-gold-thief");
 
     private static List<Level> cache;
 

@@ -264,23 +264,14 @@ public final class BoardState {
         }
     }
 
+    /** Guards pick up gold they walk over and keep it until they're trapped (see {@link #trap}). */
     private void guardGold(Guard g) {
+        if (g.carryingGold) return;
         int tx = g.tileX(), ty = g.tileY();
-        if (!g.carryingGold) {
-            if (gold[ty][tx] && Math.abs(g.offX()) <= 1 && Math.abs(g.offY()) <= 1) {
-                gold[ty][tx] = false;
-                g.carryingGold = true;
-                g.carryTimer = rules.guardCarryMin()
-                        + rng.nextInt(rules.guardCarryMax() - rules.guardCarryMin() + 1);
-                emit(BoardEvent.Type.GUARD_TOOK_GOLD, tx, ty);
-            }
-        } else if (g.carryTimer > 0) {
-            g.carryTimer--;
-        } else if (g.offX() == 0 && g.offY() == 0 && !isFalling(g)
-                && tileAt(tx, ty) == Tile.EMPTY && !gold[ty][tx]) {
-            gold[ty][tx] = true;
-            g.carryingGold = false;
-            emit(BoardEvent.Type.GUARD_DROPPED_GOLD, tx, ty);
+        if (gold[ty][tx] && Math.abs(g.offX()) <= 1 && Math.abs(g.offY()) <= 1) {
+            gold[ty][tx] = false;
+            g.carryingGold = true;
+            emit(BoardEvent.Type.GUARD_TOOK_GOLD, tx, ty);
         }
     }
 
@@ -536,6 +527,11 @@ public final class BoardState {
             if (g != exclude && g.state != Guard.State.DEAD && g.tileX() == x && g.tileY() == y) return g;
         }
         return null;
+    }
+
+    /** Is this guard in the air right now? */
+    public boolean guardFalling(Guard g) {
+        return g.state == Guard.State.ACTIVE && isFalling((Actor) g);
     }
 
     /** Is the runner in the air right now? */

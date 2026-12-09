@@ -13,8 +13,9 @@ package com.zacmods.goldgrabber.core;
  * @param guardPacePercent  guard speed as a percent of the original's pace, where guards share a
  *                          number of moves that grows with how many there are: one or two guards
  *                          each move at half the runner's speed, eight at about 3/8. 100 = original.
- * @param guardCarryMin     shortest time a guard holds gold before it may drop it
- * @param guardCarryMax     longest time a guard holds gold before it may drop it
+ *
+ * <p>Guards pick up gold they walk over and hold it until they're trapped, when it pops out on top
+ * of the hole. (The original dropped it at random times; holding it makes gold-thief puzzles fair.)
  */
 public record Rules(
         int sub,
@@ -23,20 +24,16 @@ public record Rules(
         int holeFillTicks,
         int guardTrapTicks,
         int guardRespawnTicks,
-        int guardPacePercent,
-        int guardCarryMin,
-        int guardCarryMax
+        int guardPacePercent
 ) {
     public Rules {
         if (sub < 3 || sub % 2 == 0) throw new IllegalArgumentException("sub must be odd and >= 3");
         if (guardPacePercent <= 0 || guardPacePercent > 200)
             throw new IllegalArgumentException("guard pace must be 1..200 percent");
-        if (guardCarryMin < 0 || guardCarryMax < guardCarryMin)
-            throw new IllegalArgumentException("bad guard carry range");
     }
 
     /** Starting values chosen to feel close to the 8-bit originals. Tune freely. */
     public static Rules classic() {
-        return new Rules(5, 8, 150, 20, 70, 20, 100, 25, 75);
+        return new Rules(5, 8, 150, 20, 70, 20, 100);
     }
 }

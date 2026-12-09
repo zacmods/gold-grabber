@@ -65,6 +65,7 @@ guard-free completability check skips it; its scripted solution proves it instea
 'H'         ladder        '-'  bar           'X'  trap brick (fall-through)
 'S'         hidden ladder (appears when all gold is collected)
 '$'         gold          '0'  guard         '&'  runner (exactly one)
+'%'         a guard standing on gold (he picks it up at once)
 ```
 
 ## In the world
