@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "goldgrabber",
+	"version": "${version}",
+	"name": "Gold Grabber",
+	"description": "A dig-and-trap puzzle game mode: grab every piece of gold on a board floating in space, digging holes to trap the guards.",
+	"authors": [
+		"ZacMods"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.zacmods.goldgrabber.fabric.GoldGrabber"
+		],
+		"client": [
+			"com.zacmods.goldgrabber.fabric.client.GoldGrabberClient"
+		]
+	},
+	"mixins": [
+		"goldgrabber.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

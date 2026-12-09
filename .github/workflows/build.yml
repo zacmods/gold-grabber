@@ -1,0 +1,107 @@
+name: Build
+
+# Builds the mod on every push to main (and on demand from the Actions tab).
+# The jar is attached to the run as an artifact, and the latest jar, build log
+# and status are also saved to the "builds" branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test
+        id: build
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew build --stacktrace 2>&1 | tee build-log.txt
+
+      - name: Server smoke test
+        id: smoke
+        if: steps.build.outcome == 'success'
+        run: |
+          # Runs a real dedicated server with the mod; SmokeTest.java plays a board and shuts it down.
+          # Starting a server requires accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
+          mkdir -p gold-grabber-fabric/run
+          echo "eula=true" > gold-grabber-fabric/run/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\n' > gold-grabber-fabric/run/server.properties
+          GOLDGRABBER_SMOKE_TEST=1 timeout 900 ./gradlew :gold-grabber-fabric:runServer --args="--nogui" 2>&1 | tee server-log.txt || true
+          grep -E "Gold Grabber smoke test|Mixin|ERROR|Exception|goldgrabber" server-log.txt | head -120 > smoke-summary.txt || true
+          grep -q "\[Gold Grabber smoke test\] PASS" server-log.txt
+          if grep -iE "goldgrabber:" server-log.txt | grep -iE "error|couldn't|failed to (load|parse)"; then exit 1; fi
+
+      - name: API dump (only if .github/inspect.txt lists classes)
+        if: always() && hashFiles('.github/inspect.txt') != ''
+        run: |
+          # Every Minecraft jar Loom downloaded (common, client, merged); each class is read from whichever has it.
+          mc=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
+          cp=$(find ~/.gradle .gradle -name '*.jar' -size +5M 2>/dev/null | grep -i minecraft | grep -v sources | grep -F "/$mc/" | tr '\n' ':')
+          fcp=$(find ~/.gradle -name 'fabric-*.jar' 2>/dev/null | grep -v sources | tr '\n' ':')
+          echo "classpath: $cp" > api-dump.txt
+          while read -r cls; do
+            [ -z "$cls" ] && continue
+            echo "=== $cls" >> api-dump.txt
+            case "$cls" in
+              files:*)
+                # "files:<regex>": list matching file paths inside the jars.
+                for j in $(echo "$cp" | tr ':' ' '); do unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E "${cls#files:}"; done | sort -u >> api-dump.txt ;;
+              cat:*)
+                # "cat:<regex>": print the contents of matching files inside the jars (e.g. vanilla data files).
+                for j in $(echo "$cp" | tr ':' ' '); do
+                  for f in $(unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E "${cls#cat:}" | head -20); do
+                    echo "--- $f" >> api-dump.txt; unzip -p "$j" "$f" >> api-dump.txt 2>/dev/null; echo >> api-dump.txt
+                  done
+                done ;;
+              *)
+                javap -p -cp "$cp:$fcp" "$cls" >> api-dump.txt 2>&1 || true ;;
+            esac
+          done < .github/inspect.txt
+
+      - name: Upload jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-grabber
+          path: |
+            gold-grabber-fabric/build/libs/*.jar
+            build-log.txt
+          if-no-files-found: warn
+
+      - name: Save to builds branch
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.build.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          mkdir -p /tmp/out
+          cp build-log.txt /tmp/out/ 2>/dev/null || true
+          cp api-dump.txt /tmp/out/ 2>/dev/null || true
+          cp server-log.txt smoke-summary.txt /tmp/out/ 2>/dev/null || true
+          cp gold-grabber-fabric/build/libs/*.jar /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out/test-results
+          cp gold-grabber-core/build/test-results/test/*.xml /tmp/out/test-results/ 2>/dev/null || true
+          printf 'commit=%s\noutcome=%s\nsmoke=%s\nrun=%s/%s/actions/runs/%s\n' \
+            "$GITHUB_SHA" "$OUTCOME" "$SMOKE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > /tmp/out/status.txt
+          cd /tmp/out
+          git init -q -b builds
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Build of $GITHUB_SHA: $OUTCOME"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds

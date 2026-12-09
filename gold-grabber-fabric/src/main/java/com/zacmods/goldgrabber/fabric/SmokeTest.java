@@ -1,0 +1,217 @@
+package com.zacmods.goldgrabber.fabric;
+
+import com.zacmods.goldgrabber.core.BoardState;
+import com.zacmods.goldgrabber.core.Guard;
+import com.zacmods.goldgrabber.core.Hole;
+import com.zacmods.goldgrabber.core.Level;
+import com.zacmods.goldgrabber.core.Move;
+import com.zacmods.goldgrabber.core.Runner;
+import com.zacmods.goldgrabber.core.Tile;
+import com.zacmods.goldgrabber.fabric.game.Arena;
+import com.zacmods.goldgrabber.fabric.game.BoardGeometry;
+import com.zacmods.goldgrabber.fabric.game.BoardSession;
+import com.zacmods.goldgrabber.fabric.game.BoardWorld;
+import com.zacmods.goldgrabber.fabric.game.Sessions;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * An end-to-end check that runs only when the environment variable GOLDGRABBER_SMOKE_TEST is set (the
+ * GitHub build does this with a real dedicated server). It plays a small board with nobody watching,
+ * checks every tick that the world matches the game, then shuts the server down.
+ */
+public final class SmokeTest {
+	private static final String PREFIX = "[Gold Grabber smoke test] ";
+	private static final int START = 40;
+	private static final int LIMIT = 1400;
+
+	/**
+	 * The runner digs a hole and waits. The guard walks in late enough that the hole refills on it
+	 * (crushed, respawns at the top), then comes down and catches the runner, so the level restarts.
+	 */
+	private static final Level TEST_LEVEL = Level.parse("smoke", String.join("\n",
+			"            $               ",
+			" &                    0     ",
+			"############################",
+			"@@@@@@@@@@@@@@@@@@@@@@@@@@@@"));
+	private static final int HOLE_X = 2;
+	private static final int HOLE_Y = 2;
+
+	private static int tick;
+	private static boolean finished;
+	private static BoardSession session;
+	private static boolean sawHoleOpen;
+	private static boolean sawFilling;
+	private static boolean sawClosed;
+	private static boolean sawTrapped;
+	private static boolean sawRestart;
+	private static Hole.Phase lastPhase;
+
+	private SmokeTest() {
+	}
+
+	public static void registerIfEnabled() {
+		if (System.getenv("GOLDGRABBER_SMOKE_TEST") == null) return;
+		GoldGrabber.LOGGER.info(PREFIX + "enabled");
+		ServerTickEvents.END_SERVER_TICK.register(SmokeTest::onTick);
+	}
+
+	private static void onTick(MinecraftServer server) {
+		if (finished) return;
+		tick++;
+		try {
+			step(server);
+		} catch (Throwable t) {
+			GoldGrabber.LOGGER.error(PREFIX + "stack trace", t);
+			fail(server, "exception at tick " + tick + ": " + t);
+		}
+	}
+
+	private static void step(MinecraftServer server) {
+		if (tick < START) return;
+		ServerLevel arena = Arena.level(server);
+		check(arena != null, "the arena dimension goldgrabber:space is missing");
+
+		if (tick == START) {
+			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
+			checkBoardMatches(arena);
+			check(count(arena, Mannequin.class) == 1, "expected 1 runner, found " + count(arena, Mannequin.class));
+			check(count(arena, Zombie.class) == 1, "expected 1 guard, found " + count(arena, Zombie.class));
+			check(count(arena, Display.BlockDisplay.class) == 1, "expected 1 gold bar, found "
+					+ count(arena, Display.BlockDisplay.class));
+			pass("board built: blocks, runner, guard and gold are where the game says");
+			session.move(Move.DIG_RIGHT, true);
+			return;
+		}
+
+		BoardState s = session.state();
+		BoardGeometry geo = session.world().geometry();
+		checkActorsMatch(arena, s, geo);
+
+		// The runner's hole: the world must follow its phases exactly.
+		Hole h = s.holeAt(HOLE_X, HOLE_Y);
+		Hole.Phase phase = h == null ? null : h.phase();
+		BlockState block = arena.getBlockState(geo.cell(HOLE_X, HOLE_Y));
+		if (phase == Hole.Phase.OPEN || phase == Hole.Phase.FILLING) {
+			check(block.isAir(), "hole is " + phase + " but the world has " + block);
+			sawHoleOpen = true;
+			if (phase == Hole.Phase.FILLING) sawFilling = true;
+		} else {
+			check(block.is(Blocks.BRICKS), "no open hole, but the world has " + block);
+			if (lastPhase == Hole.Phase.FILLING && s.status() == BoardState.Status.PLAYING) sawClosed = true;
+		}
+		lastPhase = phase;
+		for (Guard g : s.guards()) {
+			if (g.state() == Guard.State.TRAPPED) sawTrapped = true;
+		}
+		if (s.status() == BoardState.Status.LOST) sawRestart = true;
+
+		if (sawHoleOpen && sawFilling && sawClosed && sawTrapped && sawRestart && s.status() == BoardState.Status.PLAYING) {
+			pass("dig, trapped guard, refill, caught and restart all showed up correctly in the world");
+			Sessions.end(session, false);
+			check(count(arena, Entity.class) == 0, "entities left after the board closed: " + count(arena, Entity.class));
+			for (int y = 0; y < geo.height(); y++) {
+				for (int x = 0; x < geo.width(); x++) {
+					check(arena.getBlockState(geo.cell(x, y)).isAir(), "block left at " + geo.cell(x, y).toShortString());
+				}
+			}
+			pass("board removed cleanly");
+			GoldGrabber.LOGGER.info(PREFIX + "PASS");
+			finish(server);
+			return;
+		}
+		if (tick > LIMIT) {
+			fail(server, "timed out: open=" + sawHoleOpen + " filling=" + sawFilling + " closed=" + sawClosed
+					+ " trapped=" + sawTrapped + " restart=" + sawRestart + "\n" + s.toAscii());
+		}
+	}
+
+	private static void checkBoardMatches(ServerLevel arena) {
+		BoardState s = session.state();
+		BoardGeometry geo = session.world().geometry();
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				Tile t = s.tileAt(x, y);
+				BlockState b = arena.getBlockState(geo.cell(x, y));
+				boolean ok = switch (t) {
+					case BRICK, TRAP -> b.is(Blocks.BRICKS);
+					case SOLID -> b.is(Blocks.STONE_BRICKS);
+					case LADDER -> b.is(Blocks.LADDER);
+					case BAR -> !b.isAir();
+					case EMPTY, HIDDEN_LADDER -> b.isAir();
+				};
+				check(ok, "cell " + x + "," + y + " is " + t + " but the world has " + b);
+			}
+		}
+	}
+
+	private static void checkActorsMatch(ServerLevel arena, BoardState s, BoardGeometry geo) {
+		Runner r = s.runner();
+		for (Entity e : tagged(arena)) {
+			if (e instanceof Mannequin m && r.isAlive()) {
+				check(Math.abs(m.getX() - geo.worldX(r.x(1))) < 0.01 && Math.abs(m.getY() - geo.worldY(r.y(1))) < 0.01,
+						"runner entity at " + m.position() + ", game has " + r.x(1) + "," + r.y(1));
+			}
+		}
+		List<Zombie> zombies = new ArrayList<>();
+		for (Entity e : tagged(arena)) {
+			if (e instanceof Zombie z) zombies.add(z);
+		}
+		List<Guard> gs = s.guards();
+		check(zombies.size() == gs.size(), "guard entities " + zombies.size() + " vs " + gs.size());
+		for (Guard g : gs) {
+			if (g.state() == Guard.State.DEAD) continue;
+			boolean found = false;
+			for (Zombie z : zombies) {
+				if (Math.abs(z.getX() - geo.worldX(g.x(1))) < 0.01 && Math.abs(z.getY() - geo.worldY(g.y(1))) < 0.01) {
+					found = true;
+				}
+			}
+			check(found, "no guard entity where the game has guard " + g.id());
+		}
+	}
+
+	private static List<Entity> tagged(ServerLevel arena) {
+		List<Entity> out = new ArrayList<>();
+		for (Entity e : arena.getAllEntities()) {
+			if (e.entityTags().contains(BoardWorld.TAG) && !e.isRemoved()) out.add(e);
+		}
+		return out;
+	}
+
+	private static int count(ServerLevel arena, Class<? extends Entity> type) {
+		int n = 0;
+		for (Entity e : tagged(arena)) {
+			if (type.isInstance(e)) n++;
+		}
+		return n;
+	}
+
+	private static void pass(String what) {
+		GoldGrabber.LOGGER.info(PREFIX + "ok: " + what);
+	}
+
+	private static void check(boolean condition, String message) {
+		if (!condition) throw new IllegalStateException(message);
+	}
+
+	private static void fail(MinecraftServer server, String message) {
+		GoldGrabber.LOGGER.error(PREFIX + "FAIL: " + message);
+		finish(server);
+	}
+
+	private static void finish(MinecraftServer server) {
+		finished = true;
+		server.halt(false);
+	}
+}

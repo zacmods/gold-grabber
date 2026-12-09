@@ -1,0 +1,81 @@
+# Gold Grabber (working title)
+
+A dig-and-trap puzzle game mode for Minecraft Java Edition, as a Fabric mod: grab every piece of
+gold on a board floating in space, dig holes to trap the guards, then climb out the escape ladder.
+A tribute to the classic 8-bit puzzle-platformers and their 3D N64 follow-up.
+
+Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26.4, Loom 1.19, Gradle 9.8.2.
+
+## What's here
+
+| Module | What it is |
+| --- | --- |
+| `gold-grabber-core` | The whole game with no Minecraft code: tiles, digging and refilling holes, falling, ladders, bars, guards, gold, hidden ladders, speed. Unit-tested. |
+| `gold-grabber-playtest` | A desktop window that plays the core, for trying rules and timings without Minecraft. |
+| `gold-grabber-fabric` | The mod: a space dimension, boards built from real blocks, you as a half-size runner with your own skin, half-size helmeted zombies as guards, and an orbiting camera. Packs the core inside its jar. |
+
+## Playing (v0.1)
+
+`/goldgrabber play` (or `/goldgrabber play 2` for level 2) sends you to the space arena. Your view
+becomes a camera around the board; your character on the board wears your skin. `/goldgrabber leave`,
+or Esc twice, puts you back exactly where you were, in the game mode you had.
+
+| Control | Key |
+| --- | --- |
+| Run, climb, drop from a bar | Arrows or WASD |
+| Dig left / right | Z or Q / X or E |
+| Look around the board | Drag with the mouse |
+| Zoom | Scroll |
+| Reset the view | C |
+| Restart / next / previous level | R / N / B |
+| Speed (50% to 150%) | + / - |
+| Leave | Esc twice |
+
+Clearing a level loads the next one; getting caught restarts the level.
+
+## Building
+
+You need **JDK 25**. The first run downloads Gradle, Minecraft and Fabric, so it takes a few minutes.
+
+```
+./gradlew test                              # rule tests
+./gradlew :gold-grabber-playtest:run        # the desktop playtest window
+./gradlew :gold-grabber-fabric:runClient    # Minecraft with the mod
+./gradlew build                             # the mod jar
+```
+
+The jar ends up in `gold-grabber-fabric/build/libs/`. Every push to `main` also builds on GitHub,
+runs the tests and a smoke test on a real dedicated server, and saves the jar and logs to the
+`builds` branch (same setup as Blockfall).
+
+## Levels
+
+Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/levels/`, listed in
+`BuiltInLevels.java`:
+
+```
+' ' or '.'  empty         '#'  brick         '@'  solid (undiggable)
+'H'         ladder        '-'  bar           'X'  trap brick (fall-through)
+'S'         hidden ladder (appears when all gold is collected)
+'$'         gold          '0'  guard         '&'  runner (exactly one)
+```
+
+## In the world
+
+| Board | Minecraft |
+| --- | --- |
+| Brick, trap brick | Bricks |
+| Solid | Stone bricks |
+| Ladder, escape ladder | Ladder |
+| Bar | Chain, sideways |
+| Gold | A small gold bar |
+| Digging | Block-breaking cracks, then the brick pops out |
+| Refilling | A brick growing up from the bottom of the hole |
+| Runner | A half-size mannequin wearing your skin |
+| Guard | A half-size zombie in an iron helmet; holds a gold ingot while carrying gold |
+
+## Next
+
+- Faithful guard AI (the current one is a stand-in)
+- A starfield sky for the arena, and an entry block instead of a command
+- 3D boards (puzzles on several faces), a level editor, multiplayer

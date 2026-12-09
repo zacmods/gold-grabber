@@ -1,0 +1,18 @@
+; First Dig: one gold is sealed under the floor. Dig down to reach it.
+; Collect all 5 gold, then the escape ladder appears on the top floor.
+                   S
+                   S
+         $      0  S
+    ##H##############
+      H
+      H
+  $   H      ---         0
+##########X##   ######H#####
+                      H
+                      H
+                      H   $
+###H########################
+   H          $
+   H         ###
+ $ H    &
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@

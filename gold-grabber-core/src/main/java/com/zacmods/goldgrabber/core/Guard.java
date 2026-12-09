@@ -1,0 +1,35 @@
+package com.zacmods.goldgrabber.core;
+
+/** An enemy. Its movement choices come from a {@link GuardBrain}; everything else is rules. */
+public final class Guard extends Actor {
+    public enum State {
+        /** Walking, climbing or falling under the brain's control. */
+        ACTIVE,
+        /** Stuck in a hole, waiting. Acts as a floor the runner can walk across. */
+        TRAPPED,
+        /** Rising out of its hole. */
+        CLIMBING,
+        /** Stepping sideways off the top of its hole (won't fall back in while doing so). */
+        EXITING,
+        /** Crushed; reappears at the top after a delay. */
+        DEAD
+    }
+
+    final int id;
+    State state = State.ACTIVE;
+    int timer;
+    boolean carryingGold;
+    int carryTimer;
+    int moveAcc;
+    int holeX, holeY;
+    int exitDir;
+
+    Guard(int id, int tileX, int tileY, int sub) {
+        super(tileX, tileY, sub);
+        this.id = id;
+    }
+
+    public int id() { return id; }
+    public State state() { return state; }
+    public boolean isCarryingGold() { return carryingGold; }
+}

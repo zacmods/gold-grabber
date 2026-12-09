@@ -1,0 +1,357 @@
+package com.zacmods.goldgrabber.fabric.game;
+
+import com.mojang.math.Transformation;
+import com.zacmods.goldgrabber.core.BoardEvent;
+import com.zacmods.goldgrabber.core.BoardState;
+import com.zacmods.goldgrabber.core.Guard;
+import com.zacmods.goldgrabber.core.Hole;
+import com.zacmods.goldgrabber.core.Runner;
+import com.zacmods.goldgrabber.core.Tile;
+import com.zacmods.goldgrabber.fabric.mixin.BlockDisplayAccessor;
+import com.zacmods.goldgrabber.fabric.mixin.DisplayAccessor;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Keeps the world in step with a {@link BoardState}: blocks for the terrain, cracks while digging,
+ * a growing brick while a hole refills, little gold bars, and the characters. The board state is
+ * always the truth; this only shows it.
+ */
+public final class BoardWorld {
+	public static final String TAG = "goldgrabber";
+
+	/** No neighbour or shape updates: ladders and chains float without anything behind them. */
+	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+	private static final float ACTOR_SCALE = 0.5f;
+	private static final float YAW_RIGHT = -90f;
+	private static final float YAW_LEFT = 90f;
+	private static final float YAW_AWAY = 180f;
+
+	private final ServerLevel level;
+	private final BoardGeometry geo;
+	private final String slotTag;
+	private final int breakerBase;
+
+	private Mannequin runner;
+	private float runnerYaw;
+	private final List<Zombie> guards = new ArrayList<>();
+	private final List<Float> guardYaw = new ArrayList<>();
+	private final Map<BlockPos, Display.BlockDisplay> gold = new HashMap<>();
+	private final Map<BlockPos, Display.BlockDisplay> fills = new HashMap<>();
+	private final Map<BlockPos, Integer> fillAge = new HashMap<>();
+	private final Map<BlockPos, Integer> cracks = new HashMap<>();
+
+	public BoardWorld(ServerLevel level, BoardGeometry geo, int slot) {
+		this.level = level;
+		this.geo = geo;
+		this.slotTag = TAG + "_" + slot;
+		this.breakerBase = 0x60000000 + slot * 4096;
+	}
+
+	public BoardGeometry geometry() {
+		return geo;
+	}
+
+	// ------------------------------------------------------------------ build and tear down
+
+	/** Puts the whole board into the world. {@code owner} gives the runner its skin (null: default). */
+	public void build(BoardState s, ServerPlayer owner) {
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				level.setBlock(geo.cell(x, y), terrainLook(s, x, y), FLAGS);
+			}
+		}
+
+		runner = new Mannequin(EntityTypes.MANNEQUIN, level);
+		if (owner != null) {
+			runner.setProfile(ResolvableProfile.createResolved(owner.getGameProfile()));
+		}
+		runner.setHideDescription(true);
+		setUpActor(runner);
+		runnerYaw = 0f;
+		place(runner, geo.worldX(s.runner().x(1)), geo.worldY(s.runner().y(1)), runnerYaw);
+		level.addFreshEntity(runner);
+
+		for (Guard g : s.guards()) {
+			Zombie z = new Zombie(EntityTypes.ZOMBIE, level);
+			z.setNoAi(true);
+			z.setPersistenceRequired();
+			z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+			setUpActor(z);
+			place(z, geo.worldX(g.x(1)), geo.worldY(g.y(1)), 0f);
+			level.addFreshEntity(z);
+			guards.add(z);
+			guardYaw.add(0f);
+		}
+		syncGold(s);
+	}
+
+	/** Removes everything this board put into the world. */
+	public void remove() {
+		for (int y = 0; y < geo.height(); y++) {
+			for (int x = 0; x < geo.width(); x++) {
+				BlockPos p = geo.cell(x, y);
+				level.destroyBlockProgress(breakerId(p), p, -1);
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+			}
+		}
+		if (runner != null) runner.discard();
+		runner = null;
+		for (Zombie z : guards) z.discard();
+		guards.clear();
+		guardYaw.clear();
+		gold.values().forEach(Entity::discard);
+		gold.clear();
+		fills.values().forEach(Entity::discard);
+		fills.clear();
+		fillAge.clear();
+		cracks.clear();
+		// Anything left over from a crash or an older board in this slot.
+		List<Entity> strays = new ArrayList<>();
+		for (Entity e : level.getAllEntities()) {
+			if (e.entityTags().contains(slotTag)) strays.add(e);
+		}
+		strays.forEach(Entity::discard);
+	}
+
+	private void setUpActor(LivingEntity e) {
+		e.setNoGravity(true);
+		e.setInvulnerable(true);
+		e.setSilent(true);
+		AttributeInstance scale = e.getAttribute(Attributes.SCALE);
+		if (scale != null) scale.setBaseValue(ACTOR_SCALE);
+		e.addTag(TAG);
+		e.addTag(slotTag);
+	}
+
+	private void place(LivingEntity e, double x, double y, float yaw) {
+		e.setPos(x, y, geo.worldZ());
+		e.setYRot(yaw);
+		e.setYHeadRot(yaw);
+		e.setYBodyRot(yaw);
+	}
+
+	// ------------------------------------------------------------------ every tick
+
+	/** React to what happened during the board ticks just run. */
+	public void apply(BoardState s, List<BoardEvent> events, int fillTicks) {
+		for (BoardEvent ev : events) {
+			BlockPos p = geo.cell(ev.x(), ev.y());
+			switch (ev.type()) {
+				case DIG_STARTED -> sound(p, SoundEvents.GRAVEL_HIT, 0.8f, 1.2f);
+				case DIG_ABORTED -> clearCrack(p);
+				case HOLE_OPENED -> {
+					clearCrack(p);
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+					burst(p, Blocks.BRICKS.defaultBlockState(), 14);
+					sound(p, SoundEvents.GRAVEL_BREAK, 1.0f, 1.0f);
+				}
+				case HOLE_FILLING -> startFill(p, fillTicks);
+				case HOLE_CLOSED -> {
+					Display.BlockDisplay d = fills.remove(p);
+					fillAge.remove(p);
+					if (d != null) d.discard();
+					level.setBlock(p, Blocks.BRICKS.defaultBlockState(), FLAGS);
+					sound(p, SoundEvents.STONE_PLACE, 0.9f, 0.8f);
+				}
+				case GOLD_COLLECTED -> sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 1.1f);
+				case LADDERS_REVEALED -> revealLadders(s);
+				case GUARD_TRAPPED -> sound(p, SoundEvents.ZOMBIE_HURT, 0.7f, 1.6f);
+				case GUARD_KILLED -> {
+					puff(p, 12);
+					sound(p, SoundEvents.ZOMBIE_DEATH, 0.8f, 1.5f);
+				}
+				case GUARD_RESPAWNED -> puff(p, 8);
+				case RUNNER_DIED -> {
+					puff(p, 20);
+					sound(p, SoundEvents.PLAYER_HURT, 1.0f, 1.0f);
+				}
+				case LEVEL_COMPLETE -> sound(p, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
+				default -> { }
+			}
+		}
+	}
+
+	/** Once per server tick: dig cracks, refill animation, gold, characters. */
+	public void tick(BoardState s) {
+		for (Hole h : s.holes()) {
+			if (h.phase() == Hole.Phase.DIGGING) {
+				BlockPos p = geo.cell(h.x(), h.y());
+				int stage = Math.min(9, (int) (h.progress() * 10));
+				Integer old = cracks.put(p, stage);
+				if (old == null || old != stage) level.destroyBlockProgress(breakerId(p), p, stage);
+			}
+		}
+		for (Map.Entry<BlockPos, Display.BlockDisplay> e : fills.entrySet()) {
+			int age = fillAge.merge(e.getKey(), 1, Integer::sum);
+			if (age == 2) {
+				// The client has the flat brick by now; grow it to full height over the refill time.
+				DisplayAccessor d = (DisplayAccessor) e.getValue();
+				d.goldgrabber$setTransformationInterpolationDelay(0);
+				d.goldgrabber$setTransformation(new Transformation(
+						new Vector3f(), new Quaternionf(), new Vector3f(1f, 1f, 1f), new Quaternionf()));
+			}
+		}
+		syncGold(s);
+		syncActors(s);
+	}
+
+	private void syncActors(BoardState s) {
+		Runner r = s.runner();
+		if (runner != null) {
+			runner.setInvisible(!r.isAlive());
+			runnerYaw = facing(s, r.x(1), r.y(1), r.x(0), r.y(0), r.tileX(), r.tileY(), r.facing(), runnerYaw);
+			place(runner, geo.worldX(r.x(1)), geo.worldY(r.y(1)), runnerYaw);
+		}
+		List<Guard> gs = s.guards();
+		for (int i = 0; i < gs.size() && i < guards.size(); i++) {
+			Guard g = gs.get(i);
+			Zombie z = guards.get(i);
+			z.setInvisible(g.state() == Guard.State.DEAD);
+			float yaw = facing(s, g.x(1), g.y(1), g.x(0), g.y(0), g.tileX(), g.tileY(), g.facing(), guardYaw.get(i));
+			guardYaw.set(i, yaw);
+			place(z, geo.worldX(g.x(1)), geo.worldY(g.y(1)), yaw);
+			boolean holding = !z.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
+			if (g.isCarryingGold() != holding) {
+				z.setItemSlot(EquipmentSlot.MAINHAND, g.isCarryingGold() ? new ItemStack(Items.GOLD_INGOT) : ItemStack.EMPTY);
+			}
+		}
+	}
+
+	/** Which way a character looks: along its run, at the ladder while climbing, else as before. */
+	private static float facing(BoardState s, double x, double y, double oldX, double oldY,
+			int tx, int ty, int dir, float previous) {
+		if (x != oldX) return dir < 0 ? YAW_LEFT : YAW_RIGHT;
+		if (y != oldY && s.isLadder(tx, ty)) return YAW_AWAY;
+		return previous;
+	}
+
+	private void syncGold(BoardState s) {
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				BlockPos p = geo.cell(x, y);
+				boolean want = s.hasGold(x, y);
+				Display.BlockDisplay d = gold.get(p);
+				if (want && d == null) {
+					gold.put(p, spawnGold(p));
+				} else if (!want && d != null) {
+					d.discard();
+					gold.remove(p);
+				}
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ pieces
+
+	private BlockState terrainLook(BoardState s, int x, int y) {
+		Tile t = s.tileAt(x, y);
+		return switch (t) {
+			case BRICK, TRAP -> Blocks.BRICKS.defaultBlockState();
+			case SOLID -> Blocks.STONE_BRICKS.defaultBlockState();
+			case LADDER -> ladder();
+			case BAR -> Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+			case HIDDEN_LADDER -> s.laddersRevealed() ? ladder() : Blocks.AIR.defaultBlockState();
+			case EMPTY -> Blocks.AIR.defaultBlockState();
+		};
+	}
+
+	private static BlockState ladder() {
+		return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
+	}
+
+	private void revealLadders(BoardState s) {
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				if (s.tileAt(x, y) == Tile.HIDDEN_LADDER) {
+					BlockPos p = geo.cell(x, y);
+					level.setBlock(p, ladder(), FLAGS);
+					level.sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.6,
+							3, 0.2, 0.3, 0.1, 0.01);
+				}
+			}
+		}
+		sound(geo.cell(s.width() / 2, 0), SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5f, 1.2f);
+	}
+
+	private Display.BlockDisplay spawnGold(BlockPos p) {
+		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+		((BlockDisplayAccessor) d).goldgrabber$setBlockState(Blocks.GOLD_BLOCK.defaultBlockState());
+		((DisplayAccessor) d).goldgrabber$setTransformation(new Transformation(
+				new Vector3f(0.28f, 0.02f, 0.3f), new Quaternionf(), new Vector3f(0.44f, 0.2f, 0.4f), new Quaternionf()));
+		d.setPos(p.getX(), p.getY(), p.getZ());
+		d.addTag(TAG);
+		d.addTag(slotTag);
+		level.addFreshEntity(d);
+		return d;
+	}
+
+	private void startFill(BlockPos p, int fillTicks) {
+		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+		((BlockDisplayAccessor) d).goldgrabber$setBlockState(Blocks.BRICKS.defaultBlockState());
+		DisplayAccessor a = (DisplayAccessor) d;
+		a.goldgrabber$setTransformation(new Transformation(
+				new Vector3f(), new Quaternionf(), new Vector3f(1f, 0.02f, 1f), new Quaternionf()));
+		a.goldgrabber$setTransformationInterpolationDuration(Math.max(1, fillTicks - 2));
+		d.setPos(p.getX(), p.getY(), p.getZ());
+		d.addTag(TAG);
+		d.addTag(slotTag);
+		level.addFreshEntity(d);
+		Display.BlockDisplay old = fills.put(p, d);
+		if (old != null) old.discard();
+		fillAge.put(p, 0);
+	}
+
+	private void clearCrack(BlockPos p) {
+		if (cracks.remove(p) != null) level.destroyBlockProgress(breakerId(p), p, -1);
+	}
+
+	private int breakerId(BlockPos p) {
+		return breakerBase + (p.getY() - geo.bottom()) * 64 + (p.getX() - geo.left());
+	}
+
+	private void burst(BlockPos p, BlockState look, int count) {
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, look),
+				p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.6, count, 0.3, 0.3, 0.2, 0.05);
+	}
+
+	private void puff(BlockPos p, int count) {
+		level.sendParticles(ParticleTypes.POOF, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.6,
+				count, 0.25, 0.3, 0.15, 0.02);
+	}
+
+	private void sound(BlockPos p, SoundEvent sound, float volume, float pitch) {
+		level.playSound(null, p, sound, SoundSource.BLOCKS, volume, pitch);
+	}
+}

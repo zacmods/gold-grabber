@@ -1,0 +1,96 @@
+package com.zacmods.goldgrabber.fabric.net;
+
+import com.zacmods.goldgrabber.fabric.GoldGrabber;
+import com.zacmods.goldgrabber.fabric.game.Sessions;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+/** The three messages between client and server. */
+public final class Net {
+	private Net() {
+	}
+
+	/**
+	 * Server to client: the player has entered a board (active) or left it. The center is the middle of
+	 * the board in world coordinates, so the camera can orbit it.
+	 */
+	public record ViewPayload(boolean active, double cx, double cy, double cz, int width, int height)
+			implements CustomPacketPayload {
+		public static final Type<ViewPayload> TYPE = new Type<>(GoldGrabber.id("view"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ViewPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.BOOL, ViewPayload::active,
+				ByteBufCodecs.DOUBLE, ViewPayload::cx,
+				ByteBufCodecs.DOUBLE, ViewPayload::cy,
+				ByteBufCodecs.DOUBLE, ViewPayload::cz,
+				ByteBufCodecs.VAR_INT, ViewPayload::width,
+				ByteBufCodecs.VAR_INT, ViewPayload::height,
+				ViewPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server to client: what the on-screen bar shows. */
+	public record HudPayload(String levelName, int levelNumber, int levelCount, int goldLeft, int speed, String status)
+			implements CustomPacketPayload {
+		public static final Type<HudPayload> TYPE = new Type<>(GoldGrabber.id("hud"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, HudPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8, HudPayload::levelName,
+				ByteBufCodecs.VAR_INT, HudPayload::levelNumber,
+				ByteBufCodecs.VAR_INT, HudPayload::levelCount,
+				ByteBufCodecs.VAR_INT, HudPayload::goldLeft,
+				ByteBufCodecs.VAR_INT, HudPayload::speed,
+				ByteBufCodecs.STRING_UTF8, HudPayload::status,
+				HudPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Client to server: a key went down or up. For {@link #MOVE}, value is a
+	 * {@link com.zacmods.goldgrabber.core.Move} ordinal; for {@link #ACTION}, one of the action codes.
+	 * The server checks everything itself.
+	 */
+	public record ControlPayload(int kind, int value, boolean pressed) implements CustomPacketPayload {
+		public static final int MOVE = 0;
+		public static final int ACTION = 1;
+
+		public static final int LEAVE = 0;
+		public static final int RESTART = 1;
+		public static final int NEXT = 2;
+		public static final int PREVIOUS = 3;
+		public static final int FASTER = 4;
+		public static final int SLOWER = 5;
+		/** The screen lost focus: let go of every held key. */
+		public static final int RELEASE_ALL = 6;
+
+		public static final Type<ControlPayload> TYPE = new Type<>(GoldGrabber.id("control"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ControlPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, ControlPayload::kind,
+				ByteBufCodecs.VAR_INT, ControlPayload::value,
+				ByteBufCodecs.BOOL, ControlPayload::pressed,
+				ControlPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	public static void initialize() {
+		PayloadTypeRegistry.clientboundPlay().register(ViewPayload.TYPE, ViewPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(HudPayload.TYPE, HudPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ControlPayload.TYPE, ControlPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ControlPayload.TYPE,
+				(payload, context) -> Sessions.control(context.player(), payload));
+	}
+}
