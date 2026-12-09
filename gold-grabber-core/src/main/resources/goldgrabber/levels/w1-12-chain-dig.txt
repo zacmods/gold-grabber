@@ -1,0 +1,10 @@
+; title: Chain Dig
+; hint: Two guards in a line. One hole won't stop them both.
+                       S
+                       S
+                       S
+                       S
+                       S
+  &             00    $S
+@@@@@@######@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

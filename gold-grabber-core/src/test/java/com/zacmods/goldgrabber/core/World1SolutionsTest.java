@@ -170,7 +170,55 @@ class World1SolutionsTest {
                 .won();
     }
 
+    @Test
+    void chainDig() {
+        java.util.function.Predicate<BoardState> allTrapped = s -> s.guards().stream()
+                .allMatch(g -> g.state() == Guard.State.TRAPPED);
+        play("w1-12-chain-dig")
+                .go(8).dig(1)           // first hole, furthest out
+                .go(7).dig(1)           // step back, second hole beside it
+                .waitUntil("both trapped", allTrapped)
+                .go(22)                 // across both heads to the gold
+                .go(23).climb(0)
+                .won();
+    }
+
+    @Test
+    void theGauntlet() {
+        play("w1-13-the-gauntlet")
+                // Top floor: bury the guard, or he follows you down into the vault.
+                .go(2).dig(1)
+                .waitUntil("top guard buried", s -> s.guards().get(0).state() == Guard.State.DEAD)
+                .waitUntil("top guard in the cage", s -> s.guards().get(0).state() == Guard.State.ACTIVE)
+                .go(20)                 // top gold
+                .go(24).climb(8)        // down to the middle floor
+                .go(18)                 // middle gold, right of the hidden door
+                .go(12).land()          // the hidden door: into the vault
+                .go(10)                 // vault gold
+                .go(12).dig(1)          // double dig out of the vault
+                .go(11).dig(1)
+                .go(12).dig(1)
+                .go(13)                 // into the bottom corridor
+                .dig(1)                 // dig at once: bury the second guard too
+                .go(3)                  // last gold
+                .waitUntil("bottom guard buried", s -> s.guards().get(1).state() == Guard.State.DEAD)
+                .go(27).climb(0)
+                .won();
+    }
+
     // ------------------------------------------------------------------ the puzzles have teeth
+
+    @Test
+    void chainDigOneHoleIsNotEnough() {
+        Route r = play("w1-12-chain-dig").go(8).dig(1);
+        try {
+            r.waitTicks(400);
+        } catch (Route.Failed caught) {
+            return;   // the second guard walked over the first and caught the runner
+        }
+        org.junit.jupiter.api.Assertions.fail("with one hole the runner should have been caught\n" + r.board().toAscii());
+    }
+
 
     @Test
     void goldThiefDawdlingLosesTheGoldInThePit() {
