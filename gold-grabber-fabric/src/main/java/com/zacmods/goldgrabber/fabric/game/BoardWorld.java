@@ -38,6 +38,7 @@ import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -197,7 +198,7 @@ public final class BoardWorld {
 			BlockPos p = geo.cell(ev.x(), ev.y());
 			switch (ev.type()) {
 				case DIG_STARTED -> {
-					if (runner != null) runner.swing(InteractionHand.MAIN_HAND);   // swing the shovel
+					if (runner != null) runner.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);   // swing the shovel
 					sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6f, 0.7f);
 				}
 				case DIG_ABORTED -> clearCrack(p);
