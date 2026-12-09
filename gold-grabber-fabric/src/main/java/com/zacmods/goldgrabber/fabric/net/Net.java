@@ -4,6 +4,7 @@ import com.zacmods.goldgrabber.fabric.GoldGrabber;
 import com.zacmods.goldgrabber.fabric.game.Sessions;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -86,9 +87,36 @@ public final class Net {
 		}
 	}
 
+	/** One board character's exact position this tick (entity id, world position, facing). */
+	public record ActorPos(int id, double x, double y, double z, float yaw) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, ActorPos> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, ActorPos::id,
+				ByteBufCodecs.DOUBLE, ActorPos::x,
+				ByteBufCodecs.DOUBLE, ActorPos::y,
+				ByteBufCodecs.DOUBLE, ActorPos::z,
+				ByteBufCodecs.FLOAT, ActorPos::yaw,
+				ActorPos::new);
+	}
+
+	/**
+	 * Server to client, every tick while playing: where the runner and guards are. The client moves
+	 * them itself (see BoardInterpolation), in whatever motion style the player picked.
+	 */
+	public record ActorsPayload(List<ActorPos> actors) implements CustomPacketPayload {
+		public static final Type<ActorsPayload> TYPE = new Type<>(GoldGrabber.id("actors"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ActorsPayload> CODEC =
+				ActorPos.CODEC.apply(ByteBufCodecs.list()).map(ActorsPayload::new, ActorsPayload::actors);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void initialize() {
 		PayloadTypeRegistry.clientboundPlay().register(ViewPayload.TYPE, ViewPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HudPayload.TYPE, HudPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ActorsPayload.TYPE, ActorsPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ControlPayload.TYPE, ControlPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ControlPayload.TYPE,
 				(payload, context) -> Sessions.control(context.player(), payload));

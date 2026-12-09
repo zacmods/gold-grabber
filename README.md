@@ -29,6 +29,7 @@ or Esc twice, puts you back exactly where you were, in the game mode you had.
 | Reset the view | C |
 | Restart / next / previous level | R / N / B |
 | Speed (50% to 150%) | + / - |
+| Motion style: smooth, quarter steps, half steps, full tiles | M |
 | Leave | Esc twice |
 
 Clearing a level loads the next one; getting caught restarts the level.
@@ -71,7 +72,7 @@ Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/level
 | Gold | A small gold bar |
 | Digging | Block-breaking cracks, then the brick pops out |
 | Refilling | A brick growing up from the bottom of the hole |
-| Runner | A half-size mannequin wearing your skin |
+| Runner | A half-size mannequin wearing your skin. The server sends the characters' exact positions every tick and your client draws them in the motion style you pick (M) |
 | Guard | Thinks like the original's guards (see `ClassicBrain`), at the original's pace: half your speed alone, slower in a crowd. A half-size figure in the zombie skin and an iron helmet (a mannequin, so Peaceful worlds don't delete it); holds a gold ingot while carrying gold |
 
 ## Next

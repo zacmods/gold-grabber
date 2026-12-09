@@ -21,6 +21,7 @@ import net.minecraft.util.Util;
  *   Arrows / WASD   run and climb        Z or Q   dig left      X or E   dig right
  *   Mouse drag      look around the board          Scroll       zoom      C   reset view
  *   R  restart      N / B  next / previous level   + / -  speed      Esc twice  leave
+ *   M  motion style (smooth, quarter steps, half steps, full tiles)
  * </pre>
  */
 public class BoardScreen extends Screen {
@@ -34,6 +35,7 @@ public class BoardScreen extends Screen {
 	private boolean dragging;
 	private double lastX, lastY;
 	private long leaveArmedAt;
+	private long motionShownAt;
 
 	public BoardScreen() {
 		super(Component.literal("Gold Grabber"));
@@ -83,6 +85,9 @@ public class BoardScreen extends Screen {
 			action(Net.ControlPayload.SLOWER);
 		} else if (key == InputConstants.KEY_C) {
 			BoardCamera.reset();
+		} else if (key == InputConstants.KEY_M) {
+			ClientBoard.motion = ClientBoard.motion.next();
+			motionShownAt = Util.getMillis();
 		} else {
 			return super.keyPressed(event);
 		}
@@ -183,7 +188,10 @@ public class BoardScreen extends Screen {
 		}
 		String help = Util.getMillis() - leaveArmedAt < LEAVE_WINDOW_MS
 				? "Press Esc again to leave the board"
-				: "Arrows/WASD move   Z/X dig   drag to look   scroll zoom   C reset view   R restart   N next   +/- speed   Esc leave";
+				: "Arrows/WASD move   Z/X dig   drag look   scroll zoom   C view   R restart   N next   +/- speed   M motion   Esc leave";
+		if (Util.getMillis() - motionShownAt < LEAVE_WINDOW_MS) {
+			graphics.centeredText(font, Component.literal("Motion: " + ClientBoard.motion.label), width / 2, 26, TEXT);
+		}
 		graphics.text(font, help, 8, barTop + 15, DIM, false);
 	}
 }

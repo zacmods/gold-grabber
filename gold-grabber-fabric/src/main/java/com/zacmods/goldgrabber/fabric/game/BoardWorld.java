@@ -12,6 +12,7 @@ import com.zacmods.goldgrabber.core.Tile;
 import com.zacmods.goldgrabber.fabric.mixin.BlockDisplayAccessor;
 import com.zacmods.goldgrabber.fabric.mixin.DisplayAccessor;
 import com.zacmods.goldgrabber.fabric.mixin.MannequinAccessor;
+import com.zacmods.goldgrabber.fabric.net.Net;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -218,9 +219,9 @@ public final class BoardWorld {
 	}
 
 	/**
-	 * Once per server tick: dig cracks, refill animation, gold, characters. Characters are shown at
-	 * the center of the tile they're in, so they hop a block at a time like the 8-bit originals
-	 * instead of sliding; the game underneath still moves them in small steps.
+	 * Once per server tick: dig cracks, refill animation, gold, characters. The player's client is
+	 * also sent the characters' exact positions every tick (see {@link #actorPositions()}), and moves
+	 * them on screen in the motion style the player chose.
 	 */
 	public void tick(BoardState s) {
 		for (Hole h : s.holes()) {
@@ -245,12 +246,27 @@ public final class BoardWorld {
 		syncActors(s);
 	}
 
+	/** Where every visible character is right now, for the player's client. */
+	public List<Net.ActorPos> actorPositions() {
+		List<Net.ActorPos> out = new ArrayList<>();
+		if (runner != null && !runner.isInvisible()) out.add(pos(runner, runnerYaw));
+		for (int i = 0; i < guards.size(); i++) {
+			Mannequin g = guards.get(i);
+			if (!g.isInvisible()) out.add(pos(g, guardYaw.get(i)));
+		}
+		return out;
+	}
+
+	private static Net.ActorPos pos(Entity e, float yaw) {
+		return new Net.ActorPos(e.getId(), e.getX(), e.getY(), e.getZ(), yaw);
+	}
+
 	private void syncActors(BoardState s) {
 		Runner r = s.runner();
 		if (runner != null) {
 			runner.setInvisible(!r.isAlive());
 			runnerYaw = facing(s, r.x(1), r.y(1), r.x(0), r.y(0), r.tileX(), r.tileY(), r.facing(), runnerYaw);
-			place(runner, geo.worldX(r.tileX()), geo.worldY(r.tileY()), runnerYaw);
+			place(runner, geo.worldX(r.x(1)), geo.worldY(r.y(1)), runnerYaw);
 		}
 		List<Guard> gs = s.guards();
 		for (int i = 0; i < gs.size() && i < guards.size(); i++) {
@@ -259,7 +275,7 @@ public final class BoardWorld {
 			z.setInvisible(g.state() == Guard.State.DEAD);
 			float yaw = facing(s, g.x(1), g.y(1), g.x(0), g.y(0), g.tileX(), g.tileY(), g.facing(), guardYaw.get(i));
 			guardYaw.set(i, yaw);
-			place(z, geo.worldX(g.tileX()), geo.worldY(g.tileY()), yaw);
+			place(z, geo.worldX(g.x(1)), geo.worldY(g.y(1)), yaw);
 			boolean holding = !z.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
 			if (g.isCarryingGold() != holding) {
 				z.setItemSlot(EquipmentSlot.MAINHAND, g.isCarryingGold() ? new ItemStack(Items.GOLD_INGOT) : ItemStack.EMPTY);

@@ -174,8 +174,8 @@ public final class SmokeTest {
 		Runner r = s.runner();
 		for (Entity e : tagged(arena)) {
 			if (e instanceof Mannequin m && e.entityTags().contains(BoardWorld.RUNNER_TAG) && r.isAlive()) {
-				check(Math.abs(m.getX() - geo.worldX(r.tileX())) < 0.01 && Math.abs(m.getY() - geo.worldY(r.tileY())) < 0.01,
-						"runner entity at " + m.position() + ", game has tile " + r.tileX() + "," + r.tileY());
+				check(Math.abs(m.getX() - geo.worldX(r.x(1))) < 0.01 && Math.abs(m.getY() - geo.worldY(r.y(1))) < 0.01,
+						"runner entity at " + m.position() + ", game has " + r.x(1) + "," + r.y(1));
 			}
 		}
 		List<Entity> zombies = new ArrayList<>();
@@ -188,7 +188,7 @@ public final class SmokeTest {
 			if (g.state() == Guard.State.DEAD) continue;
 			boolean found = false;
 			for (Entity z : zombies) {
-				if (Math.abs(z.getX() - geo.worldX(g.tileX())) < 0.01 && Math.abs(z.getY() - geo.worldY(g.tileY())) < 0.01) {
+				if (Math.abs(z.getX() - geo.worldX(g.x(1))) < 0.01 && Math.abs(z.getY() - geo.worldY(g.y(1))) < 0.01) {
 					found = true;
 				}
 			}

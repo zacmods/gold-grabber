@@ -100,6 +100,7 @@ public final class BoardSession {
 				}
 			}
 			world.tick(state);
+			sendActors();
 			sendHud();
 			return;
 		}
@@ -112,7 +113,13 @@ public final class BoardSession {
 			world.apply(state, events, fillServerTicks());
 		}
 		world.tick(state);
+		sendActors();
 		sendHud();
+	}
+
+	private void sendActors() {
+		if (player == null || !ServerPlayNetworking.canSend(player, Net.ActorsPayload.TYPE)) return;
+		ServerPlayNetworking.send(player, new Net.ActorsPayload(world.actorPositions()));
 	}
 
 	/** How long the refill takes in server ticks at the current speed. */
