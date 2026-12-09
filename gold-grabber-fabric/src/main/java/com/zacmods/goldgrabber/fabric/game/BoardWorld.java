@@ -55,9 +55,12 @@ public final class BoardWorld {
 	public static final String TAG = "goldgrabber";
 	public static final String RUNNER_TAG = "goldgrabber_runner";
 	public static final String GUARD_TAG = "goldgrabber_guard";
-	/** Guards are mannequins wearing the zombie skin: they look like zombies but, unlike real
-	 *  hostile mobs, aren't deleted when the world is on Peaceful. */
-	private static final String GUARD_SKIN = "{\"texture\":\"minecraft:entity/zombie/zombie\"}";
+	/**
+	 * Guards are mannequins (unlike real hostile mobs, Peaceful doesn't delete them) wearing the
+	 * mod's own zombie-guard skin, assets/goldgrabber/textures/entity/guard.png: a full player-layout
+	 * skin. (The vanilla zombie texture leaves the player model's left leg blank.)
+	 */
+	private static final String GUARD_SKIN = "{\"texture\":\"goldgrabber:entity/guard\"}";
 
 	/** No neighbour or shape updates: ladders and chains float without anything behind them. */
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
