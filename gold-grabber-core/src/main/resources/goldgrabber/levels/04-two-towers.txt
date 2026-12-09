@@ -1,0 +1,18 @@
+; Two Towers: three guards and two ladders. Use the gap in the upper floor
+; to drop away from them, and dig to trap them on the ladders' landings.
+             S
+             S  $   0
+   ###H##############H###
+      H              H
+ $    H              H    $
+######H#####    #####H######
+      H              H
+      H              H
+   0  H      $       H  0
+   ###H##############H###
+      H              H
+      H              H
+  $   H              H   $
+######H##############H######
+      H   &      $   H
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@

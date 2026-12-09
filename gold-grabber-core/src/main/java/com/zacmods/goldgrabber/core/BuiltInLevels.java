@@ -14,7 +14,11 @@ import java.util.List;
 public final class BuiltInLevels {
     public static final List<String> NAMES = List.of(
             "01-first-dig",
-            "02-trap-practice");
+            "02-trap-practice",
+            "03-bar-crossing",
+            "04-two-towers",
+            "05-dig-deep",
+            "06-trapdoors");
 
     private static List<Level> cache;
 

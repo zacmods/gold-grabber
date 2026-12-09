@@ -9,7 +9,7 @@ public final class ClientBoard {
 	public static int width, height;
 	public static Net.HudPayload hud;
 	/** Picked with M while playing; kept for the rest of the session. */
-	public static MotionStyle motion = MotionStyle.HALF;
+	public static MotionStyle motion = MotionStyle.SMOOTH;
 
 	private ClientBoard() {
 	}
