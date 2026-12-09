@@ -1,4 +1,0 @@
-code:net.minecraft.world.entity.InterpolationHandler
-net.minecraft.world.entity.PositionPath
-files:.*PositionPath.*\.class$
-code:net.minecraft.client.multiplayer.ClientPacketListener
