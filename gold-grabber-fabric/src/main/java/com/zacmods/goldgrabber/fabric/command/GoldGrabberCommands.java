@@ -1,6 +1,6 @@
 package com.zacmods.goldgrabber.fabric.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.zacmods.goldgrabber.core.BuiltInLevels;
@@ -27,14 +27,18 @@ public final class GoldGrabberCommands {
 	}
 
 	public static void register() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-				Commands.literal("goldgrabber")
-						.then(Commands.literal("play")
-								.executes(c -> play(c, 1))
-								.then(Commands.argument("level", IntegerArgumentType.integer(1))
-										.executes(c -> play(c, IntegerArgumentType.getInteger(c, "level")))))
-						.then(Commands.literal("leave").executes(GoldGrabberCommands::leave))
-						.then(Commands.literal("levels").executes(GoldGrabberCommands::levels))));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			// One word per level number: 26.4 no longer accepts Brigadier's plain number argument.
+			LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal("play").executes(c -> play(c, 1));
+			for (int i = 1; i <= BuiltInLevels.all().size(); i++) {
+				int number = i;
+				play.then(Commands.literal(Integer.toString(number)).executes(c -> play(c, number)));
+			}
+			dispatcher.register(Commands.literal("goldgrabber")
+					.then(play)
+					.then(Commands.literal("leave").executes(GoldGrabberCommands::leave))
+					.then(Commands.literal("levels").executes(GoldGrabberCommands::levels)));
+		});
 	}
 
 	private static int play(CommandContext<CommandSourceStack> c, int number) throws CommandSyntaxException {
