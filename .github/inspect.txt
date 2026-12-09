@@ -1,4 +1,0 @@
-cat:^data/minecraft/timeline/(day|moon)\.json$
-files:.*EnvironmentAttributes.*\.class$
-files:.*/attribute/.*\.class$
-cat:^data/minecraft/tags/timeline/.*\.json$
