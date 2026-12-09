@@ -71,13 +71,13 @@ guard-free completability check skips it; its scripted solution proves it instea
 
 | Board | Minecraft |
 | --- | --- |
-| Brick, trap brick | Bricks |
-| Solid | Stone bricks |
+| Diggable ground (`#`), trap block (`X`) | Dirt, with grass on top where it's open to the sky; the runner digs it with an iron shovel. A trap looks exactly like dirt |
+| Solid (`@`) | Stone: the shovel can't touch it (a pickaxe item will break it later) |
 | Ladder, escape ladder | Ladder |
 | Bar | Chain, sideways |
 | Gold | A small gold bar |
-| Digging | Block-breaking cracks, then the brick pops out |
-| Refilling | A brick growing up from the bottom of the hole |
+| Digging | The runner swings the shovel, the block cracks, then pops out |
+| Refilling | Dirt growing up from the bottom of the hole |
 | Runner | A half-size mannequin wearing your skin. The server sends the characters' exact positions every tick and your client draws them in the motion style you pick (M) |
 | Guard | Thinks like the original's guards (see `ClassicBrain`), at the original's pace: half your speed alone, slower in a crowd. A half-size figure in the zombie skin and an iron helmet (a mannequin, so Peaceful worlds don't delete it); holds a gold ingot while carrying gold |
 

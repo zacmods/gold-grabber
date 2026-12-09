@@ -176,8 +176,9 @@ public final class Playtest extends JPanel {
 
     private static final Color SKY_TOP = new Color(0x0b0f1e);
     private static final Color SKY_BOTTOM = new Color(0x1b1438);
-    private static final Color BRICK = new Color(0xb5562b);
-    private static final Color MORTAR = new Color(0x6e2f14);
+    private static final Color BRICK = new Color(0x866043);   // dirt
+    private static final Color MORTAR = new Color(0x5c3f2a);  // darker dirt specks
+    private static final Color GRASS = new Color(0x5f9f35);
     private static final Color SOLID = new Color(0x6b6f7a);
     private static final Color SOLID_HI = new Color(0x9499a6);
     private static final Color LADDER = new Color(0xd9b26f);
@@ -232,9 +233,14 @@ public final class Playtest extends JPanel {
         int px = x * T, py = y * T;
         Tile t = b.tileAt(x, y);
         Hole hole = b.holeAt(x, y);
+        Tile above = y == 0 ? Tile.EMPTY : b.tileAt(x, y - 1);
+        boolean grassy = above != Tile.BRICK && above != Tile.TRAP && above != Tile.SOLID;
         switch (t) {
             case BRICK -> {
-                if (hole == null) drawBrick(g, px, py, 0, T);
+                if (hole == null) {
+                    drawBrick(g, px, py, 0, T);
+                    if (grassy) grassTop(g, px, py);
+                }
                 else switch (hole.phase()) {
                     case DIGGING -> {
                         int gone = (int) Math.round(hole.progress() * T);
@@ -250,6 +256,7 @@ public final class Playtest extends JPanel {
             }
             case TRAP -> {
                 drawBrick(g, px, py, 0, T);
+                if (grassy) grassTop(g, px, py);
                 if (secrets) outlineSecret(g, px, py);
             }
             case SOLID -> {
@@ -284,11 +291,17 @@ public final class Playtest extends JPanel {
         g.setColor(BRICK);
         g.fillRect(px, py, T, T);
         g.setColor(MORTAR);
-        g.fillRect(px, py + T / 2 - 1, T, 2);
-        g.fillRect(px, py + T - 2, T, 2);
-        g.fillRect(px + T / 2 - 1, py, 2, T / 2);
-        g.fillRect(px, py + T / 2, 2, T / 2);
+        for (int i = 0; i < 9; i++) {                 // fixed speckle pattern
+            int sx = (i * 11 + 5) % (T - 4), sy = (i * 7 + 3) % (T - 4);
+            g.fillRect(px + 2 + sx, py + 2 + sy, 3, 3);
+        }
         g.setClip(clip);
+    }
+
+    private static void grassTop(Graphics2D g, int px, int py) {
+        g.setColor(GRASS);
+        g.fillRect(px, py, T, 6);
+        for (int i = 0; i < T; i += 4) g.fillRect(px + i, py + 6, 2, 2 + (i * 5 % 3));
     }
 
     private static void drawPit(Graphics2D g, int px, int py) {

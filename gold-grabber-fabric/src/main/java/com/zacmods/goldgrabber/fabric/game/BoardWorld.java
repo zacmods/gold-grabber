@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -116,6 +117,7 @@ public final class BoardWorld {
 			((MannequinAccessor) runner).goldgrabber$setProfile(ResolvableProfile.createResolved(owner.getGameProfile()));
 		}
 		((MannequinAccessor) runner).goldgrabber$setHideDescription(true);
+		runner.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SHOVEL));
 		setUpActor(runner);
 		runner.addTag(RUNNER_TAG);
 		runnerYaw = 0f;
@@ -194,22 +196,26 @@ public final class BoardWorld {
 		for (BoardEvent ev : events) {
 			BlockPos p = geo.cell(ev.x(), ev.y());
 			switch (ev.type()) {
-				case DIG_STARTED -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6f, 0.7f);
+				case DIG_STARTED -> {
+					if (runner != null) runner.swing(InteractionHand.MAIN_HAND);   // swing the shovel
+					sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6f, 0.7f);
+				}
 				case DIG_ABORTED -> clearCrack(p);
 				case HOLE_OPENED -> {
 					clearCrack(p);
-					// The vanilla block-break effect: brick particles and the brick's own break sound.
-					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(Blocks.BRICKS.defaultBlockState()));
+					// The vanilla block-break effect: the block's own particles and break sound.
+					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(level.getBlockState(p)));
 					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
 				}
-				case HOLE_FILLING -> startFill(p, fillTicks);
+				case HOLE_FILLING -> startFill(p, diggableLook(s, ev.x(), ev.y()), fillTicks);
 				case HOLE_CLOSED -> {
 					Display.BlockDisplay d = fills.remove(p);
 					fillAge.remove(p);
 					if (d != null) d.discard();
-					level.setBlock(p, Blocks.BRICKS.defaultBlockState(), FLAGS);
+					BlockState look = diggableLook(s, ev.x(), ev.y());
+					level.setBlock(p, look, FLAGS);
 					sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.9f, 0.8f);
-					burst(p, Blocks.BRICKS.defaultBlockState(), 6);
+					burst(p, look, 6);
 				}
 				case GOLD_COLLECTED -> sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 1.1f);
 				case LADDERS_REVEALED -> revealLadders(s);
@@ -332,13 +338,23 @@ public final class BoardWorld {
 	private BlockState terrainLook(BoardState s, int x, int y) {
 		Tile t = s.tileAt(x, y);
 		return switch (t) {
-			case BRICK, TRAP -> Blocks.BRICKS.defaultBlockState();
-			case SOLID -> Blocks.STONE_BRICKS.defaultBlockState();
+			case BRICK, TRAP -> diggableLook(s, x, y);   // a trap looks exactly like dirt
+			case SOLID -> Blocks.STONE.defaultBlockState();
 			case LADDER -> ladder();
 			case BAR -> Blocks.AIR.defaultBlockState();   // drawn by a display near the top of the cell
 			case HIDDEN_LADDER -> s.laddersRevealed() ? ladder() : Blocks.AIR.defaultBlockState();
 			case EMPTY -> Blocks.AIR.defaultBlockState();
 		};
+	}
+
+	/**
+	 * Diggable ground is dirt, with grass on top where it's open to the sky: the runner digs it with
+	 * a shovel. Stone is what the shovel can't touch (a pickaxe item will break it later).
+	 */
+	private static BlockState diggableLook(BoardState s, int x, int y) {
+		Tile above = y == 0 ? Tile.EMPTY : s.tileAt(x, y - 1);
+		boolean covered = above == Tile.BRICK || above == Tile.TRAP || above == Tile.SOLID;
+		return covered ? Blocks.DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
 	}
 
 	private static BlockState ladder() {
@@ -388,9 +404,9 @@ public final class BoardWorld {
 		return d;
 	}
 
-	private void startFill(BlockPos p, int fillTicks) {
+	private void startFill(BlockPos p, BlockState look, int fillTicks) {
 		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
-		((BlockDisplayAccessor) d).goldgrabber$setBlockState(Blocks.BRICKS.defaultBlockState());
+		((BlockDisplayAccessor) d).goldgrabber$setBlockState(look);
 		DisplayAccessor a = (DisplayAccessor) d;
 		a.goldgrabber$setTransformation(new Transformation(
 				new Vector3f(), new Quaternionf(), new Vector3f(1f, 0.02f, 1f), new Quaternionf()));

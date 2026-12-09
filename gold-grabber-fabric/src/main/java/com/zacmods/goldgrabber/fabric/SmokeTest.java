@@ -121,7 +121,7 @@ public final class SmokeTest {
 			sawHoleOpen = true;
 			if (phase == Hole.Phase.FILLING) sawFilling = true;
 		} else {
-			check(block.is(Blocks.BRICKS), "no open hole, but the world has " + block);
+			check(diggable(block), "no open hole, but the world has " + block);
 			if (lastPhase == Hole.Phase.FILLING && s.status() == BoardState.Status.PLAYING) sawClosed = true;
 		}
 		lastPhase = phase;
@@ -159,8 +159,8 @@ public final class SmokeTest {
 				Tile t = s.tileAt(x, y);
 				BlockState b = arena.getBlockState(geo.cell(x, y));
 				boolean ok = switch (t) {
-					case BRICK, TRAP -> b.is(Blocks.BRICKS);
-					case SOLID -> b.is(Blocks.STONE_BRICKS);
+					case BRICK, TRAP -> diggable(b);
+					case SOLID -> b.is(Blocks.STONE);
 					case LADDER -> b.is(Blocks.LADDER);
 					case BAR -> b.isAir();   // drawn by a display
 					case EMPTY, HIDDEN_LADDER -> b.isAir();
@@ -194,6 +194,11 @@ public final class SmokeTest {
 			}
 			check(found, "no guard entity where the game has guard " + g.id());
 		}
+	}
+
+	/** Diggable ground shows as dirt, or grass where it's open to the sky. */
+	private static boolean diggable(BlockState b) {
+		return b.is(Blocks.DIRT) || b.is(Blocks.GRASS_BLOCK);
 	}
 
 	private static List<Entity> tagged(ServerLevel arena) {
