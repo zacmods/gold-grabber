@@ -5,7 +5,6 @@
 	"mixins": [
 		"BlockDisplayAccessor",
 		"DisplayAccessor",
-		"LivingEntitySnapMixin",
 		"MannequinAccessor"
 	],
 	"injectors": {

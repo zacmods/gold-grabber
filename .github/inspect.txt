@@ -1,0 +1,4 @@
+code:net.minecraft.world.entity.Entity
+code:net.minecraft.world.entity.LivingEntity
+net.minecraft.core.PositionAndRotation
+files:.*Interpolation.*\.class$
