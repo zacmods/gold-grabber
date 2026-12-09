@@ -31,7 +31,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class SmokeTest {
 	private static final String PREFIX = "[Gold Grabber smoke test] ";
-	private static final int START = 40;
+	private static final int START = 60;
+	/** Entities in freshly loaded chunks become visible a little later; count them after this. */
+	private static final int COUNT_AT = START + 10;
 	private static final int LIMIT = 1400;
 
 	/**
@@ -77,22 +79,33 @@ public final class SmokeTest {
 	}
 
 	private static void step(MinecraftServer server) {
-		if (tick < START) return;
 		ServerLevel arena = Arena.level(server);
 		check(arena != null, "the arena dimension goldgrabber:space is missing");
+		if (tick == 1) {
+			// Load slot 0's chunks early, as they would be with a player standing there.
+			for (int cx = -1; cx <= 3; cx++) {
+				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
+			}
+		}
+		if (tick < START) return;
 
 		if (tick == START) {
 			GoldGrabber.LOGGER.info(PREFIX + "difficulty " + arena.getDifficulty());
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
+			pass("board built from blocks as the game says");
+			return;
+		}
+		if (tick == COUNT_AT) {
 			check(countTag(arena, BoardWorld.RUNNER_TAG) == 1, "expected 1 runner, found " + countTag(arena, BoardWorld.RUNNER_TAG));
 			check(countTag(arena, BoardWorld.GUARD_TAG) == 1, "expected 1 guard, found " + countTag(arena, BoardWorld.GUARD_TAG));
 			check(count(arena, Display.BlockDisplay.class) == 1, "expected 1 gold bar, found "
 					+ count(arena, Display.BlockDisplay.class));
-			pass("board built: blocks, runner, guard and gold are where the game says");
+			pass("runner, guard and gold are in the world");
 			session.move(Move.DIG_RIGHT, true);
 			return;
 		}
+		if (tick < COUNT_AT) return;
 
 		BoardState s = session.state();
 		BoardGeometry geo = session.world().geometry();
