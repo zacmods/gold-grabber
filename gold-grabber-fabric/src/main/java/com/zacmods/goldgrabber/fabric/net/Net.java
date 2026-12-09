@@ -124,8 +124,9 @@ public final class Net {
 	/** Server to client: open the level select. Carries the names of the levels already cleared. */
 	public record ArcadePayload(List<String> cleared) implements CustomPacketPayload {
 		public static final Type<ArcadePayload> TYPE = new Type<>(GoldGrabber.id("arcade"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, ArcadePayload> CODEC =
-				ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(ArcadePayload::new, ArcadePayload::cleared);
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArcadePayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ArcadePayload::cleared,
+				ArcadePayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
