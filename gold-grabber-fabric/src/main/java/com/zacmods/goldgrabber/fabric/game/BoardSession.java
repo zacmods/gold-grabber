@@ -3,7 +3,7 @@ package com.zacmods.goldgrabber.fabric.game;
 import com.zacmods.goldgrabber.core.BoardClock;
 import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.BoardState;
-import com.zacmods.goldgrabber.core.ChaseBrain;
+import com.zacmods.goldgrabber.core.ClassicBrain;
 import com.zacmods.goldgrabber.core.Level;
 import com.zacmods.goldgrabber.core.Move;
 import com.zacmods.goldgrabber.core.Rules;
@@ -77,7 +77,7 @@ public final class BoardSession {
 		Level lv = levels.get(levelIndex);
 		if (world != null) world.remove();
 		BoardGeometry geo = new BoardGeometry(Arena.slotX(slot), Arena.BOARD_BOTTOM_Y, 0, lv.width(), lv.height());
-		state = new BoardState(lv, rules, 1000L * levelIndex + attempt, new ChaseBrain());
+		state = new BoardState(lv, rules, 1000L * levelIndex + attempt, new ClassicBrain());
 		world = new BoardWorld(level, geo, slot);
 		world.build(state, player);
 		held.clear();

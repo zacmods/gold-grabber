@@ -122,7 +122,7 @@ class BoardStateTest {
 
     @Test
     void guardFallsInRunnerWalksOverItsHeadThenItClimbsOut() {
-        BoardState b = board(new ChaseBrain(),
+        BoardState b = board(new ClassicBrain(),
                 "        $",
                 "&   0    ",
                 "#########",
@@ -148,8 +148,8 @@ class BoardStateTest {
 
     @Test
     void holeRefillingCrushesATrappedGuardWhoRespawnsAtTheTop() {
-        Rules slowEscape = new Rules(5, 8, 150, 20, 10_000, 20, 3, 4, 40, 200);
-        BoardState b = board(new ChaseBrain(), slowEscape,
+        Rules slowEscape = new Rules(5, 8, 150, 20, 10_000, 20, 100, 25, 75);
+        BoardState b = board(new ClassicBrain(), slowEscape,
                 "        $",
                 "&   0    ",
                 "#########",
@@ -167,7 +167,7 @@ class BoardStateTest {
 
     @Test
     void trappedGuardDropsCarriedGoldOnTopOfTheHole() {
-        BoardState b = board(new ChaseBrain(),
+        BoardState b = board(new ClassicBrain(),
                 "         ",
                 "&  $ 0   ",
                 "#########",
@@ -248,8 +248,8 @@ class BoardStateTest {
                 "    H   S   ",
                 "&   H  0  $ ",
                 "@@@@@@@@@@@@"};
-        BoardState a = board(new ChaseBrain(), rows);
-        BoardState c = board(new ChaseBrain(), rows);
+        BoardState a = board(new ClassicBrain(), rows);
+        BoardState c = board(new ClassicBrain(), rows);
         Move[] script = {Move.RIGHT, Move.RIGHT, Move.UP, Move.DIG_LEFT, Move.NONE, Move.LEFT};
         for (int i = 0; i < 400; i++) {
             Move m = script[(i / 7) % script.length];

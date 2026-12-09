@@ -72,10 +72,9 @@ Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/level
 | Digging | Block-breaking cracks, then the brick pops out |
 | Refilling | A brick growing up from the bottom of the hole |
 | Runner | A half-size mannequin wearing your skin |
-| Guard | A half-size figure in the zombie skin and an iron helmet (a mannequin, so Peaceful worlds don't delete it); holds a gold ingot while carrying gold |
+| Guard | Thinks like the original's guards (see `ClassicBrain`), at the original's pace: half your speed alone, slower in a crowd. A half-size figure in the zombie skin and an iron helmet (a mannequin, so Peaceful worlds don't delete it); holds a gold ingot while carrying gold |
 
 ## Next
 
-- Faithful guard AI (the current one is a stand-in)
 - A starfield sky for the arena, and an entry block instead of a command
 - 3D boards (puzzles on several faces), a level editor, multiplayer

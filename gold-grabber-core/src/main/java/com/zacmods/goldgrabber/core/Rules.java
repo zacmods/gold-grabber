@@ -10,8 +10,9 @@ package com.zacmods.goldgrabber.core;
  * @param holeFillTicks     how long the refill animation lasts; anything inside when it ends is crushed
  * @param guardTrapTicks    how long a guard sits in a hole before trying to climb out
  * @param guardRespawnTicks delay between a guard being crushed and reappearing at the top
- * @param guardSpeedNum     guards move on guardSpeedNum out of every guardSpeedDen ticks
- * @param guardSpeedDen     (see guardSpeedNum)
+ * @param guardPacePercent  guard speed as a percent of the original's pace, where guards share a
+ *                          number of moves that grows with how many there are: one or two guards
+ *                          each move at half the runner's speed, eight at about 3/8. 100 = original.
  * @param guardCarryMin     shortest time a guard holds gold before it may drop it
  * @param guardCarryMax     longest time a guard holds gold before it may drop it
  */
@@ -22,21 +23,20 @@ public record Rules(
         int holeFillTicks,
         int guardTrapTicks,
         int guardRespawnTicks,
-        int guardSpeedNum,
-        int guardSpeedDen,
+        int guardPacePercent,
         int guardCarryMin,
         int guardCarryMax
 ) {
     public Rules {
         if (sub < 3 || sub % 2 == 0) throw new IllegalArgumentException("sub must be odd and >= 3");
-        if (guardSpeedNum <= 0 || guardSpeedDen <= 0 || guardSpeedNum > guardSpeedDen)
-            throw new IllegalArgumentException("guard speed must be a fraction in (0, 1]");
+        if (guardPacePercent <= 0 || guardPacePercent > 200)
+            throw new IllegalArgumentException("guard pace must be 1..200 percent");
         if (guardCarryMin < 0 || guardCarryMax < guardCarryMin)
             throw new IllegalArgumentException("bad guard carry range");
     }
 
     /** Starting values chosen to feel close to the 8-bit originals. Tune freely. */
     public static Rules classic() {
-        return new Rules(5, 8, 150, 20, 70, 20, 3, 4, 40, 200);
+        return new Rules(5, 8, 150, 20, 70, 20, 100, 25, 75);
     }
 }

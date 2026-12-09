@@ -42,7 +42,7 @@ public final class SmokeTest {
 	 */
 	private static final Level TEST_LEVEL = Level.parse("smoke", String.join("\n",
 			"            $               ",
-			" &                    0     ",
+			" &             0            ",
 			"############################",
 			"@@@@@@@@@@@@@@@@@@@@@@@@@@@@"));
 	private static final int HOLE_X = 2;
@@ -55,6 +55,7 @@ public final class SmokeTest {
 	private static boolean sawFilling;
 	private static boolean sawClosed;
 	private static boolean sawTrapped;
+	private static boolean sawCrushed;
 	private static boolean sawRestart;
 	private static Hole.Phase lastPhase;
 
@@ -126,11 +127,12 @@ public final class SmokeTest {
 		lastPhase = phase;
 		for (Guard g : s.guards()) {
 			if (g.state() == Guard.State.TRAPPED) sawTrapped = true;
+			if (g.state() == Guard.State.DEAD) sawCrushed = true;
 		}
 		if (s.status() == BoardState.Status.LOST) sawRestart = true;
 
-		if (sawHoleOpen && sawFilling && sawClosed && sawTrapped && sawRestart && s.status() == BoardState.Status.PLAYING) {
-			pass("dig, trapped guard, refill, caught and restart all showed up correctly in the world");
+		if (sawHoleOpen && sawFilling && sawClosed && sawTrapped && sawCrushed && sawRestart && s.status() == BoardState.Status.PLAYING) {
+			pass("dig, trapped guard, refill, crushed guard, caught and restart all showed up correctly in the world");
 			Sessions.end(session, false);
 			check(count(arena, Entity.class) == 0, "entities left after the board closed: " + count(arena, Entity.class));
 			for (int y = 0; y < geo.height(); y++) {
@@ -145,7 +147,7 @@ public final class SmokeTest {
 		}
 		if (tick > LIMIT) {
 			fail(server, "timed out: open=" + sawHoleOpen + " filling=" + sawFilling + " closed=" + sawClosed
-					+ " trapped=" + sawTrapped + " restart=" + sawRestart + "\n" + s.toAscii());
+					+ " trapped=" + sawTrapped + " crushed=" + sawCrushed + " restart=" + sawRestart + "\n" + s.toAscii());
 		}
 	}
 

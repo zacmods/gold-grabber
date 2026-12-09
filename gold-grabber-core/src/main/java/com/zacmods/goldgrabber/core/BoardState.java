@@ -181,10 +181,18 @@ public final class BoardState {
         }
     }
 
+    /**
+     * The original's guard pacing: all guards share a pool of moves per tick that grows with their
+     * number (about (n + 1) / 3 moves per tick, but 1/2 for a lone guard), so each guard is slower
+     * than the runner and gets slower still in a crowd. Counted here in sixths of a move.
+     */
     private boolean guardMovesThisTick(Guard g) {
-        g.moveAcc += rules.guardSpeedNum();
-        if (g.moveAcc >= rules.guardSpeedDen()) {
-            g.moveAcc -= rules.guardSpeedDen();
+        int n = guards.size();
+        long poolSixths = n == 1 ? 3 : 2L * (n + 1);
+        g.moveAcc += poolSixths * rules.guardPacePercent();
+        long perGuard = 6L * n * 100;
+        if (g.moveAcc >= perGuard) {
+            g.moveAcc -= perGuard;
             return true;
         }
         return false;

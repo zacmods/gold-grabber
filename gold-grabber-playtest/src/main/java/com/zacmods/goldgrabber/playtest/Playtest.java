@@ -4,7 +4,7 @@ import com.zacmods.goldgrabber.core.BoardClock;
 import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.BoardState;
 import com.zacmods.goldgrabber.core.BuiltInLevels;
-import com.zacmods.goldgrabber.core.ChaseBrain;
+import com.zacmods.goldgrabber.core.ClassicBrain;
 import com.zacmods.goldgrabber.core.Guard;
 import com.zacmods.goldgrabber.core.Hole;
 import com.zacmods.goldgrabber.core.Level;
@@ -85,7 +85,7 @@ public final class Playtest extends JPanel {
     private void load(int i) {
         index = Math.floorMod(i, levels.size());
         Level lv = levels.get(index);
-        board = new BoardState(lv, rules, 1000L * index + attempt, new ChaseBrain());
+        board = new BoardState(lv, rules, 1000L * index + attempt, new ClassicBrain());
         pendingDig = null;
         digBuffer = 0;
         setPreferredSize(new Dimension(lv.width() * T, lv.height() * T + HUD));
@@ -402,7 +402,7 @@ public final class Playtest extends JPanel {
     /** Headless: play the first level with a short scripted input and save one frame. */
     private static void snapshot(Path out, int scriptTicks) throws IOException {
         Level lv = builtInLevels().get(0);
-        BoardState b = new BoardState(lv, Rules.classic(), 0L, new ChaseBrain());
+        BoardState b = new BoardState(lv, Rules.classic(), 0L, new ClassicBrain());
         Move[] script = {Move.LEFT, Move.LEFT, Move.LEFT, Move.LEFT, Move.LEFT, Move.LEFT, Move.LEFT,
                 Move.LEFT, Move.LEFT, Move.LEFT, Move.DIG_LEFT};
         for (int i = 0; i < scriptTicks; i++) b.tick(i < script.length ? script[i] : Move.NONE);

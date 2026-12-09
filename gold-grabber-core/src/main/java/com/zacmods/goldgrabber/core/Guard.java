@@ -20,7 +20,7 @@ public final class Guard extends Actor {
     int timer;
     boolean carryingGold;
     int carryTimer;
-    int moveAcc;
+    long moveAcc;
     int holeX, holeY;
     int exitDir;
 
