@@ -1,0 +1,11 @@
+; title: Double Dig
+; hint: Two layers deep. Dig two holes side by side, drop into one, and dig again.
+                 S
+                @S
+                @S
+ &   $          @S
+@###############@S
+@@@@@@@@@@#@@@@@@S
+@                S
+@ $    $       $ S
+@@@@@@@@@@@@@@@@@@

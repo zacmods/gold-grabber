@@ -119,8 +119,9 @@ public final class BoardState {
         r.facing = dir;
         int tx = r.tileX(), ty = r.tileY();
         int sx = tx + dir;
-        // The cell beside you must be open air with nothing in it...
-        if (!isOpenAir(sx, ty) || hasGold(sx, ty) || guardAt(sx, ty, null) != null) return;
+        // The cell beside you must be open (air, or a hole you've already dug) with nothing in it...
+        // Digging beside an open hole is what makes the classic "double dig" through two layers work.
+        if (!(isOpenAir(sx, ty) || isHole(sx, ty)) || hasGold(sx, ty) || guardAt(sx, ty, null) != null) return;
         // ...and the cell below that must be intact brick.
         if (tileAt(sx, ty + 1) != Tile.BRICK || holeGrid[ty + 1][sx] != null) return;
 

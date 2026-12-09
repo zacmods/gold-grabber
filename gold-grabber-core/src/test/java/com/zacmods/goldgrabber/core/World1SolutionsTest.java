@@ -94,4 +94,37 @@ class World1SolutionsTest {
                 .climb(0)
                 .won();
     }
+
+    @Test
+    void doubleDig() {
+        play("w1-07-double-dig")
+                .go(5)                  // the top-floor gold first: there's no coming back up
+                .go(9).dig(1)           // hole above the one dirt block in the second layer
+                .go(8).dig(1)           // step back, second hole beside it
+                .go(9)                  // drop into it
+                .dig(1)                 // dig the second layer under the first hole
+                .go(10)                 // and fall through into the room below
+                .go(2).go(15)           // the rest of the gold: the escape ladder appears
+                .go(17).climb(0)
+                .won();
+    }
+
+    @Test
+    void hiddenDoor() {
+        play("w1-08-hidden-door")
+                .go(8)                  // gold on the top floor
+                .go(13).land()          // the odd block out is fake: into the vault
+                .go(10)                 // vault gold on the way
+                .dig(1).go(11)          // dig through the vault floor into the corridor
+                .waitUntil("guard close", Route.guardWithin(0, 3))
+                .dig(-1)
+                .waitUntil("guard trapped", Route.guardTrapped(0))
+                .go(3)                  // over him to the last gold
+                .waitUntil("guard out again", s -> s.guards().get(0).state() == Guard.State.ACTIVE)
+                .waitUntil("guard close", Route.guardWithin(0, 3))
+                .dig(1)                 // trap him a second time on the way back
+                .waitUntil("guard trapped", Route.guardTrapped(0))
+                .go(19).climb(0)        // the exit ladder rises in the shaft on the right
+                .won();
+    }
 }

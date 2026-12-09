@@ -9,8 +9,8 @@ import java.util.List;
  * Can a level be finished? Ignoring guards, it checks that the runner can reach every piece of
  * gold, and from each one, once the escape ladders appear, the top row.
  *
- * <p>It moves tile by tile with the real rules: run, climb, hang on bars, drop, fall, and dig one
- * brick at a time (dig beside, then drop into the hole). It's a little generous (it doesn't
+ * <p>It moves tile by tile with the real rules: run, climb, hang on bars, drop, fall, dig one brick
+ * at a time (dig beside, then drop into the hole), and the double dig through two layers. It's a little generous (it doesn't
  * count how long a hole stays open), so it catches levels that are impossible, like a trap brick
  * on the only path, rather than proving a level is fun.
  */
@@ -66,6 +66,14 @@ public final class LevelCheck {
                 // Dig beside-and-below, step over, drop into the hole.
                 if (tile(lv, x + d, y + 1) == Tile.BRICK && openAir(lv, x + d, y, laddersOut)) {
                     visit(seen, todo, x + d, y + 1);
+                }
+                // Double dig: holes at x+d and x+2d (the far one first, from x+d), drop into the near
+                // one, then dig the layer below the far one from inside it.
+                int c1 = x + d, c2 = x + 2 * d;
+                if (tile(lv, c1, y + 1) == Tile.BRICK && tile(lv, c2, y + 1) == Tile.BRICK
+                        && openAir(lv, c1, y, laddersOut) && openAir(lv, c2, y, laddersOut)
+                        && tile(lv, c2, y + 2) == Tile.BRICK) {
+                    visit(seen, todo, c2, y + 2);
                 }
             }
             if (ladder(lv, x, y, laddersOut) && enterable(lv, x, y - 1)) visit(seen, todo, x, y - 1);

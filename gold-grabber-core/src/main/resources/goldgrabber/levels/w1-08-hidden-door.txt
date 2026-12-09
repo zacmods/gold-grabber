@@ -1,0 +1,15 @@
+; title: Hidden Door
+; hint: Not everything here is what it seems. Look for the block that doesn't belong.
+                  @S
+                  @S
+                  @S
+                  @S
+                  @S
+ &      $         @S
+@@@@@@@@@@@@@X@@@@@S
+@@@@@@@@@@     @@@@S
+@@@@@@@@@@  $  @@@@S
+@@@@@@@@@@#####@@@@S
+@  $  0            S
+@##################@
+@@@@@@@@@@@@@@@@@@@@

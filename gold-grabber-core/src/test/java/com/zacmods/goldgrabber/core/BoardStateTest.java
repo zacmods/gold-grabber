@@ -258,4 +258,22 @@ class BoardStateTest {
             assertEquals(a.toAscii(), c.toAscii(), "diverged at tick " + i);
         }
     }
+
+    @Test
+    void doubleDigGetsThroughTwoLayers() {
+        BoardState b = board(GuardBrain.IDLE,
+                "      $",
+                "   &   ",
+                "#######",
+                "#######",
+                "       ",
+                "@@@@@@@");
+        Route r = new Route(b);
+        r.dig(1);           // hole at (4,2)
+        r.go(2).dig(1);     // step back, hole at (3,2) beside it
+        r.go(3);            // drop into (3,2), standing on the second layer
+        r.dig(1);           // from inside the hole, dig the second layer under the other hole
+        r.go(4);            // and fall through both layers
+        assertEquals(4, b.runner().tileY(), "through both layers\n" + b.toAscii());
+    }
 }
