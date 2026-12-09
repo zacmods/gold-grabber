@@ -65,16 +65,12 @@ public final class LevelSelectScreen extends Screen {
 		int bottom = top + perColumn * ROW + 8;
 		Button prev = Button.builder(Component.literal("< World " + page), btn -> turn(-1))
 				.bounds(width / 2 - 160, bottom, 100, 20).build();
-		prev.active = page > 0;
-		prev.visible = page > 0;
-		addRenderableWidget(prev);
+		if (page > 0) addRenderableWidget(prev);
 		addRenderableWidget(Button.builder(Component.literal("Close"), btn -> onClose())
 				.bounds(width / 2 - 50, bottom, 100, 20).build());
 		Button next = Button.builder(Component.literal("World " + (page + 2) + " >"), btn -> turn(1))
 				.bounds(width / 2 + 60, bottom, 100, 20).build();
-		next.active = page < worlds.size() - 1;
-		next.visible = page < worlds.size() - 1;
-		addRenderableWidget(next);
+		if (page < worlds.size() - 1) addRenderableWidget(next);
 	}
 
 	private void turn(int by) {
