@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.zacmods.goldgrabber.fabric.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"PlayerModelPoseMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
