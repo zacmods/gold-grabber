@@ -416,7 +416,7 @@ public final class BoardWorld {
 			if (!Boolean.valueOf(flash).equals(bombFlash.get(p))) {
 				bombFlash.put(p, flash);
 				((BlockDisplayAccessor) d).goldgrabber$setBlockState(
-						flash ? Blocks.WHITE_CONCRETE.defaultBlockState() : Blocks.TNT.defaultBlockState());
+						flash ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.TNT.defaultBlockState());
 			}
 		}
 	}
