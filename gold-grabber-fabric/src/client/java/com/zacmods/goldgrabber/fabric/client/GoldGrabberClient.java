@@ -18,7 +18,6 @@ public class GoldGrabberClient implements ClientModInitializer {
 				ClientBoard.begin(payload.cx(), payload.cy(), payload.cz(), payload.width(), payload.height());
 				if (!wasActive) BoardCamera.reset();
 				if (!(mc.gui.screen() instanceof BoardScreen)) mc.gui.setScreen(new BoardScreen());
-				mc.options.hideGui = true;
 			} else {
 				stop(mc);
 			}
@@ -38,6 +37,5 @@ public class GoldGrabberClient implements ClientModInitializer {
 		if (!ClientBoard.active) return;
 		ClientBoard.end();
 		if (mc.gui.screen() instanceof BoardScreen) mc.gui.setScreen(null);
-		mc.options.hideGui = false;
 	}
 }

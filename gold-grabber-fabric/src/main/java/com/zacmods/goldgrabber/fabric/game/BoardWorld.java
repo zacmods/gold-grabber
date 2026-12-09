@@ -9,6 +9,7 @@ import com.zacmods.goldgrabber.core.Runner;
 import com.zacmods.goldgrabber.core.Tile;
 import com.zacmods.goldgrabber.fabric.mixin.BlockDisplayAccessor;
 import com.zacmods.goldgrabber.fabric.mixin.DisplayAccessor;
+import com.zacmods.goldgrabber.fabric.mixin.MannequinAccessor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,6 +38,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.joml.Quaternionf;
@@ -95,9 +97,9 @@ public final class BoardWorld {
 
 		runner = new Mannequin(EntityTypes.MANNEQUIN, level);
 		if (owner != null) {
-			runner.setProfile(ResolvableProfile.createResolved(owner.getGameProfile()));
+			((MannequinAccessor) runner).goldgrabber$setProfile(ResolvableProfile.createResolved(owner.getGameProfile()));
 		}
-		runner.setHideDescription(true);
+		((MannequinAccessor) runner).goldgrabber$setHideDescription(true);
 		setUpActor(runner);
 		runnerYaw = 0f;
 		place(runner, geo.worldX(s.runner().x(1)), geo.worldY(s.runner().y(1)), runnerYaw);
@@ -147,7 +149,6 @@ public final class BoardWorld {
 
 	private void setUpActor(LivingEntity e) {
 		e.setNoGravity(true);
-		e.setInvulnerable(true);
 		e.setSilent(true);
 		AttributeInstance scale = e.getAttribute(Attributes.SCALE);
 		if (scale != null) scale.setBaseValue(ACTOR_SCALE);
@@ -169,13 +170,13 @@ public final class BoardWorld {
 		for (BoardEvent ev : events) {
 			BlockPos p = geo.cell(ev.x(), ev.y());
 			switch (ev.type()) {
-				case DIG_STARTED -> sound(p, SoundEvents.GRAVEL_HIT, 0.8f, 1.2f);
+				case DIG_STARTED -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6f, 0.7f);
 				case DIG_ABORTED -> clearCrack(p);
 				case HOLE_OPENED -> {
 					clearCrack(p);
+					// The vanilla block-break effect: brick particles and the brick's own break sound.
+					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(Blocks.BRICKS.defaultBlockState()));
 					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
-					burst(p, Blocks.BRICKS.defaultBlockState(), 14);
-					sound(p, SoundEvents.GRAVEL_BREAK, 1.0f, 1.0f);
 				}
 				case HOLE_FILLING -> startFill(p, fillTicks);
 				case HOLE_CLOSED -> {
@@ -183,7 +184,8 @@ public final class BoardWorld {
 					fillAge.remove(p);
 					if (d != null) d.discard();
 					level.setBlock(p, Blocks.BRICKS.defaultBlockState(), FLAGS);
-					sound(p, SoundEvents.STONE_PLACE, 0.9f, 0.8f);
+					sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.9f, 0.8f);
+					burst(p, Blocks.BRICKS.defaultBlockState(), 6);
 				}
 				case GOLD_COLLECTED -> sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 1.1f);
 				case LADDERS_REVEALED -> revealLadders(s);

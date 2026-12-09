@@ -67,7 +67,7 @@ public final class Sessions {
 			return Component.literal("The Gold Grabber arena dimension didn't load; check the server log.");
 		}
 		ReturnPoint back = new ReturnPoint(player.level().dimension(), player.position(), player.getYRot(),
-				player.getXRot(), player.gameMode.getGameModeForPlayer());
+				player.getXRot(), player.gameMode());
 		BoardSession s = start(arena, player, back, levelIndex, BuiltInLevels.all());
 
 		player.setGameMode(GameType.SPECTATOR);
