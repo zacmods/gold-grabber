@@ -30,6 +30,8 @@ public final class BoardState {
     private final GuardBrain brain;
     private final Random rng;
     private final List<BoardEvent> events = new ArrayList<>();
+    /** The guard that stopped the last step, if one did. */
+    private Guard lastBlocker;
 
     private int goldLeft;
     private boolean laddersRevealed;
@@ -145,7 +147,7 @@ public final class BoardState {
                 int targetPy = (g.holeY - 1) * sub;
                 if (g.py > targetPy) {
                     if (!canEnter(g.holeX, g.holeY - 1)) return;
-                    if (blockedByGuard(g, g.px, g.py - 1)) return;   // someone standing on the lid
+                    if (blockedByGuard(g, g.px, g.py - 1) != null) return;   // someone standing on the lid
                     g.py--;
                 }
                 if (g.py == targetPy) {
@@ -170,8 +172,9 @@ public final class BoardState {
                 if (guardMovesThisTick(g)) {
                     if (isFalling(g)) {
                         fallStep(g);
+                        g.plan = null;
                     } else if (!isHole(g.tileX(), g.tileY())) {
-                        applyMove(g, brain.choose(this, g));
+                        stepGuard(g);
                     }
                     // Guards stop in a hole even if there's more open space below it.
                     if (g.offY() == 0 && isHole(g.tileX(), g.tileY())) trap(g);
@@ -179,6 +182,44 @@ public final class BoardState {
                 if (g.state == Guard.State.ACTIVE) guardGold(g);
             }
         }
+    }
+
+    /**
+     * Like the original, a guard decides only when it stands at the center of a tile, then keeps
+     * going that way until it reaches the next center. Deciding mid-step made guards dither on
+     * tile boundaries.
+     */
+    private void stepGuard(Guard g) {
+        if (g.plan == null || (g.offX() == 0 && g.offY() == 0)) {
+            g.plan = brain.choose(this, g);
+        }
+        int beforeX = g.px, beforeY = g.py;
+        lastBlocker = null;
+        applyMove(g, g.plan);
+        if (g.px != beforeX || g.py != beforeY) {
+            g.blockedSteps = 0;
+            return;
+        }
+        if (lastBlocker != null) {
+            // Two guards in each other's way (say, one going up a ladder, one coming down):
+            // after a moment the higher-numbered one backs off and lets the other through.
+            if (++g.blockedSteps >= 2 && g.id > lastBlocker.id) {
+                g.plan = opposite(g.plan);
+                g.blockedSteps = 0;
+            }
+        } else {
+            g.plan = null;      // a wall or the floor stopped it: decide again
+        }
+    }
+
+    private static Move opposite(Move m) {
+        return switch (m) {
+            case LEFT -> Move.RIGHT;
+            case RIGHT -> Move.LEFT;
+            case UP -> Move.DOWN;
+            case DOWN -> Move.UP;
+            default -> Move.NONE;
+        };
     }
 
     /**
@@ -210,6 +251,7 @@ public final class BoardState {
         g.px = tx * sub;
         g.py = ty * sub;
         g.state = Guard.State.TRAPPED;
+        g.plan = null;
         g.timer = rules.guardTrapTicks();
         g.holeX = tx;
         g.holeY = ty;
@@ -257,6 +299,7 @@ public final class BoardState {
                         && !(runner.tileX() == x && Math.abs(runner.tileY() - y) <= 1)) {
                     g.teleport(x, y);
                     g.state = Guard.State.ACTIVE;
+                    g.plan = null;
                     g.moveAcc = 0;
                     emit(BoardEvent.Type.GUARD_RESPAWNED, x, y);
                     return;
@@ -366,23 +409,29 @@ public final class BoardState {
             if (leaving && !canEnter(tx, ty + dy)) return false;
         }
         int nx = a.px + dx, ny = a.py + dy;
-        if (a instanceof Guard g && blockedByGuard(g, nx, ny)) return false;
+        if (a instanceof Guard g) {
+            Guard blocker = blockedByGuard(g, nx, ny);
+            if (blocker != null) {
+                lastBlocker = blocker;
+                return false;
+            }
+        }
         a.px = nx;
         a.py = ny;
         return true;
     }
 
     /** Guards can't walk through each other (they can stand on each other's heads). */
-    private boolean blockedByGuard(Guard g, int nx, int ny) {
+    private Guard blockedByGuard(Guard g, int nx, int ny) {
         for (Guard h : guards) {
             if (h == g || h.state == Guard.State.DEAD) continue;
             int ndx = Math.abs(nx - h.px), ndy = Math.abs(ny - h.py);
             if (ndx < sub && ndy < sub) {
                 int odx = Math.abs(g.px - h.px), ody = Math.abs(g.py - h.py);
-                if (ndx + ndy < odx + ody) return true;
+                if (ndx + ndy < odx + ody) return h;
             }
         }
-        return false;
+        return null;
     }
 
     private boolean isFalling(Actor a) {

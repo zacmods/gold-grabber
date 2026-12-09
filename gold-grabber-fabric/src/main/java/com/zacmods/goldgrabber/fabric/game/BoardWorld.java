@@ -217,7 +217,11 @@ public final class BoardWorld {
 		}
 	}
 
-	/** Once per server tick: dig cracks, refill animation, gold, characters. */
+	/**
+	 * Once per server tick: dig cracks, refill animation, gold, characters. Characters are shown at
+	 * the center of the tile they're in, so they hop a block at a time like the 8-bit originals
+	 * instead of sliding; the game underneath still moves them in small steps.
+	 */
 	public void tick(BoardState s) {
 		for (Hole h : s.holes()) {
 			if (h.phase() == Hole.Phase.DIGGING) {
@@ -246,7 +250,7 @@ public final class BoardWorld {
 		if (runner != null) {
 			runner.setInvisible(!r.isAlive());
 			runnerYaw = facing(s, r.x(1), r.y(1), r.x(0), r.y(0), r.tileX(), r.tileY(), r.facing(), runnerYaw);
-			place(runner, geo.worldX(r.x(1)), geo.worldY(r.y(1)), runnerYaw);
+			place(runner, geo.worldX(r.tileX()), geo.worldY(r.tileY()), runnerYaw);
 		}
 		List<Guard> gs = s.guards();
 		for (int i = 0; i < gs.size() && i < guards.size(); i++) {
@@ -255,7 +259,7 @@ public final class BoardWorld {
 			z.setInvisible(g.state() == Guard.State.DEAD);
 			float yaw = facing(s, g.x(1), g.y(1), g.x(0), g.y(0), g.tileX(), g.tileY(), g.facing(), guardYaw.get(i));
 			guardYaw.set(i, yaw);
-			place(z, geo.worldX(g.x(1)), geo.worldY(g.y(1)), yaw);
+			place(z, geo.worldX(g.tileX()), geo.worldY(g.tileY()), yaw);
 			boolean holding = !z.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
 			if (g.isCarryingGold() != holding) {
 				z.setItemSlot(EquipmentSlot.MAINHAND, g.isCarryingGold() ? new ItemStack(Items.GOLD_INGOT) : ItemStack.EMPTY);

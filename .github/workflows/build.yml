@@ -67,6 +67,9 @@ jobs:
                     echo "--- $f" >> api-dump.txt; unzip -p "$j" "$f" >> api-dump.txt 2>/dev/null; echo >> api-dump.txt
                   done
                 done ;;
+              code:*)
+                # "code:<class>": the bytecode too, to see what a method actually does.
+                javap -c -p -cp "$cp:$fcp" "${cls#code:}" >> api-dump.txt 2>&1 || true ;;
               *)
                 javap -p -cp "$cp:$fcp" "$cls" >> api-dump.txt 2>&1 || true ;;
             esac

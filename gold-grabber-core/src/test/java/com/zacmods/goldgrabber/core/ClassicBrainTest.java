@@ -103,4 +103,38 @@ class ClassicBrainTest {
         for (int i = 0; i < 40; i++) b.tick(Move.NONE);
         assertEquals(20, start - g.px, "40 ticks at half speed = 20 sub-steps");
     }
+
+    @Test
+    void keepsComingWhenAHoleOpensInItsPath() {
+        BoardState b = live(
+                "          $",
+                "&       0  ",
+                "###########",
+                "           ",
+                "@@@@@@@@@@@");
+        Guard g = b.guards().get(0);
+        b.tick(Move.DIG_RIGHT);
+        int lastX = g.px;
+        for (int i = 0; i < 400 && g.state() != Guard.State.TRAPPED; i++) {
+            b.tick(Move.NONE);
+            assertTrue(g.px <= lastX, "the guard turned around at tick " + i + "\n" + b.toAscii());
+            lastX = g.px;
+        }
+        assertEquals(Guard.State.TRAPPED, g.state());
+    }
+
+    @Test
+    void twoGuardsMeetingOnALadderDontLockUp() {
+        BoardState b = live(
+                "  0    $",
+                "##H#####",
+                "  H     ",
+                "& H     ",
+                "##H#####",
+                "  H     ",
+                "  0     ",
+                "########");
+        for (int i = 0; i < 600 && b.status() == BoardState.Status.PLAYING; i++) b.tick(Move.NONE);
+        assertEquals(BoardState.Status.LOST, b.status(), "a guard should get through and catch the runner\n" + b.toAscii());
+    }
 }

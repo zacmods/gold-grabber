@@ -17,7 +17,8 @@ package com.zacmods.goldgrabber.core;
  *       earlier one wins. That fixed order is why guards sometimes go the "wrong" way.</li>
  * </ol>
  *
- * Open holes count as open cells, so a guard happily routes down into a hole you've dug.
+ * Like the original's, these guards can't see holes: a dug hole looks like the brick it was, so a
+ * guard keeps coming at you and walks straight in.
  */
 public final class ClassicBrain implements GuardBrain {
     private static final int WORST = 255;
@@ -48,7 +49,7 @@ public final class ClassicBrain implements GuardBrain {
         }
         int dir = rx < gx ? -1 : 1;
         for (int x = gx + dir; x != rx; x += dir) {
-            if (!b.canEnter(x, y) || !walkable(b, x, y)) return null;
+            if (!enter(b, x, y) || !walkable(b, x, y)) return null;
         }
         return dir < 0 ? Move.LEFT : Move.RIGHT;
     }
@@ -62,7 +63,7 @@ public final class ClassicBrain implements GuardBrain {
     /** Can a guard pass through (x, y) without dropping? Like the original, a bar below counts. */
     private static boolean walkable(BoardState b, int x, int y) {
         return b.isLadder(x, y) || b.isBar(x, y) || y >= b.height() - 1
-                || b.isFloor(x, y + 1) || b.isBar(x, y + 1) || b.guardAt(x, y + 1, null) != null;
+                || floor(b, x, y + 1) || b.isBar(x, y + 1) || b.guardAt(x, y + 1, null) != null;
     }
 
     // ------------------------------------------------------------------ floor scan
@@ -133,29 +134,28 @@ public final class ClassicBrain implements GuardBrain {
         int x = gx;
         while (true) {
             int nx = x + dir;
-            if (!b.canEnter(nx, y)) return x;
+            if (!enter(b, nx, y)) return x;
             x = nx;
             if (!walkable(b, x, y)) return x;
         }
     }
 
     private static boolean openBelow(BoardState b, int x, int y) {
-        return y < b.height() - 1 && b.canEnter(x, y + 1);
+        return y < b.height() - 1 && enter(b, x, y + 1);
     }
 
     /** Follow a column down; return the row where the guard would end up. */
     private static int scanDown(BoardState b, int x, int y, int ry) {
-        while (y < b.height() - 1 && b.canEnter(x, y + 1)) {
+        while (y < b.height() - 1 && enter(b, x, y + 1)) {
             y++;
             if (y >= ry && sideExit(b, x, y)) break;
-            if (!b.isLadder(x, y) && b.isFloor(x, y + 1)) break;   // landed
         }
         return y;
     }
 
     /** Follow a ladder up; return the row where the guard would end up. */
     private static int scanUp(BoardState b, int x, int y, int ry) {
-        while (y > 0 && b.isLadder(x, y) && b.canEnter(x, y - 1)) {
+        while (y > 0 && b.isLadder(x, y) && enter(b, x, y - 1)) {
             y--;
             if (y <= ry && sideExit(b, x, y)) break;
         }
@@ -166,9 +166,19 @@ public final class ClassicBrain implements GuardBrain {
     private static boolean sideExit(BoardState b, int x, int y) {
         for (int d = -1; d <= 1; d += 2) {
             int nx = x + d;
-            if (b.canEnter(nx, y) && (b.isLadder(nx, y) || b.isBar(nx, y) || b.isFloor(nx, y + 1))) return true;
+            if (enter(b, nx, y) && (b.isLadder(nx, y) || b.isBar(nx, y) || floor(b, nx, y + 1))) return true;
         }
         return false;
+    }
+
+    /** Can the guard step into this cell, as far as it can tell? Holes look like solid brick. */
+    private static boolean enter(BoardState b, int x, int y) {
+        return b.canEnter(x, y) && !b.isHole(x, y);
+    }
+
+    /** Would the guard stand on this cell, as far as it can tell? Holes look like solid brick. */
+    private static boolean floor(BoardState b, int x, int y) {
+        return b.isFloor(x, y) || b.isHole(x, y);
     }
 
     private static int rate(int endRow, int ry, int column, int gx) {

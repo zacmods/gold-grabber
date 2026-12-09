@@ -23,6 +23,9 @@ public final class Guard extends Actor {
     long moveAcc;
     int holeX, holeY;
     int exitDir;
+    /** The move chosen at the last tile center; kept until the next one. */
+    Move plan;
+    int blockedSteps;
 
     Guard(int id, int tileX, int tileY, int sub) {
         super(tileX, tileY, sub);
