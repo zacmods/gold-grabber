@@ -1,0 +1,11 @@
+; title: Bury Him
+; hint: This guard has to go for good. A hole that fills in on a guard sends him far away.
+@@@@S@@@@    @@@@@@@@@@@
+@@@@S@@@@@@@@@@@@@@@@@@@
+    S
+    S
+    S   &     $
+@@@@S@@@@@@@@@@@@@@@@@@@
+@@@@S@@@@@@@@@@@@@@@@@@@
+@   S                0$@
+@@@@@@@#@@@@@@@@@@@@@@@@

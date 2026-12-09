@@ -127,4 +127,53 @@ class World1SolutionsTest {
                 .go(19).climb(0)        // the exit ladder rises in the shaft on the right
                 .won();
     }
+
+    @Test
+    void buryHim() {
+        play("w1-09-bury-him")
+                .go(14)                 // gold on the top floor
+                .go(4)                  // drop down the gap into the corridor
+                .go(6).dig(1)           // dig right away, so the hole fills in while he's in it
+                .waitUntil("guard buried", s -> s.guards().get(0).state() == Guard.State.DEAD)
+                .waitUntil("guard back, in the cage", s -> s.guards().get(0).state() == Guard.State.ACTIVE)
+                .go(22)                 // the corridor is clear: last gold
+                .go(4).climb(0)         // the escape ladder rises through the gap
+                .won();
+    }
+
+    @Test
+    void bait() {
+        play("w1-10-bait")
+                .waitTicks(40)          // he's busy running up and down the ladder
+                .go(6).go(5)            // drop into the sunken spot: now the gap is his way to you
+                .waitUntil("guard in the gap", guardAt(0, 12, 5))
+                .go(6).climb(4)
+                .go(20)                 // over his head
+                .go(17).climb(1)
+                .go(19)                 // last gold
+                .go(21).climb(0)
+                .won();
+    }
+
+    // ------------------------------------------------------------------ the puzzles have teeth
+
+    @Test
+    void buryHimDiggingLateDoesNotWork() {
+        Route r = play("w1-09-bury-him").go(14).go(4).go(6)
+                .waitUntil("guard close", Route.guardWithin(0, 3))
+                .dig(1)
+                .waitUntil("guard trapped", Route.guardTrapped(0));
+        r.waitUntil("hole closed", s -> s.holes().isEmpty() || s.guards().get(0).state() != Guard.State.TRAPPED);
+        org.junit.jupiter.api.Assertions.assertTrue(
+                r.board().guards().get(0).state() != Guard.State.DEAD,
+                "dug late, the guard should climb out instead of being buried");
+    }
+
+    @Test
+    void baitStayingUpTopTheGuardNeverFillsTheGap() {
+        Route r = play("w1-10-bait").waitTicks(600);
+        Guard g = r.board().guards().get(0);
+        org.junit.jupiter.api.Assertions.assertFalse(g.tileX() == 12 && g.tileY() == 5,
+                "without bait the guard shouldn't drop into the gap");
+    }
 }

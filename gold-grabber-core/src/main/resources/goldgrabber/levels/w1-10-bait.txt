@@ -1,0 +1,10 @@
+; title: Bait
+; hint: The guard won't fill the gap while you're up here with him. Give him a reason.
+; needs-guards: yes
+                     S
+                   $ S
+               @@H@@@S
+                 H   S
+      H  &       H0 $S
+@@    H@@@@@ @@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@
