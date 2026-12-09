@@ -1,0 +1,9 @@
+; title: Pickaxe
+; hint: Walk over the pickaxe to carry it. Z or X breaks stone with it, once.
+                      S
+ &   P        $       S
+@@@@@@@@@@@@@@@@@@@@@@H@
+@@@@@   $   @@@@@@@@@@H@
+@@@@@#######@@@@@@@@@@H@
+@                     H@
+@@@@@@@@@@@@@@@@@@@@@@@@

@@ -1,0 +1,9 @@
+; title: Pick Your Spot
+; hint: One pickaxe, one block. Look before you break.
+                        S
+        &   P           S
+@@@@@@@@@@@@@@@@@@@@@@@@H@
+@@   $ P  @@@@   $   @@@H@
+@@########@@@@#######@@@H@
+@                       H@
+@@@@@@@@@@@@@@@@@@@@@@@@@@

@@ -12,8 +12,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * The arcade cabinet's screen: World 1's levels in two columns. Cleared levels are ticked, the next
- * one is open, the rest are locked until you get there. Creative players can pick any level.
+ * The arcade cabinet's screen: one world at a time, its levels in two columns. Cleared levels are
+ * ticked, the next one is open, the rest are locked until you get there. Creative players can pick
+ * any level. It opens on the world you're up to.
  */
 public final class LevelSelectScreen extends Screen {
 	private static final int BUTTON_WIDTH = 170;
@@ -24,34 +25,62 @@ public final class LevelSelectScreen extends Screen {
 	private static final int DIM = 0xFFA0A0A0;
 
 	private final List<String> cleared;
+	private final List<BuiltInLevels.World> worlds = BuiltInLevels.worlds();
+	private int page;
 	private int top;
 
 	public LevelSelectScreen(List<String> cleared) {
 		super(Component.literal("Gold Grabber"));
 		this.cleared = cleared;
+		// Start on the world holding the first level not yet cleared.
+		page = worlds.size() - 1;
+		for (int w = 0; w < worlds.size(); w++) {
+			if (!cleared.containsAll(worlds.get(w).names())) {
+				page = w;
+				break;
+			}
+		}
 	}
 
 	@Override
 	protected void init() {
+		BuiltInLevels.World world = worlds.get(page);
 		List<Level> levels = BuiltInLevels.all();
 		boolean creative = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCreative();
-		int perColumn = (levels.size() + 1) / 2;
+		int perColumn = (world.count() + 1) / 2;
 		int left = width / 2 - BUTTON_WIDTH - GAP / 2;
-		top = Math.max(44, height / 2 - (perColumn * ROW) / 2 - 6);
-		for (int i = 0; i < levels.size(); i++) {
+		top = Math.max(52, height / 2 - (perColumn * ROW) / 2 - 6);
+		for (int k = 0; k < world.count(); k++) {
+			int i = world.first() + k;
 			Level lv = levels.get(i);
 			boolean done = cleared.contains(lv.name());
 			boolean open = creative || BuiltInLevels.unlocked(i, cleared);
-			String label = (done ? "✔ " : open ? "" : "✖ ") + (i + 1) + ". " + lv.title();
-			int index = i;
-			Button b = Button.builder(Component.literal(label), btn -> pick(index))
-					.bounds(left + (i / perColumn) * (BUTTON_WIDTH + GAP), top + (i % perColumn) * ROW, BUTTON_WIDTH, 20)
+			String label = (done ? "✔ " : open ? "" : "✖ ") + (k + 1) + ". " + lv.title();
+			Button b = Button.builder(Component.literal(label), btn -> pick(i))
+					.bounds(left + (k / perColumn) * (BUTTON_WIDTH + GAP), top + (k % perColumn) * ROW, BUTTON_WIDTH, 20)
 					.build();
 			b.active = open;
 			addRenderableWidget(b);
 		}
+		int bottom = top + perColumn * ROW + 8;
+		Button prev = Button.builder(Component.literal("< World " + page), btn -> turn(-1))
+				.bounds(width / 2 - 160, bottom, 100, 20).build();
+		prev.active = page > 0;
+		prev.visible = page > 0;
+		addRenderableWidget(prev);
 		addRenderableWidget(Button.builder(Component.literal("Close"), btn -> onClose())
-				.bounds(width / 2 - 50, top + perColumn * ROW + 8, 100, 20).build());
+				.bounds(width / 2 - 50, bottom, 100, 20).build());
+		Button next = Button.builder(Component.literal("World " + (page + 2) + " >"), btn -> turn(1))
+				.bounds(width / 2 + 60, bottom, 100, 20).build();
+		next.active = page < worlds.size() - 1;
+		next.visible = page < worlds.size() - 1;
+		addRenderableWidget(next);
+	}
+
+	private void turn(int by) {
+		LevelSelectScreen other = new LevelSelectScreen(cleared);
+		other.page = Math.max(0, Math.min(worlds.size() - 1, page + by));
+		Minecraft.getInstance().gui.setScreen(other);
 	}
 
 	private void pick(int index) {
@@ -69,11 +98,13 @@ public final class LevelSelectScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		graphics.centeredText(font, Component.literal("GOLD GRABBER"), width / 2, top - 34, GOLD);
-		int total = BuiltInLevels.all().size();
-		long done = BuiltInLevels.NAMES.stream().filter(cleared::contains).count();
-		graphics.centeredText(font, Component.literal("World 1  ·  " + done + " of " + total + " cleared"),
-				width / 2, top - 20, done == total ? GOLD : TEXT);
+		BuiltInLevels.World world = worlds.get(page);
+		graphics.centeredText(font, Component.literal("GOLD GRABBER"), width / 2, top - 42, GOLD);
+		long done = world.names().stream().filter(cleared::contains).count();
+		graphics.centeredText(font, Component.literal("World " + world.number() + ": " + world.title()),
+				width / 2, top - 28, TEXT);
+		graphics.centeredText(font, Component.literal(done + " of " + world.count() + " cleared"),
+				width / 2, top - 16, done == world.count() ? GOLD : DIM);
 		graphics.centeredText(font, Component.literal("Clear a level to open the next one."),
 				width / 2, height - 14, DIM);
 	}

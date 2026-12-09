@@ -38,17 +38,21 @@ public final class Net {
 	}
 
 	/** Server to client: what the on-screen bar shows. */
-	public record HudPayload(String levelName, int levelNumber, int levelCount, int goldLeft, int speed, String status)
-			implements CustomPacketPayload {
+	public record HudPayload(String levelName, int levelNumber, int levelCount, int goldLeft, int speed, String status,
+			String held) implements CustomPacketPayload {
 		public static final Type<HudPayload> TYPE = new Type<>(GoldGrabber.id("hud"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, HudPayload> CODEC = StreamCodec.composite(
-				ByteBufCodecs.STRING_UTF8, HudPayload::levelName,
-				ByteBufCodecs.VAR_INT, HudPayload::levelNumber,
-				ByteBufCodecs.VAR_INT, HudPayload::levelCount,
-				ByteBufCodecs.VAR_INT, HudPayload::goldLeft,
-				ByteBufCodecs.VAR_INT, HudPayload::speed,
-				ByteBufCodecs.STRING_UTF8, HudPayload::status,
-				HudPayload::new);
+		public static final StreamCodec<RegistryFriendlyByteBuf, HudPayload> CODEC = StreamCodec.of(
+				(buf, p) -> {
+					buf.writeUtf(p.levelName());
+					buf.writeVarInt(p.levelNumber());
+					buf.writeVarInt(p.levelCount());
+					buf.writeVarInt(p.goldLeft());
+					buf.writeVarInt(p.speed());
+					buf.writeUtf(p.status());
+					buf.writeUtf(p.held());
+				},
+				buf -> new HudPayload(buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+						buf.readVarInt(), buf.readUtf(), buf.readUtf()));
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

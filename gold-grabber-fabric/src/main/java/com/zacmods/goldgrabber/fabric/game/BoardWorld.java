@@ -3,14 +3,17 @@ package com.zacmods.goldgrabber.fabric.game;
 import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.JsonOps;
+import com.zacmods.goldgrabber.core.Bomb;
 import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.BoardState;
 import com.zacmods.goldgrabber.core.Guard;
 import com.zacmods.goldgrabber.core.Hole;
+import com.zacmods.goldgrabber.core.Item;
 import com.zacmods.goldgrabber.core.Runner;
 import com.zacmods.goldgrabber.core.Tile;
 import com.zacmods.goldgrabber.fabric.mixin.BlockDisplayAccessor;
 import com.zacmods.goldgrabber.fabric.mixin.DisplayAccessor;
+import com.zacmods.goldgrabber.fabric.mixin.ItemDisplayAccessor;
 import com.zacmods.goldgrabber.fabric.mixin.MannequinAccessor;
 import com.zacmods.goldgrabber.fabric.net.Net;
 import java.util.ArrayList;
@@ -19,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -88,6 +92,12 @@ public final class BoardWorld {
 	private final Map<BlockPos, Integer> fillAge = new HashMap<>();
 	private final Map<BlockPos, Integer> cracks = new HashMap<>();
 	private final List<Display.BlockDisplay> bars = new ArrayList<>();
+	private final Map<BlockPos, Display> items = new HashMap<>();
+	private final Map<BlockPos, Item> itemKinds = new HashMap<>();
+	private final Map<BlockPos, Display.BlockDisplay> bombs = new HashMap<>();
+	private final Map<BlockPos, Boolean> bombFlash = new HashMap<>();
+	/** Server ticks left showing the pickaxe in the runner's hand, after a pickaxe dig. */
+	private int pickaxeShown;
 	private BoardState last;
 
 	public BoardWorld(ServerLevel level, BoardGeometry geo, int slot) {
@@ -138,6 +148,7 @@ public final class BoardWorld {
 			guardYaw.add(0f);
 		}
 		syncGold(s);
+		syncItems(s);
 	}
 
 	/** Removes everything this board put into the world. */
@@ -158,6 +169,12 @@ public final class BoardWorld {
 		gold.clear();
 		bars.forEach(Entity::discard);
 		bars.clear();
+		items.values().forEach(Entity::discard);
+		items.clear();
+		itemKinds.clear();
+		bombs.values().forEach(Entity::discard);
+		bombs.clear();
+		bombFlash.clear();
 		fills.values().forEach(Entity::discard);
 		fills.clear();
 		fillAge.clear();
@@ -208,12 +225,12 @@ public final class BoardWorld {
 					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(level.getBlockState(p)));
 					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
 				}
-				case HOLE_FILLING -> startFill(p, diggableLook(s, ev.x(), ev.y()), fillTicks);
+				case HOLE_FILLING -> startFill(p, refillLook(s, ev.x(), ev.y()), fillTicks);
 				case HOLE_CLOSED -> {
 					Display.BlockDisplay d = fills.remove(p);
 					fillAge.remove(p);
 					if (d != null) d.discard();
-					BlockState look = diggableLook(s, ev.x(), ev.y());
+					BlockState look = refillLook(s, ev.x(), ev.y());
 					level.setBlock(p, look, FLAGS);
 					sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.9f, 0.8f);
 					burst(p, look, 6);
@@ -231,6 +248,31 @@ public final class BoardWorld {
 					sound(p, SoundEvents.PLAYER_HURT, 1.0f, 1.0f);
 				}
 				case LEVEL_COMPLETE -> sound(p, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
+				case ITEM_PICKED_UP -> sound(p, soundOf(SoundEvents.ITEM_PICKUP), 0.8f, 1.0f);
+				case PICKAXE_USED -> pickaxeShown = 12;
+				case TNT_LIT -> {
+					spawnBomb(p);
+					sound(p, soundOf(SoundEvents.TNT_PRIMED), 1.0f, 1.0f);
+				}
+				case TNT_EXPLODED -> {
+					Display.BlockDisplay d = bombs.remove(p);
+					bombFlash.remove(p);
+					if (d != null) d.discard();
+					level.sendParticles(ParticleTypes.EXPLOSION, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.6,
+							4, 0.6, 0.6, 0.2, 0.0);
+					sound(p, soundOf(SoundEvents.GENERIC_EXPLODE), 1.0f, 1.1f);
+				}
+				case ROCK_PLACED -> {
+					BlockState cobble = Blocks.COBBLESTONE.defaultBlockState();
+					level.setBlock(p, cobble, FLAGS);
+					sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1.0f, 0.6f);
+					burst(p, cobble, 8);
+				}
+				case ROCK_PLUGGED_HOLE -> burst(p, Blocks.COBBLESTONE.defaultBlockState(), 8);
+				case ROCK_DESTROYED -> {
+					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(Blocks.COBBLESTONE.defaultBlockState()));
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+				}
 				default -> { }
 			}
 		}
@@ -262,6 +304,8 @@ public final class BoardWorld {
 			}
 		}
 		syncGold(s);
+		syncItems(s);
+		syncBombs(s);
 		syncActors(s);
 	}
 
@@ -292,6 +336,11 @@ public final class BoardWorld {
 		Runner r = s.runner();
 		if (runner != null) {
 			runner.setInvisible(!r.isAlive());
+			// The tool in hand: the shovel, or the pickaxe for a moment after a pickaxe dig.
+			if (pickaxeShown > 0) pickaxeShown--;
+			setIfChanged(runner, EquipmentSlot.MAINHAND, pickaxeShown > 0 ? Items.IRON_PICKAXE : Items.IRON_SHOVEL);
+			// What the runner carries shows in the other hand.
+			setIfChanged(runner, EquipmentSlot.OFFHAND, r.item() == null ? null : itemFor(r.item()));
 			runnerYaw = facing(s, r.x(1), r.y(1), r.x(0), r.y(0), r.tileX(), r.tileY(), r.facing(), runnerYaw);
 			place(runner, geo.worldX(r.x(1)), geo.worldY(r.y(1)), runnerYaw);
 		}
@@ -306,6 +355,68 @@ public final class BoardWorld {
 			boolean holding = !z.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
 			if (g.isCarryingGold() != holding) {
 				z.setItemSlot(EquipmentSlot.MAINHAND, g.isCarryingGold() ? new ItemStack(Items.GOLD_INGOT) : ItemStack.EMPTY);
+			}
+		}
+	}
+
+	private static void setIfChanged(LivingEntity e, EquipmentSlot slot, net.minecraft.world.item.Item want) {
+		ItemStack now = e.getItemBySlot(slot);
+		boolean same = want == null ? now.isEmpty() : now.is(want);
+		if (!same) e.setItemSlot(slot, want == null ? ItemStack.EMPTY : new ItemStack(want));
+	}
+
+	private static net.minecraft.world.item.Item itemFor(Item item) {
+		return switch (item) {
+			case PICKAXE -> Items.IRON_PICKAXE;
+			case TNT -> Items.TNT;
+			case COBBLESTONE -> Items.COBBLESTONE;
+		};
+	}
+
+	/** Some sounds are plain SoundEvents, others registry holders; take either. */
+	private static SoundEvent soundOf(Object sound) {
+		return sound instanceof Holder<?> h ? (SoundEvent) h.value() : (SoundEvent) sound;
+	}
+
+	/** Items lying on the board: kept in step with the game every tick. */
+	private void syncItems(BoardState s) {
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				BlockPos p = geo.cell(x, y);
+				Item want = s.itemAt(x, y);
+				Item have = itemKinds.get(p);
+				if (want == have) continue;
+				Display old = items.remove(p);
+				itemKinds.remove(p);
+				if (old != null) old.discard();
+				if (want != null) {
+					items.put(p, spawnItem(p, want));
+					itemKinds.put(p, want);
+				}
+			}
+		}
+	}
+
+	/** Lit TNT flashes white, faster as the fuse runs down, like the real thing. */
+	private void syncBombs(BoardState s) {
+		java.util.Set<BlockPos> live = new java.util.HashSet<>();
+		for (Bomb b : s.bombs()) live.add(geo.cell(b.x(), b.y()));
+		bombs.entrySet().removeIf(e -> {
+			if (live.contains(e.getKey())) return false;
+			e.getValue().discard();          // a dud: buried by a hole filling in
+			bombFlash.remove(e.getKey());
+			return true;
+		});
+		for (Bomb b : s.bombs()) {
+			BlockPos p = geo.cell(b.x(), b.y());
+			Display.BlockDisplay d = bombs.get(p);
+			if (d == null) continue;
+			int period = b.fuse() < 12 ? 2 : 4;
+			boolean flash = (b.fuse() / period) % 2 == 0;
+			if (!Boolean.valueOf(flash).equals(bombFlash.get(p))) {
+				bombFlash.put(p, flash);
+				((BlockDisplayAccessor) d).goldgrabber$setBlockState(
+						flash ? Blocks.WHITE_CONCRETE.defaultBlockState() : Blocks.TNT.defaultBlockState());
 			}
 		}
 	}
@@ -337,6 +448,7 @@ public final class BoardWorld {
 	// ------------------------------------------------------------------ pieces
 
 	private BlockState terrainLook(BoardState s, int x, int y) {
+		if (s.isRock(x, y)) return Blocks.COBBLESTONE.defaultBlockState();
 		Tile t = s.tileAt(x, y);
 		return switch (t) {
 			case BRICK, TRAP -> diggableLook(s, x, y);   // a trap looks exactly like dirt
@@ -350,12 +462,19 @@ public final class BoardWorld {
 
 	/**
 	 * Diggable ground is dirt, with grass on top where it's open to the sky: the runner digs it with
-	 * a shovel. Stone is what the shovel can't touch (a pickaxe item will break it later).
+	 * a shovel. Stone is what the shovel can't touch; only a pickaxe breaks it.
 	 */
 	private static BlockState diggableLook(BoardState s, int x, int y) {
 		Tile above = y == 0 ? Tile.EMPTY : s.tileAt(x, y - 1);
 		boolean covered = above == Tile.BRICK || above == Tile.TRAP || above == Tile.SOLID;
 		return covered ? Blocks.DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+	}
+
+	/** What a hole turns back into: dirt, stone (after a pickaxe), or a cobblestone pile. */
+	private static BlockState refillLook(BoardState s, int x, int y) {
+		if (s.isRock(x, y)) return Blocks.COBBLESTONE.defaultBlockState();
+		if (s.tileAt(x, y) == Tile.SOLID) return Blocks.STONE.defaultBlockState();
+		return diggableLook(s, x, y);
 	}
 
 	private static BlockState ladder() {
@@ -403,6 +522,46 @@ public final class BoardWorld {
 		d.addTag(slotTag);
 		level.addFreshEntity(d);
 		return d;
+	}
+
+	/** An item on the ground: TNT and cobblestone as little blocks, the pickaxe as itself. */
+	private Display spawnItem(BlockPos p, Item item) {
+		Display d;
+		if (item == Item.PICKAXE) {
+			Display.ItemDisplay id = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
+			((ItemDisplayAccessor) id).goldgrabber$setItemStack(new ItemStack(Items.IRON_PICKAXE));
+			// Item displays are centered on their position.
+			((DisplayAccessor) id).goldgrabber$setTransformation(new Transformation(
+					new Vector3f(0f, 0f, 0f), new Quaternionf(), new Vector3f(0.6f, 0.6f, 0.6f), new Quaternionf()));
+			id.setPos(p.getX() + 0.5, p.getY() + 0.32, p.getZ() + 0.5);
+			d = id;
+		} else {
+			Display.BlockDisplay bd = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+			((BlockDisplayAccessor) bd).goldgrabber$setBlockState(item == Item.TNT
+					? Blocks.TNT.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
+			((DisplayAccessor) bd).goldgrabber$setTransformation(new Transformation(
+					new Vector3f(0.3f, 0.0f, 0.3f), new Quaternionf(), new Vector3f(0.4f, 0.4f, 0.4f), new Quaternionf()));
+			bd.setPos(p.getX(), p.getY(), p.getZ());
+			d = bd;
+		}
+		d.addTag(TAG);
+		d.addTag(slotTag);
+		level.addFreshEntity(d);
+		return d;
+	}
+
+	/** Lit TNT: a nearly full-size block, flashing (see {@link #syncBombs}). */
+	private void spawnBomb(BlockPos p) {
+		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+		((BlockDisplayAccessor) d).goldgrabber$setBlockState(Blocks.TNT.defaultBlockState());
+		((DisplayAccessor) d).goldgrabber$setTransformation(new Transformation(
+				new Vector3f(0.1f, 0.0f, 0.1f), new Quaternionf(), new Vector3f(0.8f, 0.8f, 0.8f), new Quaternionf()));
+		d.setPos(p.getX(), p.getY(), p.getZ());
+		d.addTag(TAG);
+		d.addTag(slotTag);
+		level.addFreshEntity(d);
+		Display.BlockDisplay old = bombs.put(p, d);
+		if (old != null) old.discard();
 	}
 
 	private void startFill(BlockPos p, BlockState look, int fillTicks) {

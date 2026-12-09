@@ -26,7 +26,47 @@ public final class BuiltInLevels {
             "w1-10-bait",
             "w1-11-gold-thief",
             "w1-12-chain-dig",
-            "w1-13-the-gauntlet");
+            "w1-13-the-gauntlet",
+            // World 2: the mineshaft. Pickaxes, TNT and cobblestone, one at a time
+            "w2-01-pickaxe",
+            "w2-02-pick-your-spot",
+            "w2-03-fire-in-the-hole",
+            "w2-04-mind-the-gap",
+            "w2-05-look-out-below",
+            "w2-06-hold-the-door",
+            "w2-07-stone-trap",
+            "w2-08-bomb-the-hole",
+            "w2-09-toolbox",
+            "w2-10-mother-lode");
+
+    /** A world: its number, its name, and where its levels sit in {@link #NAMES}. */
+    public record World(int number, String title, int first, int count) {
+        public List<String> names() {
+            return NAMES.subList(first, first + count);
+        }
+    }
+
+    private static final List<String> WORLD_TITLES = List.of("Topsoil", "The Mineshaft");
+
+    /** The worlds, in order. A level's world is the number after the "w" in its name. */
+    public static List<World> worlds() {
+        List<World> out = new ArrayList<>();
+        int start = 0;
+        for (int i = 1; i <= NAMES.size(); i++) {
+            if (i == NAMES.size() || worldOf(NAMES.get(i)) != worldOf(NAMES.get(start))) {
+                int n = worldOf(NAMES.get(start));
+                String title = n - 1 < WORLD_TITLES.size() ? WORLD_TITLES.get(n - 1) : "World " + n;
+                out.add(new World(n, title, start, i - start));
+                start = i;
+            }
+        }
+        return out;
+    }
+
+    private static int worldOf(String name) {
+        int dash = name.indexOf('-');
+        return Integer.parseInt(name.substring(1, dash));
+    }
 
     private static List<Level> cache;
 

@@ -1,0 +1,6 @@
+; title: Fire in the Hole
+; hint: Space lights the TNT and tosses it ahead. Stand back! Its blast opens dirt, even walls.
+@@@@@@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@@@@@@@@@@@@@@S@
+@& T   #  $   T   #  $S@
+@@@@@@@@@@@@@@@@@@@@@@@@

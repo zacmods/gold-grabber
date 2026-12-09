@@ -4,6 +4,7 @@ package com.zacmods.goldgrabber.core;
 public final class Runner extends Actor {
     boolean alive = true;
     int digTicks;
+    Item item;
 
     Runner(int tileX, int tileY, int sub) {
         super(tileX, tileY, sub);
@@ -11,4 +12,6 @@ public final class Runner extends Actor {
 
     public boolean isAlive() { return alive; }
     public boolean isDigging() { return digTicks > 0; }
+    /** What the runner is carrying, or null. */
+    public Item item() { return item; }
 }

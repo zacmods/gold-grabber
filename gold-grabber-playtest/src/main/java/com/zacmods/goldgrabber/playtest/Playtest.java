@@ -1,6 +1,8 @@
 package com.zacmods.goldgrabber.playtest;
 
 import com.zacmods.goldgrabber.core.BoardClock;
+import com.zacmods.goldgrabber.core.Bomb;
+import com.zacmods.goldgrabber.core.Item;
 import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.BoardState;
 import com.zacmods.goldgrabber.core.BuiltInLevels;
@@ -110,10 +112,11 @@ public final class Playtest extends JPanel {
         switch (code) {
             case KeyEvent.VK_Z, KeyEvent.VK_Q -> queueDig(Move.DIG_LEFT);
             case KeyEvent.VK_X, KeyEvent.VK_E -> queueDig(Move.DIG_RIGHT);
+            case KeyEvent.VK_SPACE, KeyEvent.VK_F -> queueDig(Move.USE);
             case KeyEvent.VK_R -> { attempt++; load(index); }
             case KeyEvent.VK_N -> { attempt = 0; load(index + 1); }
             case KeyEvent.VK_B -> { attempt = 0; load(index - 1); }
-            case KeyEvent.VK_P, KeyEvent.VK_SPACE -> paused = !paused;
+            case KeyEvent.VK_P -> paused = !paused;
             case KeyEvent.VK_T -> showSecrets = !showSecrets;
             case KeyEvent.VK_EQUALS, KeyEvent.VK_PLUS, KeyEvent.VK_ADD -> clock.faster();
             case KeyEvent.VK_MINUS, KeyEvent.VK_SUBTRACT -> clock.slower();
@@ -159,15 +162,17 @@ public final class Playtest extends JPanel {
     }
 
     private String hudText() {
+        Item held = board.runner().item();
         String head = (index + 1) + "/" + levels.size() + "  " + board.level().title()
-                + "   gold: " + board.goldLeft() + "   speed " + clock.percent() + "%";
+                + "   gold: " + board.goldLeft() + "   speed " + clock.percent() + "%"
+                + (held == null ? "" : "   holding: " + held.name().toLowerCase());
         String tail = switch (board.status()) {
             case WON -> "CLEARED!  N = next level";
             case LOST -> "CAUGHT!  R = retry";
             case PLAYING -> paused ? "PAUSED"
                     : board.laddersRevealed() ? "Escape ladder is open: climb to the top!"
                     : board.tickCount() < 200 && !board.level().hint().isEmpty() ? board.level().hint()
-                    : "Z/X dig  +/- speed  T secrets";
+                    : "Z/X dig  Space use item  +/- speed  T secrets";
         };
         return head + "\n" + tail;
     }
@@ -260,14 +265,27 @@ public final class Playtest extends JPanel {
                 if (secrets) outlineSecret(g, px, py);
             }
             case SOLID -> {
-                g.setColor(SOLID);
-                g.fillRect(px, py, T, T);
-                g.setColor(SOLID_HI);
-                g.fillRect(px, py, T, 3);
-                g.fillRect(px, py, 3, T);
-                g.setColor(SOLID.darker());
-                g.fillRect(px, py + T - 3, T, 3);
-                g.fillRect(px + T - 3, py, 3, T);
+                if (hole != null) {
+                    // a pickaxe hole in stone (or in a cobblestone pile)
+                    switch (hole.phase()) {
+                        case DIGGING -> {
+                            drawStone(g, px, py, b.isRock(x, y));
+                            g.setColor(new Color(0x140a06));
+                            g.fillRect(px, py, T, (int) Math.round(hole.progress() * T));
+                        }
+                        case OPEN -> drawPit(g, px, py);
+                        case FILLING -> {
+                            drawPit(g, px, py);
+                            int grown = (int) Math.round(hole.progress() * T);
+                            var clip = g.getClip();
+                            g.clipRect(px, py + T - grown, T, grown);
+                            drawStone(g, px, py, b.isRock(x, y));
+                            g.setClip(clip);
+                        }
+                    }
+                } else {
+                    drawStone(g, px, py, b.isRock(x, y));
+                }
             }
             case LADDER -> drawLadder(g, px, py, LADDER);
             case BAR -> {
@@ -281,6 +299,61 @@ public final class Playtest extends JPanel {
             case EMPTY -> { }
         }
         if (b.hasGold(x, y)) drawGold(g, px, py);
+        Item item = b.itemAt(x, y);
+        if (item != null) drawItem(g, item, px, py);
+        Bomb bomb = b.bombAt(x, y);
+        if (bomb != null) drawTnt(g, px, py, bomb.fuse() % 8 < 4);
+    }
+
+    private static void drawStone(Graphics2D g, int px, int py, boolean cobble) {
+        g.setColor(cobble ? new Color(0x7d7d7d) : SOLID);
+        g.fillRect(px, py, T, T);
+        if (cobble) {
+            g.setColor(new Color(0x5a5a5a));
+            for (int i = 0; i < 6; i++) {
+                int sx = (i * 13 + 3) % (T - 8), sy = (i * 9 + 5) % (T - 8);
+                g.drawRoundRect(px + 2 + sx, py + 2 + sy, 7, 6, 3, 3);
+            }
+            return;
+        }
+        g.setColor(SOLID_HI);
+        g.fillRect(px, py, T, 3);
+        g.fillRect(px, py, 3, T);
+        g.setColor(SOLID.darker());
+        g.fillRect(px, py + T - 3, T, 3);
+        g.fillRect(px + T - 3, py, 3, T);
+    }
+
+    private static void drawItem(Graphics2D g, Item item, int px, int py) {
+        switch (item) {
+            case PICKAXE -> {
+                var old = g.getStroke();
+                g.setStroke(new BasicStroke(3f));
+                g.setColor(new Color(0x8a5a2b));
+                g.drawLine(px + 8, py + T - 5, px + T - 9, py + 9);          // handle
+                g.setColor(new Color(0xbfc6cf));
+                g.drawArc(px + 5, py + 4, T - 10, 14, 20, 140);               // head
+                g.setStroke(old);
+            }
+            case TNT -> drawTnt(g, px, py, false);
+            case COBBLESTONE -> {
+                g.setColor(new Color(0x8a8a8a));
+                g.fillRoundRect(px + 6, py + T - 14, T - 12, 11, 5, 5);
+                g.setColor(new Color(0x5a5a5a));
+                g.drawRoundRect(px + 6, py + T - 14, T - 12, 11, 5, 5);
+            }
+        }
+    }
+
+    private static void drawTnt(Graphics2D g, int px, int py, boolean flash) {
+        int x0 = px + 7, y0 = py + 8, w = T - 14, h = T - 11;
+        g.setColor(flash ? Color.WHITE : new Color(0xd8362b));
+        g.fillRect(x0, y0, w, h);
+        g.setColor(new Color(0xeeeeee));
+        g.fillRect(x0, y0 + h / 2 - 3, w, 6);
+        g.setColor(Color.BLACK);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 7));
+        g.drawString("TNT", x0 + 2, y0 + h / 2 + 3);
     }
 
     /** Brick occupying rows [top, bottom) of the cell, with mortar lines. */

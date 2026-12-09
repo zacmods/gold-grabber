@@ -1,0 +1,6 @@
+; title: Stone Trap
+; hint: Two guards with your gold, one dirt block. A pickaxe can dig a trap too.
+                        S
+ & P          %  %      S
+@@@@@@#@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@

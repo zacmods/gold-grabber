@@ -30,6 +30,7 @@ or Esc twice, puts you back exactly where you were, in the game mode you had.
 | --- | --- |
 | Run, climb, drop from a bar | Arrows or WASD |
 | Dig left / right | Z or Q / X or E |
+| Use the item you're carrying | Space or F |
 | Look around the board | Drag with the mouse |
 | Zoom | Scroll |
 | Reset the view | C |
@@ -62,6 +63,20 @@ Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/level
 level has a scripted solution in `World1SolutionsTest` that must win against the real guards on
 every build.
 
+World 2 (`w2-*`, the Mineshaft) brings in items: walk over one with empty hands to carry it, one
+at a time, and Space uses it toward the way you face.
+
+- **Pickaxe**: the dig keys break one stone block with it, diagonally down like the shovel. The
+  hole fills back in.
+- **TNT**: tossed into the cell in front of you (or dropped at your feet against a wall), it falls,
+  and goes off about two seconds later. It opens every dirt block around it (they fill back in), destroys
+  cobblestone, and catches anyone next to it, you included. Stone shrugs it off.
+- **Cobblestone**: dropped in front of you, it falls and stays: a wall guards can't pass, or a
+  block to walk on. Dropped into an open hole, it plugs it. Dropped onto a trapped guard, it
+  buries him. Only TNT (or a pickaxe) gets rid of it.
+
+`World2SolutionsTest` wins every World 2 level and also checks the tempting wrong idea fails.
+
 A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten
 seconds) and `; needs-guards: yes` (the level can only be won with a guard's help, so the
 guard-free completability check skips it; its scripted solution proves it instead). Tiles:
@@ -72,6 +87,7 @@ guard-free completability check skips it; its scripted solution proves it instea
 'S'         hidden ladder (appears when all gold is collected)
 '$'         gold          '0'  guard         '&'  runner (exactly one)
 '%'         a guard standing on gold (he picks it up at once)
+'P'         pickaxe       'T'  TNT           'C'  cobblestone
 ```
 
 ## In the world
@@ -90,5 +106,6 @@ guard-free completability check skips it; its scripted solution proves it instea
 
 ## Next
 
-- A starfield sky for the arena, and an entry block instead of a command
+- More items from the original's toolbox: big TNT (breaks stone for good), cobwebs (snares),
+  honey (slows), splash potions of slowness (gas), nether portal pairs (teleports)
 - 3D boards (puzzles on several faces), a level editor, multiplayer

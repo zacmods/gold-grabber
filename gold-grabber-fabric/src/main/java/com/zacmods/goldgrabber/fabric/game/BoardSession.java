@@ -143,7 +143,10 @@ public final class BoardSession {
 		for (int i = 0; i < steps; i++) {
 			List<BoardEvent> events = state.tick(nextInput());
 			for (BoardEvent ev : events) {
-				if (ev.type() == BoardEvent.Type.DIG_STARTED) digBuffer = 0;
+				switch (ev.type()) {
+					case DIG_STARTED, TNT_LIT, ROCK_PLACED, ROCK_PLUGGED_HOLE -> digBuffer = 0;
+					default -> { }
+				}
 			}
 			world.apply(state, events, fillServerTicks());
 		}
@@ -178,7 +181,7 @@ public final class BoardSession {
 				held.remove(m);
 				if (pressed) held.push(m);   // the most recent key wins
 			}
-			case DIG_LEFT, DIG_RIGHT -> {
+			case DIG_LEFT, DIG_RIGHT, USE -> {
 				if (pressed) {
 					pendingDig = m;
 					digBuffer = DIG_BUFFER;
@@ -223,8 +226,14 @@ public final class BoardSession {
 					: ticksOnLevel < HINT_TICKS ? state.level().hint() : "";
 		};
 		int count = levels.size();
+		var item = state.runner().item();
+		String held = item == null ? "" : switch (item) {
+			case PICKAXE -> "Pickaxe";
+			case TNT -> "TNT";
+			case COBBLESTONE -> "Cobblestone";
+		};
 		Net.HudPayload hud = new Net.HudPayload(state.level().title(), levelIndex + 1, count,
-				state.goldLeft(), clock.percent(), status);
+				state.goldLeft(), clock.percent(), status, held);
 		String key = hud.toString();
 		if (key.equals(lastHud) && ++hudAge < 40) return;
 		lastHud = key;

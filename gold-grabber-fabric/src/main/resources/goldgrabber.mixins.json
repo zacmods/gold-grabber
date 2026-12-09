@@ -5,6 +5,7 @@
 	"mixins": [
 		"BlockDisplayAccessor",
 		"DisplayAccessor",
+		"ItemDisplayAccessor",
 		"LivingEntitySnapMixin",
 		"MannequinAccessor"
 	],

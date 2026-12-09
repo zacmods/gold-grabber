@@ -16,6 +16,7 @@ import java.util.List;
  *   'S'         hidden ladder (appears once all gold is collected)
  *   '$'         gold         '0'  guard start        '&amp;'  runner start (exactly one)
  *   '%'         a guard standing on gold (he picks it up straight away)
+ *   'P' pickaxe   'T' TNT   'C' cobblestone   (items: see {@link Item})
  * </pre>
  *
  * Lines starting with ';' are comments, except {@code ; key: value} settings: {@code title},
@@ -34,11 +35,13 @@ public final class Level {
     private final int height;
     private final Tile[][] tiles;      // [y][x]
     private final boolean[][] gold;    // [y][x]
+    private final Item[][] items;      // [y][x]
+    private final boolean hasItems;
     private final Point runnerStart;
     private final List<Point> guardStarts;
 
-    private Level(String name, java.util.Map<String, String> meta, Tile[][] tiles, boolean[][] gold, Point runnerStart,
-            List<Point> guardStarts) {
+    private Level(String name, java.util.Map<String, String> meta, Tile[][] tiles, boolean[][] gold, Item[][] items,
+            Point runnerStart, List<Point> guardStarts) {
         this.name = name;
         this.meta = java.util.Map.copyOf(meta);
         this.title = meta.getOrDefault("title", name);
@@ -47,6 +50,10 @@ public final class Level {
         this.width = tiles[0].length;
         this.tiles = tiles;
         this.gold = gold;
+        this.items = items;
+        boolean any = false;
+        for (Item[] row : items) for (Item i : row) any |= i != null;
+        this.hasItems = any;
         this.runnerStart = runnerStart;
         this.guardStarts = List.copyOf(guardStarts);
     }
@@ -82,6 +89,7 @@ public final class Level {
 
         Tile[][] tiles = new Tile[height][width];
         boolean[][] gold = new boolean[height][width];
+        Item[][] items = new Item[height][width];
         Point runner = null;
         List<Point> guards = new ArrayList<>();
 
@@ -109,6 +117,7 @@ public final class Level {
                             throw new IllegalArgumentException(name + ": more than one runner '&'");
                         runner = new Point(x, y);
                     }
+                    case 'P', 'T', 'C' -> items[y][x] = Item.bySymbol(c);
                     default -> throw new IllegalArgumentException(
                             name + ": unknown character '" + c + "' at column " + x + ", row " + y);
                 }
@@ -116,7 +125,7 @@ public final class Level {
             }
         }
         if (runner == null) throw new IllegalArgumentException(name + ": no runner '&'");
-        return new Level(name, meta, tiles, gold, runner, guards);
+        return new Level(name, meta, tiles, gold, items, runner, guards);
     }
 
     public String name() { return name; }
@@ -136,6 +145,10 @@ public final class Level {
     public int height() { return height; }
     public Tile tile(int x, int y) { return tiles[y][x]; }
     public boolean gold(int x, int y) { return gold[y][x]; }
+    /** The item lying at (x, y) at the start, or null. */
+    public Item item(int x, int y) { return items[y][x]; }
+    /** Any items on this board? Such levels are proven by scripted solutions, not {@link LevelCheck}. */
+    public boolean hasItems() { return hasItems; }
     public Point runnerStart() { return runnerStart; }
     public List<Point> guardStarts() { return guardStarts; }
 }

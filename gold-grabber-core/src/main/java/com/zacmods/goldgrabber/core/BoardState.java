@@ -30,6 +30,14 @@ public final class BoardState {
     private final GuardBrain brain;
     private final Random rng;
     private final List<BoardEvent> events = new ArrayList<>();
+    private final Item[][] items;
+    private final boolean[][] rock;
+    private final List<Bomb> bombs = new ArrayList<>();
+
+    /** Ticks from lighting a TNT to the blast (a bit over two seconds at the default speed). */
+    public static final int TNT_FUSE = 36;
+    /** How far the blast reaches from the TNT, in every direction (1 = the 3x3 around it). */
+    public static final int BLAST_RADIUS = 1;
     /** The guard that stopped the last step, if one did. */
     private Guard lastBlocker;
 
@@ -48,8 +56,11 @@ public final class BoardState {
         this.rng = new Random(seed);
         this.gold = new boolean[height][width];
         this.holeGrid = new Hole[height][width];
+        this.items = new Item[height][width];
+        this.rock = new boolean[height][width];
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
+                items[y][x] = level.item(x, y);
                 gold[y][x] = level.gold(x, y);
                 if (gold[y][x]) goldLeft++;
             }
@@ -78,6 +89,7 @@ public final class BoardState {
         updateRunner(input == null ? Move.NONE : input);
         for (Guard g : guards) updateGuard(g);
         updateHoles();
+        updateBombs();
         checkCollisions();
 
         if (status == Status.PLAYING && runner.alive && goldLeft == 0
@@ -112,6 +124,126 @@ public final class BoardState {
                 emit(BoardEvent.Type.LADDERS_REVEALED, tx, ty);
             }
         }
+        if (r.alive && r.item == null && items[ty][tx] != null && Math.abs(r.offX()) <= 1 && Math.abs(r.offY()) <= 1) {
+            r.item = items[ty][tx];
+            items[ty][tx] = null;
+            emit(BoardEvent.Type.ITEM_PICKED_UP, tx, ty);
+        }
+    }
+
+    // ------------------------------------------------------------------ items
+
+    private void useItem() {
+        Runner r = runner;
+        if (r.item == null) return;
+        switch (r.item) {
+            case PICKAXE -> tryDig(r.facing);
+            case TNT -> placeTnt();
+            case COBBLESTONE -> placeRock();
+        }
+    }
+
+    /** Toss the TNT into the cell in front (or drop it at your feet against a wall); it falls to the ground. */
+    private void placeTnt() {
+        Runner r = runner;
+        int tx = r.tileX(), ty = r.tileY();
+        int bx = canEnter(tx + r.facing, ty) ? tx + r.facing : tx;
+        int by = ty;
+        while (canEnter(bx, by + 1) && !isFloor(bx, by + 1) && !isLadder(bx, by) && by + 1 < height) by++;
+        if (bombAt(bx, by) != null) return;
+        bombs.add(new Bomb(bx, by, TNT_FUSE));
+        r.item = null;
+        emit(BoardEvent.Type.TNT_LIT, bx, by);
+    }
+
+    /** Drop the cobblestone into the empty cell in front; it falls until something stops it. */
+    private void placeRock() {
+        Runner r = runner;
+        int x = r.tileX() + r.facing, y = r.tileY();
+        if (!rockCanFill(x, y)) return;
+        while (true) {
+            if (rockCanFill(x, y + 1)) {
+                y++;
+                continue;
+            }
+            Hole h = holeAt(x, y + 1);
+            if (h != null && h.phase != Hole.Phase.DIGGING && guardAt(x, y + 1, null) == null
+                    && bombAt(x, y + 1) == null && !(runner.tileX() == x && runner.tileY() == y + 1)) {
+                // Into an open hole: the rock plugs it, and the cell is solid again straight away.
+                holes.remove(h);
+                holeGrid[y + 1][x] = null;
+                r.item = null;
+                emit(BoardEvent.Type.ROCK_PLUGGED_HOLE, x, y + 1);
+                emit(BoardEvent.Type.HOLE_CLOSED, x, y + 1);
+                return;
+            }
+            break;
+        }
+        rock[y][x] = true;
+        r.item = null;
+        emit(BoardEvent.Type.ROCK_PLACED, x, y);
+    }
+
+    /** Plain empty air with nothing in it: where a falling rock can go. */
+    private boolean rockCanFill(int x, int y) {
+        return inBounds(x, y) && tileAt(x, y) == Tile.EMPTY && !gold[y][x] && items[y][x] == null
+                && bombAt(x, y) == null && guardAt(x, y, null) == null
+                && !(runner.tileX() == x && runner.tileY() == y);
+    }
+
+    private void updateBombs() {
+        for (Bomb b : bombs) b.fuse--;
+        while (true) {
+            Bomb due = null;
+            for (Bomb b : bombs) if (b.fuse <= 0) { due = b; break; }
+            if (due == null) return;
+            bombs.remove(due);
+            explode(due);    // a blast sets off any TNT it reaches on the next tick
+        }
+    }
+
+    private void explode(Bomb b) {
+        emit(BoardEvent.Type.TNT_EXPLODED, b.x, b.y);
+        for (int y = b.y - BLAST_RADIUS; y <= b.y + BLAST_RADIUS; y++) {
+            for (int x = b.x - BLAST_RADIUS; x <= b.x + BLAST_RADIUS; x++) {
+                if (!inBounds(x, y)) continue;
+                if (rock[y][x]) {
+                    rock[y][x] = false;
+                    Hole h = holeGrid[y][x];
+                    if (h != null) {
+                        holes.remove(h);
+                        holeGrid[y][x] = null;
+                    }
+                    emit(BoardEvent.Type.ROCK_DESTROYED, x, y);
+                } else if (level.tile(x, y) == Tile.BRICK) {
+                    Hole h = holeGrid[y][x];
+                    if (h == null) {
+                        h = new Hole(x, y, Hole.Phase.OPEN, rules.holeOpenTicks());
+                        holeGrid[y][x] = h;
+                        holes.add(h);
+                        emit(BoardEvent.Type.HOLE_OPENED, x, y);
+                    } else {
+                        if (h.phase == Hole.Phase.DIGGING) {
+                            runner.digTicks = 0;
+                            emit(BoardEvent.Type.HOLE_OPENED, x, y);
+                        }
+                        h.setPhase(Hole.Phase.OPEN, rules.holeOpenTicks());
+                    }
+                }
+                for (Bomb other : bombs) {
+                    if (other.x == x && other.y == y) other.fuse = Math.min(other.fuse, 1);
+                }
+            }
+        }
+        // Anyone within reach of the blast is caught in it.
+        for (Guard g : guards) {
+            if (g.state != Guard.State.DEAD && inBlast(b, g)) killGuard(g);
+        }
+        if (runner.alive && inBlast(b, runner)) killRunner();
+    }
+
+    private static boolean inBlast(Bomb b, Actor a) {
+        return Math.abs(a.tileX() - b.x) <= BLAST_RADIUS && Math.abs(a.tileY() - b.y) <= BLAST_RADIUS;
     }
 
     private void tryDig(int dir) {
@@ -122,8 +254,10 @@ public final class BoardState {
         // The cell beside you must be open (air, or a hole you've already dug) with nothing in it...
         // Digging beside an open hole is what makes the classic "double dig" through two layers work.
         if (!(isOpenAir(sx, ty) || isHole(sx, ty)) || hasGold(sx, ty) || guardAt(sx, ty, null) != null) return;
-        // ...and the cell below that must be intact brick.
-        if (tileAt(sx, ty + 1) != Tile.BRICK || holeGrid[ty + 1][sx] != null) return;
+        // ...and the cell below that must be intact brick (or stone, with a pickaxe in hand).
+        Tile target = tileAt(sx, ty + 1);
+        boolean stone = target == Tile.SOLID && inBounds(sx, ty + 1) && r.item == Item.PICKAXE;
+        if (!(target == Tile.BRICK || stone) || holeGrid[ty + 1][sx] != null) return;
 
         r.px = tx * sub;                 // snap to the tile center, like the original
         r.digTicks = rules.digTicks() - 1;   // this tick counts; the lock ends as the hole opens
@@ -131,6 +265,11 @@ public final class BoardState {
         holeGrid[ty + 1][sx] = h;
         holes.add(h);
         emit(BoardEvent.Type.DIG_STARTED, sx, ty + 1);
+        if (stone) {
+            h.pickaxe = true;
+            r.item = null;
+            emit(BoardEvent.Type.PICKAXE_USED, sx, ty + 1);
+        }
     }
 
     // ------------------------------------------------------------------ guards
@@ -276,6 +415,18 @@ public final class BoardState {
     }
 
     private void killGuard(Guard g) {
+        if (g.carryingGold) {
+            // Don't let the gold vanish with him: it lands in the nearest open cell at or above him.
+            for (int y = g.tileY(); y >= 0; y--) {
+                int x = g.tileX();
+                if (isOpenAir(x, y) && !gold[y][x]) {
+                    gold[y][x] = true;
+                    emit(BoardEvent.Type.GUARD_DROPPED_GOLD, x, y);
+                    break;
+                }
+            }
+            g.carryingGold = false;
+        }
         g.state = Guard.State.DEAD;
         g.timer = rules.guardRespawnTicks();
         emit(BoardEvent.Type.GUARD_KILLED, g.tileX(), g.tileY());
@@ -313,6 +464,7 @@ public final class BoardState {
                         it.remove();
                         holeGrid[h.y][h.x] = null;
                         runner.digTicks = 0;
+                        if (h.pickaxe && runner.item == null) runner.item = Item.PICKAXE;
                         emit(BoardEvent.Type.DIG_ABORTED, h.x, h.y);
                     } else if (--h.ticks <= 0) {
                         h.setPhase(Hole.Phase.OPEN, rules.holeOpenTicks());
@@ -338,6 +490,7 @@ public final class BoardState {
     }
 
     private void crush(int x, int y) {
+        bombs.removeIf(b -> b.x == x && b.y == y);   // a TNT buried in a refilled hole is a dud
         if (runner.alive && runner.tileX() == x && runner.tileY() == y) killRunner();
         for (Guard g : guards) {
             if (g.state != Guard.State.DEAD && g.tileX() == x && g.tileY() == y) killGuard(g);
@@ -354,6 +507,7 @@ public final class BoardState {
             case DOWN -> climb(a, 1);
             case DIG_LEFT -> { if (a == runner) tryDig(-1); }
             case DIG_RIGHT -> { if (a == runner) tryDig(1); }
+            case USE -> { if (a == runner) useItem(); }
             case NONE -> { }
         }
     }
@@ -468,8 +622,27 @@ public final class BoardState {
 
     /** Terrain at a cell. Anything outside the board counts as SOLID. */
     public Tile tileAt(int x, int y) {
-        return inBounds(x, y) ? level.tile(x, y) : Tile.SOLID;
+        if (!inBounds(x, y)) return Tile.SOLID;
+        return rock[y][x] ? Tile.SOLID : level.tile(x, y);
     }
+
+    /** A cobblestone rock pile dropped during play (it counts as SOLID in {@link #tileAt}). */
+    public boolean isRock(int x, int y) {
+        return inBounds(x, y) && rock[y][x];
+    }
+
+    /** The item lying at (x, y), or null. */
+    public Item itemAt(int x, int y) {
+        return inBounds(x, y) ? items[y][x] : null;
+    }
+
+    /** The lit TNT at (x, y), or null. */
+    public Bomb bombAt(int x, int y) {
+        for (Bomb b : bombs) if (b.x == x && b.y == y) return b;
+        return null;
+    }
+
+    public List<Bomb> bombs() { return Collections.unmodifiableList(bombs); }
 
     public boolean isLadder(int x, int y) {
         Tile t = tileAt(x, y);
@@ -495,16 +668,14 @@ public final class BoardState {
     /** Can an actor move into this cell? */
     public boolean canEnter(int x, int y) {
         Tile t = tileAt(x, y);
-        if (t == Tile.SOLID) return false;
-        if (t == Tile.BRICK) return isHole(x, y);
+        if (t == Tile.SOLID || t == Tile.BRICK) return isHole(x, y);
         return true;
     }
 
     /** Can an actor stand on top of this cell? */
     public boolean isFloor(int x, int y) {
         Tile t = tileAt(x, y);
-        if (t == Tile.SOLID) return true;
-        if (t == Tile.BRICK) return !isHole(x, y);
+        if (t == Tile.SOLID || t == Tile.BRICK) return !isHole(x, y);
         return isLadder(x, y);
     }
 
@@ -562,7 +733,10 @@ public final class BoardState {
                 if (runner.alive && runner.tileX() == x && runner.tileY() == y) c = '&';
                 else if (g != null) c = g.state == Guard.State.TRAPPED ? 'x' : '0';
                 else if (h != null && h.phase != Hole.Phase.DIGGING) c = 'o';
+                else if (bombAt(x, y) != null) c = '*';
                 else if (gold[y][x]) c = '$';
+                else if (items[y][x] != null) c = items[y][x].symbol;
+                else if (rock[y][x]) c = 'R';
                 else if (tileAt(x, y) == Tile.HIDDEN_LADDER) c = laddersRevealed ? 'H' : ' ';
                 else c = tileAt(x, y).symbol;
                 sb.append(c);

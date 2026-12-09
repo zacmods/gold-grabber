@@ -20,6 +20,13 @@ public record BoardEvent(Type type, int x, int y) {
         GUARD_TOOK_GOLD,
         GUARD_DROPPED_GOLD,
         RUNNER_DIED,
+        ITEM_PICKED_UP,
+        PICKAXE_USED,
+        TNT_LIT,
+        TNT_EXPLODED,
+        ROCK_PLACED,
+        ROCK_PLUGGED_HOLE,
+        ROCK_DESTROYED,
         LEVEL_COMPLETE
     }
 }

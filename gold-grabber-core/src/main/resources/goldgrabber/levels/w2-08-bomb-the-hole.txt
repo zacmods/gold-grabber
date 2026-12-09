@@ -1,0 +1,8 @@
+; title: Bomb the Hole
+; hint: Too narrow to dig twice. What happens if the TNT goes off inside your hole?
+                      S
+ &   T           $   @S
+@@@@@@@@@@#@@@@@@@@@@@S@
+@@@@@@@@@@#@@@@@@@@@@@S@
+@@@@@@@@@    $        S@
+@@@@@@@@@@@@@@@@@@@@@@@@

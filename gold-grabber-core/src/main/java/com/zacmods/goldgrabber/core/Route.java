@@ -110,6 +110,34 @@ public final class Route {
         return this;
     }
 
+    /**
+     * Use the item in hand toward {@code dir} (-1 left, +1 right), turning that way first if needed.
+     * Fails if nothing happened. A pickaxe dig waits for the hole, like {@link #dig}.
+     */
+    public Route use(int dir) {
+        step++;
+        if (b.runner().item() == null) fail("nothing in hand to use");
+        if (b.runner().facing() != dir) tick(dir < 0 ? Move.LEFT : Move.RIGHT);
+        List<BoardEvent> events = tick(Move.USE);
+        boolean used = events.stream().anyMatch(e -> switch (e.type()) {
+            case TNT_LIT, ROCK_PLACED, ROCK_PLUGGED_HOLE, PICKAXE_USED -> true;
+            default -> false;
+        });
+        if (!used) fail("couldn't use the " + b.runner().item() + " toward " + (dir < 0 ? "the left" : "the right"));
+        for (int i = 0; b.runner().isDigging(); i++) {
+            tick(Move.NONE);
+            if (i > STEP_LIMIT) fail("dig never finished");
+        }
+        return this;
+    }
+
+    /** The runner must be carrying {@code item} (or nothing, for null). */
+    public Route holding(Item item) {
+        step++;
+        if (b.runner().item() != item) fail("expected to be holding " + item + " but holding " + b.runner().item());
+        return this;
+    }
+
     public Route waitTicks(int n) {
         step++;
         for (int i = 0; i < n; i++) tick(Move.NONE);

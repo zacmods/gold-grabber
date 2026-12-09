@@ -1,0 +1,7 @@
+; title: Mind the Gap
+; hint: Space drops the cobblestone in front of you. It falls, and it stays.
+                         S
+ & C     C C        $    S
+@@@@@@@ @@@@@@@@ @@@@@@@@@
+@@@@@@@@@@@@@@@@ @@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@

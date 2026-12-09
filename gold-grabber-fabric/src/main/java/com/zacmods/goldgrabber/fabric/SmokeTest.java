@@ -4,10 +4,14 @@ import com.zacmods.goldgrabber.fabric.block.ArcadeBlock;
 import com.zacmods.goldgrabber.fabric.block.ModBlocks;
 
 import com.zacmods.goldgrabber.core.BoardState;
+import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.Guard;
+import com.zacmods.goldgrabber.core.GuardBrain;
+import com.zacmods.goldgrabber.core.Item;
 import com.zacmods.goldgrabber.core.Hole;
 import com.zacmods.goldgrabber.core.Level;
 import com.zacmods.goldgrabber.core.Move;
+import com.zacmods.goldgrabber.core.Rules;
 import com.zacmods.goldgrabber.core.Runner;
 import com.zacmods.goldgrabber.core.Tile;
 import com.zacmods.goldgrabber.fabric.game.Arena;
@@ -23,6 +27,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,6 +56,15 @@ public final class SmokeTest {
 			"@@@@@@@@@@@@@@@@@@@@@@@@@@@@"));
 	private static final int HOLE_X = 2;
 	private static final int HOLE_Y = 2;
+
+	/** Pickaxe, TNT and cobblestone on a little board of their own (see {@link #checkItems}). */
+	private static final Level ITEM_LEVEL = Level.parse("smoke-items", String.join("\n",
+			"          $ ",
+			"&PTC  #     ",
+			"@@@@@@@@@@@@",
+			"            ",
+			"@@@@@@@@@@@@"));
+	private static final int ITEM_SLOT = 9;
 
 	private static int tick;
 	private static boolean finished;
@@ -90,12 +105,17 @@ public final class SmokeTest {
 			for (int cx = -1; cx <= 3; cx++) {
 				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
 			}
+			// ...and the item test's board, in a slot of its own.
+			for (int cx = ITEM_SLOT * 6 - 1; cx <= ITEM_SLOT * 6 + 2; cx++) {
+				for (int cz = -1; cz <= 1; cz++) arena.setChunkForced(cx, cz, true);
+			}
 		}
 		if (tick < START) return;
 
 		if (tick == START) {
 			GoldGrabber.LOGGER.info(PREFIX + "difficulty " + arena.getDifficulty());
 			checkArcade(arena);
+			checkItems(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -201,6 +221,81 @@ public final class SmokeTest {
 	}
 
 	/** Diggable ground shows as dirt, or grass where it's open to the sky. */
+	/**
+	 * Plays a little item board straight through, checking the world after each step: the pickaxe
+	 * breaks stone (and it comes back), TNT blows open a dirt wall, cobblestone becomes a block.
+	 */
+	private static void checkItems(ServerLevel arena) {
+		BoardState s = new BoardState(ITEM_LEVEL, Rules.classic(), 1L, GuardBrain.IDLE);
+		BoardGeometry geo = new BoardGeometry(Arena.slotX(ITEM_SLOT), Arena.BOARD_BOTTOM_Y, 0, s.width(), s.height());
+		BoardWorld w = new BoardWorld(arena, geo, ITEM_SLOT);
+		w.build(s, null);
+		try {
+			String slotTag = BoardWorld.TAG + "_" + ITEM_SLOT;
+			check(countIn(arena, slotTag, Display.ItemDisplay.class) == 1, "expected the pickaxe on the ground");
+			check(countIn(arena, slotTag, Display.BlockDisplay.class) == 3, "expected TNT, cobblestone and gold on the ground, found "
+					+ countIn(arena, slotTag, Display.BlockDisplay.class));
+
+			drive(s, w, Move.RIGHT, 20, b -> b.runner().item() == Item.PICKAXE);
+			drive(s, w, Move.NONE, 1, b -> true);
+			check(countIn(arena, slotTag, Display.ItemDisplay.class) == 0, "the pickaxe is still on the ground");
+			Mannequin runner = null;
+			for (Entity e : tagged(arena)) {
+				if (e instanceof Mannequin m && e.entityTags().contains(slotTag) && e.entityTags().contains(BoardWorld.RUNNER_TAG)) runner = m;
+			}
+			check(runner != null && runner.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.IRON_PICKAXE),
+					"the runner should be carrying the pickaxe");
+
+			drive(s, w, Move.USE, 1, b -> true);
+			drive(s, w, Move.NONE, 30, b -> b.isHole(2, 2));
+			check(arena.getBlockState(geo.cell(2, 2)).isAir(), "the pickaxe hole in stone isn't open in the world");
+			drive(s, w, Move.NONE, 400, b -> !b.isHole(2, 2));
+			check(arena.getBlockState(geo.cell(2, 2)).is(Blocks.STONE), "the stone didn't come back: " + arena.getBlockState(geo.cell(2, 2)));
+			pass("pickaxe breaks stone and it fills back in");
+
+			drive(s, w, Move.RIGHT, 40, b -> b.runner().item() == Item.TNT && b.runner().tileX() == 4 && b.runner().offX() == 0);
+			drive(s, w, Move.USE, 1, b -> true);
+			check(s.bombAt(5, 1) != null, "the TNT wasn't lit\n" + s.toAscii());
+			check(countIn(arena, slotTag, Display.BlockDisplay.class) == 3, "expected the lit TNT, cobblestone and gold");
+			drive(s, w, Move.LEFT, 10, b -> b.runner().tileX() == 3 && b.runner().offX() == 0);
+			drive(s, w, Move.NONE, 60, b -> b.bombs().isEmpty());
+			check(s.runner().isAlive(), "the runner was caught in the blast");
+			check(arena.getBlockState(geo.cell(6, 1)).isAir(), "the blast didn't open the dirt wall");
+			check(countIn(arena, slotTag, Display.BlockDisplay.class) == 1, "expected only the gold left on the ground, found "
+					+ countIn(arena, slotTag, Display.BlockDisplay.class));
+			pass("TNT goes off and opens dirt");
+
+			check(s.runner().item() == Item.COBBLESTONE, "expected to be carrying the cobblestone");
+			drive(s, w, Move.RIGHT, 1, b -> true);
+			drive(s, w, Move.USE, 1, b -> true);
+			check(s.isRock(4, 1), "the cobblestone wasn't placed\n" + s.toAscii());
+			check(arena.getBlockState(geo.cell(4, 1)).is(Blocks.COBBLESTONE), "no cobblestone block in the world");
+			pass("cobblestone becomes a block");
+		} finally {
+			w.remove();
+		}
+	}
+
+	/** Tick the item board with one input until {@code done} holds (or {@code limit} ticks pass). */
+	private static void drive(BoardState s, BoardWorld w, Move m, int limit,
+			java.util.function.Predicate<BoardState> done) {
+		for (int i = 0; i < limit; i++) {
+			List<BoardEvent> events = s.tick(m);
+			w.apply(s, events, 10);
+			w.tick(s);
+			if (done.test(s)) return;
+		}
+		check(done.test(s), "item board stuck after " + m + "\n" + s.toAscii());
+	}
+
+	private static int countIn(ServerLevel arena, String slotTag, Class<? extends Entity> type) {
+		int n = 0;
+		for (Entity e : tagged(arena)) {
+			if (type.isInstance(e) && e.entityTags().contains(slotTag)) n++;
+		}
+		return n;
+	}
+
 	/** The cabinet registers with an item, places facing a direction, and comes off again. */
 	private static void checkArcade(ServerLevel arena) {
 		check(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ModBlocks.ARCADE).equals(GoldGrabber.id("arcade")),

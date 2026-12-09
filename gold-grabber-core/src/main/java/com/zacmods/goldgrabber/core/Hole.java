@@ -1,6 +1,6 @@
 package com.zacmods.goldgrabber.core;
 
-/** A hole dug into a BRICK cell. Lives in {@link BoardState} until it refills. */
+/** A hole dug into a BRICK cell (or into stone with a pickaxe, or blown open by TNT). Lives in {@link BoardState} until it refills. */
 public final class Hole {
     public enum Phase {
         /** Being dug. Still solid; aborted if a guard steps onto the cell above. */
@@ -16,6 +16,8 @@ public final class Hole {
     Phase phase;
     int ticks;
     int phaseLength;
+    /** Dug with a pickaxe (into stone); the pickaxe comes back if the dig is stopped. */
+    boolean pickaxe;
 
     Hole(int x, int y, Phase phase, int length) {
         this.x = x;

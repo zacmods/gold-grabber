@@ -1,0 +1,8 @@
+; title: Toolbox
+; hint: Empty hands grab whatever you walk over. Choose where you land.
+                         S
+        P   &          @@S
+@@@@@@@@@@@@@@@@@@@@@@@@@S
+@@$T  C  #          $    S
+@@@@@@@@@@@@@@ @@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@

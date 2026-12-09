@@ -58,7 +58,7 @@ public class BoardScreen extends Screen {
 		int key = event.key();
 		Move m = moveFor(key);
 		if (m != null) {
-			if (m == Move.DIG_LEFT || m == Move.DIG_RIGHT) {
+			if (m == Move.DIG_LEFT || m == Move.DIG_RIGHT || m == Move.USE) {
 				send(Net.ControlPayload.MOVE, m.ordinal(), true);
 			} else if (!moveDown[m.ordinal()]) {
 				moveDown[m.ordinal()] = true;
@@ -97,7 +97,7 @@ public class BoardScreen extends Screen {
 	@Override
 	public boolean keyReleased(KeyEvent event) {
 		Move m = moveFor(event.key());
-		if (m != null && m != Move.DIG_LEFT && m != Move.DIG_RIGHT && moveDown[m.ordinal()]) {
+		if (m != null && m != Move.DIG_LEFT && m != Move.DIG_RIGHT && m != Move.USE && moveDown[m.ordinal()]) {
 			moveDown[m.ordinal()] = false;
 			send(Net.ControlPayload.MOVE, m.ordinal(), false);
 			return true;
@@ -112,6 +112,7 @@ public class BoardScreen extends Screen {
 		if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_S) return Move.DOWN;
 		if (key == InputConstants.KEY_Z || key == InputConstants.KEY_Q) return Move.DIG_LEFT;
 		if (key == InputConstants.KEY_X || key == InputConstants.KEY_E) return Move.DIG_RIGHT;
+		if (key == InputConstants.KEY_SPACE || key == InputConstants.KEY_F) return Move.USE;
 		return null;
 	}
 
@@ -180,6 +181,10 @@ public class BoardScreen extends Screen {
 			graphics.text(font, left, 8, barTop + 4, TEXT, true);
 			String gold = "Gold left: " + hud.goldLeft();
 			graphics.text(font, gold, 8 + font.width(left) + 16, barTop + 4, GOLD, true);
+			if (!hud.held().isEmpty()) {
+				String held = "Holding: " + hud.held() + " (Space)";
+				graphics.text(font, held, 8 + font.width(left) + 16 + font.width(gold) + 16, barTop + 4, TEXT, true);
+			}
 			String speed = "Speed " + hud.speed() + "%";
 			graphics.text(font, speed, width - font.width(speed) - 8, barTop + 4, TEXT, true);
 			if (!hud.status().isEmpty()) {
@@ -188,7 +193,7 @@ public class BoardScreen extends Screen {
 		}
 		String help = Util.getMillis() - leaveArmedAt < LEAVE_WINDOW_MS
 				? "Press Esc again to leave the board"
-				: "Arrows/WASD move   Z/X dig   drag look   scroll zoom   C view   R restart   N next   +/- speed   M motion   Esc leave";
+				: "Arrows/WASD move   Z/X dig   Space use   drag look   scroll zoom   C view   R restart   N next   +/- speed   M motion   Esc leave";
 		if (Util.getMillis() - motionShownAt < LEAVE_WINDOW_MS) {
 			graphics.centeredText(font, Component.literal("Motion: " + ClientBoard.motion.label), width / 2, 26, TEXT);
 		}
