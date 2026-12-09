@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -83,10 +82,11 @@ public final class SmokeTest {
 		check(arena != null, "the arena dimension goldgrabber:space is missing");
 
 		if (tick == START) {
+			GoldGrabber.LOGGER.info(PREFIX + "difficulty " + arena.getDifficulty());
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
-			check(count(arena, Mannequin.class) == 1, "expected 1 runner, found " + count(arena, Mannequin.class));
-			check(count(arena, Zombie.class) == 1, "expected 1 guard, found " + count(arena, Zombie.class));
+			check(countTag(arena, BoardWorld.RUNNER_TAG) == 1, "expected 1 runner, found " + countTag(arena, BoardWorld.RUNNER_TAG));
+			check(countTag(arena, BoardWorld.GUARD_TAG) == 1, "expected 1 guard, found " + countTag(arena, BoardWorld.GUARD_TAG));
 			check(count(arena, Display.BlockDisplay.class) == 1, "expected 1 gold bar, found "
 					+ count(arena, Display.BlockDisplay.class));
 			pass("board built: blocks, runner, guard and gold are where the game says");
@@ -158,21 +158,21 @@ public final class SmokeTest {
 	private static void checkActorsMatch(ServerLevel arena, BoardState s, BoardGeometry geo) {
 		Runner r = s.runner();
 		for (Entity e : tagged(arena)) {
-			if (e instanceof Mannequin m && r.isAlive()) {
+			if (e instanceof Mannequin m && e.entityTags().contains(BoardWorld.RUNNER_TAG) && r.isAlive()) {
 				check(Math.abs(m.getX() - geo.worldX(r.x(1))) < 0.01 && Math.abs(m.getY() - geo.worldY(r.y(1))) < 0.01,
 						"runner entity at " + m.position() + ", game has " + r.x(1) + "," + r.y(1));
 			}
 		}
-		List<Zombie> zombies = new ArrayList<>();
+		List<Entity> zombies = new ArrayList<>();
 		for (Entity e : tagged(arena)) {
-			if (e instanceof Zombie z) zombies.add(z);
+			if (e.entityTags().contains(BoardWorld.GUARD_TAG)) zombies.add(e);
 		}
 		List<Guard> gs = s.guards();
 		check(zombies.size() == gs.size(), "guard entities " + zombies.size() + " vs " + gs.size());
 		for (Guard g : gs) {
 			if (g.state() == Guard.State.DEAD) continue;
 			boolean found = false;
-			for (Zombie z : zombies) {
+			for (Entity z : zombies) {
 				if (Math.abs(z.getX() - geo.worldX(g.x(1))) < 0.01 && Math.abs(z.getY() - geo.worldY(g.y(1))) < 0.01) {
 					found = true;
 				}
@@ -187,6 +187,14 @@ public final class SmokeTest {
 			if (e.entityTags().contains(BoardWorld.TAG) && !e.isRemoved()) out.add(e);
 		}
 		return out;
+	}
+
+	private static int countTag(ServerLevel arena, String tag) {
+		int n = 0;
+		for (Entity e : tagged(arena)) {
+			if (e.entityTags().contains(tag)) n++;
+		}
+		return n;
 	}
 
 	private static int count(ServerLevel arena, Class<? extends Entity> type) {

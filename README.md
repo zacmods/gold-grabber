@@ -12,7 +12,7 @@ Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26
 | --- | --- |
 | `gold-grabber-core` | The whole game with no Minecraft code: tiles, digging and refilling holes, falling, ladders, bars, guards, gold, hidden ladders, speed. Unit-tested. |
 | `gold-grabber-playtest` | A desktop window that plays the core, for trying rules and timings without Minecraft. |
-| `gold-grabber-fabric` | The mod: a space dimension, boards built from real blocks, you as a half-size runner with your own skin, half-size helmeted zombies as guards, and an orbiting camera. Packs the core inside its jar. |
+| `gold-grabber-fabric` | The mod: a space dimension, boards built from real blocks, you as a half-size runner with your own skin, half-size zombie-skinned guards in iron helmets, and an orbiting camera. Packs the core inside its jar. |
 
 ## Playing (v0.1)
 
@@ -72,7 +72,7 @@ Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/level
 | Digging | Block-breaking cracks, then the brick pops out |
 | Refilling | A brick growing up from the bottom of the hole |
 | Runner | A half-size mannequin wearing your skin |
-| Guard | A half-size zombie in an iron helmet; holds a gold ingot while carrying gold |
+| Guard | A half-size figure in the zombie skin and an iron helmet (a mannequin, so Peaceful worlds don't delete it); holds a gold ingot while carrying gold |
 
 ## Next
 

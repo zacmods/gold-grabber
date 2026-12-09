@@ -1,6 +1,8 @@
 package com.zacmods.goldgrabber.fabric.game;
 
+import com.google.gson.JsonParser;
 import com.mojang.math.Transformation;
+import com.mojang.serialization.JsonOps;
 import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.BoardState;
 import com.zacmods.goldgrabber.core.Guard;
@@ -31,7 +33,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -51,6 +52,11 @@ import org.joml.Vector3f;
  */
 public final class BoardWorld {
 	public static final String TAG = "goldgrabber";
+	public static final String RUNNER_TAG = "goldgrabber_runner";
+	public static final String GUARD_TAG = "goldgrabber_guard";
+	/** Guards are mannequins wearing the zombie skin: they look like zombies but, unlike real
+	 *  hostile mobs, aren't deleted when the world is on Peaceful. */
+	private static final String GUARD_SKIN = "{\"texture\":\"minecraft:entity/zombie/zombie\"}";
 
 	/** No neighbour or shape updates: ladders and chains float without anything behind them. */
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -67,7 +73,7 @@ public final class BoardWorld {
 
 	private Mannequin runner;
 	private float runnerYaw;
-	private final List<Zombie> guards = new ArrayList<>();
+	private final List<Mannequin> guards = new ArrayList<>();
 	private final List<Float> guardYaw = new ArrayList<>();
 	private final Map<BlockPos, Display.BlockDisplay> gold = new HashMap<>();
 	private final Map<BlockPos, Display.BlockDisplay> fills = new HashMap<>();
@@ -101,16 +107,18 @@ public final class BoardWorld {
 		}
 		((MannequinAccessor) runner).goldgrabber$setHideDescription(true);
 		setUpActor(runner);
+		runner.addTag(RUNNER_TAG);
 		runnerYaw = 0f;
 		place(runner, geo.worldX(s.runner().x(1)), geo.worldY(s.runner().y(1)), runnerYaw);
 		level.addFreshEntity(runner);
 
 		for (Guard g : s.guards()) {
-			Zombie z = new Zombie(EntityTypes.ZOMBIE, level);
-			z.setNoAi(true);
-			z.setPersistenceRequired();
+			Mannequin z = new Mannequin(EntityTypes.MANNEQUIN, level);
+			((MannequinAccessor) z).goldgrabber$setProfile(guardSkin());
+			((MannequinAccessor) z).goldgrabber$setHideDescription(true);
 			z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
 			setUpActor(z);
+			z.addTag(GUARD_TAG);
 			place(z, geo.worldX(g.x(1)), geo.worldY(g.y(1)), 0f);
 			level.addFreshEntity(z);
 			guards.add(z);
@@ -130,7 +138,7 @@ public final class BoardWorld {
 		}
 		if (runner != null) runner.discard();
 		runner = null;
-		for (Zombie z : guards) z.discard();
+		for (Mannequin z : guards) z.discard();
 		guards.clear();
 		guardYaw.clear();
 		gold.values().forEach(Entity::discard);
@@ -145,6 +153,10 @@ public final class BoardWorld {
 			if (e.entityTags().contains(slotTag)) strays.add(e);
 		}
 		strays.forEach(Entity::discard);
+	}
+
+	private static ResolvableProfile guardSkin() {
+		return ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(GUARD_SKIN)).getOrThrow();
 	}
 
 	private void setUpActor(LivingEntity e) {
@@ -239,7 +251,7 @@ public final class BoardWorld {
 		List<Guard> gs = s.guards();
 		for (int i = 0; i < gs.size() && i < guards.size(); i++) {
 			Guard g = gs.get(i);
-			Zombie z = guards.get(i);
+			Mannequin z = guards.get(i);
 			z.setInvisible(g.state() == Guard.State.DEAD);
 			float yaw = facing(s, g.x(1), g.y(1), g.x(0), g.y(0), g.tileX(), g.tileY(), g.facing(), guardYaw.get(i));
 			guardYaw.set(i, yaw);

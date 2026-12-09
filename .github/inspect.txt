@@ -2,3 +2,5 @@ net.minecraft.world.entity.Entity
 net.minecraft.world.entity.LivingEntity
 net.minecraft.client.gui.Gui
 net.minecraft.world.level.block.LevelEvent
+net.minecraft.world.item.component.ResolvableProfile$Static
+net.minecraft.world.entity.player.PlayerSkin$Patch
