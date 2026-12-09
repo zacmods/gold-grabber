@@ -63,6 +63,8 @@ public final class BoardWorld {
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
 	private static final float ACTOR_SCALE = 0.5f;
+	/** How far above the middle of its cell a bar is drawn. */
+	private static final float BAR_RAISE = 0.38f;
 	private static final float YAW_RIGHT = -90f;
 	private static final float YAW_LEFT = 90f;
 	private static final float YAW_AWAY = 180f;
@@ -80,6 +82,8 @@ public final class BoardWorld {
 	private final Map<BlockPos, Display.BlockDisplay> fills = new HashMap<>();
 	private final Map<BlockPos, Integer> fillAge = new HashMap<>();
 	private final Map<BlockPos, Integer> cracks = new HashMap<>();
+	private final List<Display.BlockDisplay> bars = new ArrayList<>();
+	private BoardState last;
 
 	public BoardWorld(ServerLevel level, BoardGeometry geo, int slot) {
 		this.level = level;
@@ -99,8 +103,10 @@ public final class BoardWorld {
 		for (int y = 0; y < s.height(); y++) {
 			for (int x = 0; x < s.width(); x++) {
 				level.setBlock(geo.cell(x, y), terrainLook(s, x, y), FLAGS);
+				if (s.tileAt(x, y) == Tile.BAR) bars.add(spawnBar(geo.cell(x, y)));
 			}
 		}
+		last = s;
 
 		runner = new Mannequin(EntityTypes.MANNEQUIN, level);
 		if (owner != null) {
@@ -144,6 +150,8 @@ public final class BoardWorld {
 		guardYaw.clear();
 		gold.values().forEach(Entity::discard);
 		gold.clear();
+		bars.forEach(Entity::discard);
+		bars.clear();
 		fills.values().forEach(Entity::discard);
 		fills.clear();
 		fillAge.clear();
@@ -224,6 +232,7 @@ public final class BoardWorld {
 	 * them on screen in the motion style the player chose.
 	 */
 	public void tick(BoardState s) {
+		last = s;
 		for (Hole h : s.holes()) {
 			if (h.phase() == Hole.Phase.DIGGING) {
 				BlockPos p = geo.cell(h.x(), h.y());
@@ -249,16 +258,24 @@ public final class BoardWorld {
 	/** Where every visible character is right now, for the player's client. */
 	public List<Net.ActorPos> actorPositions() {
 		List<Net.ActorPos> out = new ArrayList<>();
-		if (runner != null && !runner.isInvisible()) out.add(pos(runner, runnerYaw));
-		for (int i = 0; i < guards.size(); i++) {
+		if (runner != null && !runner.isInvisible()) out.add(pos(runner, runnerYaw, pose(last.runner())));
+		for (int i = 0; i < guards.size() && i < last.guards().size(); i++) {
 			Mannequin g = guards.get(i);
-			if (!g.isInvisible()) out.add(pos(g, guardYaw.get(i)));
+			if (!g.isInvisible()) out.add(pos(g, guardYaw.get(i), pose(last.guards().get(i))));
 		}
 		return out;
 	}
 
-	private static Net.ActorPos pos(Entity e, float yaw) {
-		return new Net.ActorPos(e.getId(), e.getX(), e.getY(), e.getZ(), yaw);
+	/** Hanging from a bar, on a ladder, or anything else. */
+	private int pose(com.zacmods.goldgrabber.core.Actor a) {
+		int tx = a.tileX(), ty = a.tileY();
+		if (last.isBar(tx, ty) && a.offY() == 0) return Net.ActorPos.POSE_HANG;
+		if (last.isLadder(tx, ty)) return Net.ActorPos.POSE_CLIMB;
+		return Net.ActorPos.POSE_STAND;
+	}
+
+	private static Net.ActorPos pos(Entity e, float yaw, int pose) {
+		return new Net.ActorPos(e.getId(), e.getX(), e.getY(), e.getZ(), yaw, pose);
 	}
 
 	private void syncActors(BoardState s) {
@@ -315,7 +332,7 @@ public final class BoardWorld {
 			case BRICK, TRAP -> Blocks.BRICKS.defaultBlockState();
 			case SOLID -> Blocks.STONE_BRICKS.defaultBlockState();
 			case LADDER -> ladder();
-			case BAR -> Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+			case BAR -> Blocks.AIR.defaultBlockState();   // drawn by a display near the top of the cell
 			case HIDDEN_LADDER -> s.laddersRevealed() ? ladder() : Blocks.AIR.defaultBlockState();
 			case EMPTY -> Blocks.AIR.defaultBlockState();
 		};
@@ -337,6 +354,23 @@ public final class BoardWorld {
 			}
 		}
 		sound(geo.cell(s.width() / 2, 0), SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5f, 1.2f);
+	}
+
+	/**
+	 * A bar is a sideways chain drawn near the top of its cell (a chain block would sit in the
+	 * middle), so a hanging character's raised hands meet it.
+	 */
+	private Display.BlockDisplay spawnBar(BlockPos p) {
+		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+		((BlockDisplayAccessor) d).goldgrabber$setBlockState(
+				Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+		((DisplayAccessor) d).goldgrabber$setTransformation(new Transformation(
+				new Vector3f(0f, BAR_RAISE, 0f), new Quaternionf(), new Vector3f(1f, 1f, 1f), new Quaternionf()));
+		d.setPos(p.getX(), p.getY(), p.getZ());
+		d.addTag(TAG);
+		d.addTag(slotTag);
+		level.addFreshEntity(d);
+		return d;
 	}
 
 	private Display.BlockDisplay spawnGold(BlockPos p) {

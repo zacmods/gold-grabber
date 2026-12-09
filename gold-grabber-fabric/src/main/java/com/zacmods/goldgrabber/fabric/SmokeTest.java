@@ -162,7 +162,7 @@ public final class SmokeTest {
 					case BRICK, TRAP -> b.is(Blocks.BRICKS);
 					case SOLID -> b.is(Blocks.STONE_BRICKS);
 					case LADDER -> b.is(Blocks.LADDER);
-					case BAR -> !b.isAir();
+					case BAR -> b.isAir();   // drawn by a display
 					case EMPTY, HIDDEN_LADDER -> b.isAir();
 				};
 				check(ok, "cell " + x + "," + y + " is " + t + " but the world has " + b);

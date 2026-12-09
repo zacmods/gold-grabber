@@ -11,6 +11,9 @@ import net.minecraft.world.entity.Entity;
 
 /** Runs on the client only: enters and leaves the board view when the server says so. */
 public class GoldGrabberClient implements ClientModInitializer {
+	/** Blocks to lower a hanging half-size character so its hands are at the bar. */
+	private static final double HANG_DROP = 0.25;
+
 	@Override
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(Net.ViewPayload.TYPE, (payload, context) -> {
@@ -37,7 +40,10 @@ public class GoldGrabberClient implements ClientModInitializer {
 		for (Net.ActorPos a : payload.actors()) {
 			Entity e = mc.level.getEntity(a.id());
 			if (e != null && e.getInterpolation() instanceof BoardInterpolation board) {
-				board.drive(style.roundX(a.x()), style.roundY(a.y()), a.z(), a.yaw());
+				// Hanging: drop the body a little so the raised hands meet the bar at the top of the cell.
+				double y = style.roundY(a.y()) - (a.pose() == Net.ActorPos.POSE_HANG ? HANG_DROP : 0);
+				board.drive(style.roundX(a.x()), y, a.z(), a.yaw());
+				ClientBoard.poses.put(a.id(), a.pose());
 			}
 		}
 	}

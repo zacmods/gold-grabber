@@ -1,0 +1,12 @@
+files:.*/(PlayerModel|HumanoidModel|AvatarRenderer|AvatarRenderState|HumanoidRenderState|LivingEntityRenderer|EntityRenderState)\.class$
+net.minecraft.client.model.player.PlayerModel
+net.minecraft.client.model.HumanoidModel
+net.minecraft.client.model.geom.ModelPart
+net.minecraft.client.renderer.entity.player.AvatarRenderer
+net.minecraft.client.renderer.entity.state.AvatarRenderState
+net.minecraft.client.renderer.entity.state.HumanoidRenderState
+net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+net.minecraft.client.renderer.entity.state.EntityRenderState
+net.minecraft.client.renderer.entity.LivingEntityRenderer
+net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
+net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState

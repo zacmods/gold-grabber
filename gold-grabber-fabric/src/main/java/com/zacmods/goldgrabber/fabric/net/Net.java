@@ -87,14 +87,22 @@ public final class Net {
 		}
 	}
 
-	/** One board character's exact position this tick (entity id, world position, facing). */
-	public record ActorPos(int id, double x, double y, double z, float yaw) {
+	/**
+	 * One board character's exact position this tick (entity id, world position, facing) and what
+	 * it's doing ({@link #POSE_STAND}, {@link #POSE_HANG}, {@link #POSE_CLIMB}).
+	 */
+	public record ActorPos(int id, double x, double y, double z, float yaw, int pose) {
+		public static final int POSE_STAND = 0;
+		public static final int POSE_HANG = 1;
+		public static final int POSE_CLIMB = 2;
+
 		public static final StreamCodec<RegistryFriendlyByteBuf, ActorPos> CODEC = StreamCodec.composite(
 				ByteBufCodecs.VAR_INT, ActorPos::id,
 				ByteBufCodecs.DOUBLE, ActorPos::x,
 				ByteBufCodecs.DOUBLE, ActorPos::y,
 				ByteBufCodecs.DOUBLE, ActorPos::z,
 				ByteBufCodecs.FLOAT, ActorPos::yaw,
+				ByteBufCodecs.VAR_INT, ActorPos::pose,
 				ActorPos::new);
 	}
 

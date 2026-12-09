@@ -10,6 +10,8 @@ public final class ClientBoard {
 	public static Net.HudPayload hud;
 	/** Picked with M while playing; kept for the rest of the session. */
 	public static MotionStyle motion = MotionStyle.SMOOTH;
+	/** What each board character is doing (entity id to ActorPos pose), for drawing raised arms. */
+	public static final java.util.Map<Integer, Integer> poses = new java.util.HashMap<>();
 
 	private ClientBoard() {
 	}
@@ -26,5 +28,6 @@ public final class ClientBoard {
 	static void end() {
 		active = false;
 		hud = null;
+		poses.clear();
 	}
 }
