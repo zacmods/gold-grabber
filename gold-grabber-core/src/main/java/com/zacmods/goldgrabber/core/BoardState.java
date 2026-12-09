@@ -537,6 +537,11 @@ public final class BoardState {
         return null;
     }
 
+    /** Is the runner in the air right now? */
+    public boolean runnerFalling() {
+        return runner.alive && isFalling(runner);
+    }
+
     public Level level() { return level; }
     public Rules rules() { return rules; }
     public int width() { return width; }

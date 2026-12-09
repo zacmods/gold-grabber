@@ -25,6 +25,8 @@ public final class BoardSession {
 	private static final int WIN_PAUSE = 60;
 	/** Server ticks to show "Caught!" before the level restarts. */
 	private static final int LOSE_PAUSE = 40;
+	/** How long a level's hint stays on screen (server ticks). */
+	private static final int HINT_TICKS = 200;
 	/** A dig press is remembered for this many board ticks, so pressing it mid-step still works. */
 	private static final int DIG_BUFFER = 4;
 
@@ -44,6 +46,8 @@ public final class BoardSession {
 	private BoardState state;
 	private BoardWorld world;
 	private int endTimer;
+	/** Server ticks since this level (re)started; the hint shows for the first {@link #HINT_TICKS}. */
+	private int ticksOnLevel;
 	private String lastHud = "";
 	private int hudAge;
 
@@ -84,11 +88,13 @@ public final class BoardSession {
 		pendingDig = null;
 		digBuffer = 0;
 		endTimer = 0;
+		ticksOnLevel = 0;
 		lastHud = "";
 		sendView(true);
 	}
 
 	public void tick() {
+		ticksOnLevel++;
 		if (state.status() != BoardState.Status.PLAYING) {
 			if (++endTimer >= (state.status() == BoardState.Status.WON ? WIN_PAUSE : LOSE_PAUSE)) {
 				if (state.status() == BoardState.Status.WON) {
@@ -184,10 +190,11 @@ public final class BoardSession {
 		String status = switch (state.status()) {
 			case WON -> "Cleared!";
 			case LOST -> "Caught!";
-			case PLAYING -> state.laddersRevealed() ? "All the gold! Climb to the top!" : "";
+			case PLAYING -> state.laddersRevealed() ? "All the gold! Climb to the top!"
+					: ticksOnLevel < HINT_TICKS ? state.level().hint() : "";
 		};
 		int count = levels.size();
-		Net.HudPayload hud = new Net.HudPayload(state.level().name(), levelIndex + 1, count,
+		Net.HudPayload hud = new Net.HudPayload(state.level().title(), levelIndex + 1, count,
 				state.goldLeft(), clock.percent(), status);
 		String key = hud.toString();
 		if (key.equals(lastHud) && ++hudAge < 40) return;

@@ -1,0 +1,11 @@
+; title: Run and Climb
+; hint: Collect all the gold, then climb the ladder that appears. Arrows or WASD to move.
+                 S
+                 S
+   $      $      S
+#H##################
+ H              $
+ H       #####H#####
+ H            H
+ H &  $       H
+@@@@@@@@@@@@@@@@@@@@

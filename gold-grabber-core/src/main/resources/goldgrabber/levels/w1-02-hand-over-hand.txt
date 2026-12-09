@@ -1,0 +1,12 @@
+; title: Hand Over Hand
+; hint: Hang from the bar and move along it. Press DOWN to let go.
+S
+S  ------------ $
+#H#            ###H#
+ H                H
+ H   $       $    H
+ H  ###     ###   H
+ H                H
+ H                H
+ H&      $        H
+@@@@@@@@@@@@@@@@@@@@

@@ -159,16 +159,17 @@ public final class Playtest extends JPanel {
     }
 
     private String hudText() {
-        String head = (index + 1) + "/" + levels.size() + "  " + board.level().name()
+        String head = (index + 1) + "/" + levels.size() + "  " + board.level().title()
                 + "   gold: " + board.goldLeft() + "   speed " + clock.percent() + "%";
         String tail = switch (board.status()) {
             case WON -> "CLEARED!  N = next level";
             case LOST -> "CAUGHT!  R = retry";
             case PLAYING -> paused ? "PAUSED"
                     : board.laddersRevealed() ? "Escape ladder is open: climb to the top!"
+                    : board.tickCount() < 200 && !board.level().hint().isEmpty() ? board.level().hint()
                     : "Z/X dig  +/- speed  T secrets";
         };
-        return head + "      " + tail;
+        return head + "\n" + tail;
     }
 
     // ------------------------------------------------------------------ drawing
@@ -216,9 +217,15 @@ public final class Playtest extends JPanel {
         g.fillRect(0, h, w, HUD);
         g.setColor(new Color(0x2a3150));
         g.fillRect(0, h, w, 2);
+        String[] lines = hud.split("\n", 2);
         g.setColor(Color.WHITE);
-        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
-        g.drawString(hud, 12, h + 27);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
+        g.drawString(lines[0], 10, h + 18);
+        if (lines.length > 1) {
+            g.setColor(new Color(0xf2c230));
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+            g.drawString(lines[1], 10, h + 36);
+        }
     }
 
     private static void drawCell(Graphics2D g, BoardState b, int x, int y, boolean secrets) {

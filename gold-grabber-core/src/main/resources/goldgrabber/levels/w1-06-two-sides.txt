@@ -1,0 +1,10 @@
+; title: Two Sides
+; hint: Guards on both sides. Trap one each way, then grab the gold while they're stuck.
+          S
+          S
+          S
+          S
+          S
+  0    $  S&   $    0
+######################
+@@@@@@@@@@@@@@@@@@@@@@

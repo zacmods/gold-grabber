@@ -1,0 +1,11 @@
+; title: Stepping Stone
+; hint: Too wide to cross alone? Let the guard fill the gap for you.
+; needs-guards: yes
+                   S
+                   S
+                   S
+                   S
+                   S
+ &  $          0 $$S
+########## #########
+@@@@@@@@@@@@@@@@@@@@

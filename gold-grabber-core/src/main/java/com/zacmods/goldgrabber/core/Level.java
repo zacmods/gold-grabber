@@ -17,13 +17,18 @@ import java.util.List;
  *   '$'         gold         '0'  guard start        '&amp;'  runner start (exactly one)
  * </pre>
  *
- * Lines starting with ';' are comments. Short lines are padded with empty space, so editors that
- * strip trailing spaces are fine. Row 0 is the top of the board; finishing means reaching row 0.
+ * Lines starting with ';' are comments, except {@code ; key: value} settings: {@code title},
+ * {@code hint} (shown for the first few seconds of the level) and {@code needs-guards}. Short lines are padded with
+ * empty space, so editors that strip trailing spaces are fine. Row 0 is the top of the board;
+ * finishing means reaching row 0.
  */
 public final class Level {
     public record Point(int x, int y) {}
 
     private final String name;
+    private final String title;
+    private final String hint;
+    private final java.util.Map<String, String> meta;
     private final int width;
     private final int height;
     private final Tile[][] tiles;      // [y][x]
@@ -31,8 +36,12 @@ public final class Level {
     private final Point runnerStart;
     private final List<Point> guardStarts;
 
-    private Level(String name, Tile[][] tiles, boolean[][] gold, Point runnerStart, List<Point> guardStarts) {
+    private Level(String name, java.util.Map<String, String> meta, Tile[][] tiles, boolean[][] gold, Point runnerStart,
+            List<Point> guardStarts) {
         this.name = name;
+        this.meta = java.util.Map.copyOf(meta);
+        this.title = meta.getOrDefault("title", name);
+        this.hint = meta.getOrDefault("hint", "");
         this.height = tiles.length;
         this.width = tiles[0].length;
         this.tiles = tiles;
@@ -49,9 +58,18 @@ public final class Level {
 
     public static Level parse(String name, String text) {
         List<String> rows = new ArrayList<>();
+        java.util.Map<String, String> meta = new java.util.HashMap<>();
         for (String line : text.split("\n", -1)) {
             if (line.endsWith("\r")) line = line.substring(0, line.length() - 1);
-            if (line.startsWith(";")) continue;
+            if (line.startsWith(";")) {
+                // "; key: value" lines are level settings (title, hint, needs-guards); others are comments.
+                String c = line.substring(1).trim();
+                int colon = c.indexOf(':');
+                if (colon > 0 && c.substring(0, colon).matches("[a-zA-Z-]+")) {
+                    meta.put(c.substring(0, colon).trim().toLowerCase(java.util.Locale.ROOT), c.substring(colon + 1).trim());
+                }
+                continue;
+            }
             rows.add(line);
         }
         while (!rows.isEmpty() && rows.get(rows.size() - 1).isBlank()) rows.remove(rows.size() - 1);
@@ -93,10 +111,22 @@ public final class Level {
             }
         }
         if (runner == null) throw new IllegalArgumentException(name + ": no runner '&'");
-        return new Level(name, tiles, gold, runner, guards);
+        return new Level(name, meta, tiles, gold, runner, guards);
     }
 
     public String name() { return name; }
+    /** The name shown to players ({@code ; title:}), or the file name if there's none. */
+    public String title() { return title; }
+    /** One line shown at the start of the level ({@code ; hint:}); empty if there's none. */
+    public String hint() { return hint; }
+    /** Any {@code ; key: value} setting from the file, or null. */
+    public String meta(String key) { return meta.get(key); }
+    /**
+     * {@code ; needs-guards: yes}: the level can't be finished without the guards' help (say, a
+     * guard has to fill a gap), so {@link LevelCheck}, which ignores guards, would call it
+     * impossible. Such a level must instead be proven by a scripted solution.
+     */
+    public boolean needsGuards() { return "yes".equalsIgnoreCase(meta.get("needs-guards")); }
     public int width() { return width; }
     public int height() { return height; }
     public Tile tile(int x, int y) { return tiles[y][x]; }

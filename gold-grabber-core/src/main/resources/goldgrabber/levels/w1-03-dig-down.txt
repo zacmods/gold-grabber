@@ -1,0 +1,13 @@
+; title: Dig Down
+; hint: Z digs down to your left, X to your right. Dig your way down. Holes fill back in!
+              S
+  &     $     S
+###############H
+@@@@$ @@@@@@@@@H
+@@@@##@@@@@@@@@H
+@@@@ $@@@@@@@@@H
+@@@@##@@@@@@@@@H
+@@@@$ @@@@@@@@@H
+@@@@##@@@@@@@@@H
+@         $    H
+@@@@@@@@@@@@@@@@

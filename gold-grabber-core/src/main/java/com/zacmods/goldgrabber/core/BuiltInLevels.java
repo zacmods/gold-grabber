@@ -13,12 +13,13 @@ import java.util.List;
  */
 public final class BuiltInLevels {
     public static final List<String> NAMES = List.of(
-            "01-first-dig",
-            "02-trap-practice",
-            "03-bar-crossing",
-            "04-two-towers",
-            "05-dig-deep",
-            "06-trapdoors");
+            // World 1: the classic game, one idea at a time
+            "w1-01-run-and-climb",
+            "w1-02-hand-over-hand",
+            "w1-03-dig-down",
+            "w1-04-first-guard",
+            "w1-05-stepping-stone",
+            "w1-06-two-sides");
 
     private static List<Level> cache;
 

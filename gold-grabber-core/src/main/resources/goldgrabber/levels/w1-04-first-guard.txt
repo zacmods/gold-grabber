@@ -1,0 +1,10 @@
+; title: First Guard
+; hint: Dig a hole in the guard's path. While he's stuck, run across his head.
+                   S
+                   S
+                   S
+                   S
+                   S
+ &     $      0   $S
+####################
+@@@@@@@@@@@@@@@@@@@@

@@ -52,7 +52,13 @@ runs the tests and a smoke test on a real dedicated server, and saves the jar an
 ## Levels
 
 Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/levels/`, listed in
-`BuiltInLevels.java`:
+`BuiltInLevels.java`. World 1 (`w1-*`) teaches the classic game one idea at a time; every World 1
+level has a scripted solution in `World1SolutionsTest` that must win against the real guards on
+every build.
+
+A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten
+seconds) and `; needs-guards: yes` (the level can only be won with a guard's help, so the
+guard-free completability check skips it; its scripted solution proves it instead). Tiles:
 
 ```
 ' ' or '.'  empty         '#'  brick         '@'  solid (undiggable)
