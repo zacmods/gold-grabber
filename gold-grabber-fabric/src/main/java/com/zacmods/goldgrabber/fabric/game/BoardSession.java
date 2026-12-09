@@ -12,6 +12,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -48,6 +49,8 @@ public final class BoardSession {
 	private int endTimer;
 	/** Server ticks since this level (re)started; the hint shows for the first {@link #HINT_TICKS}. */
 	private int ticksOnLevel;
+	private boolean winRecorded;
+	private boolean finished;
 	private String lastHud = "";
 	private int hudAge;
 
@@ -57,6 +60,19 @@ public final class BoardSession {
 		this.player = player;
 		this.returnPoint = returnPoint;
 		this.level = level;
+	}
+
+	public int levelCount() {
+		return levels.size();
+	}
+
+	public String levelName(int index) {
+		return levels.get(Math.floorMod(index, levels.size())).name();
+	}
+
+	/** True once the last level has been cleared; the session should end. */
+	public boolean isFinished() {
+		return finished;
 	}
 
 	public ServerLevel arena() {
@@ -89,16 +105,29 @@ public final class BoardSession {
 		digBuffer = 0;
 		endTimer = 0;
 		ticksOnLevel = 0;
+		winRecorded = false;
 		lastHud = "";
 		sendView(true);
 	}
 
 	public void tick() {
 		ticksOnLevel++;
+		if (state.status() == BoardState.Status.WON && !winRecorded) {
+			winRecorded = true;
+			if (player != null) Progress.markCleared(player, state.level().name());
+		}
 		if (state.status() != BoardState.Status.PLAYING) {
 			if (++endTimer >= (state.status() == BoardState.Status.WON ? WIN_PAUSE : LOSE_PAUSE)) {
 				if (state.status() == BoardState.Status.WON) {
 					attempt = 0;
+					if (levelIndex == levels.size() - 1) {
+						// The last level of the world: the run is over, back to the cabinet.
+						finished = true;
+						if (player != null) {
+							player.sendSystemMessage(Component.literal("You cleared every level. Well grabbed!"));
+						}
+						return;
+					}
 					load(levelIndex + 1);
 				} else {
 					attempt++;

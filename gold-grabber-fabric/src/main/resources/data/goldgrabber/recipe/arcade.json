@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:glass_pane",
+    "S": "minecraft:iron_shovel",
+    "R": "minecraft:redstone",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "GGG",
+    "PRP",
+    "WSW"
+  ],
+  "result": { "count": 1, "id": "goldgrabber:arcade" }
+}

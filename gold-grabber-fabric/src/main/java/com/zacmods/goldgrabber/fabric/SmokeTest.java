@@ -1,5 +1,8 @@
 package com.zacmods.goldgrabber.fabric;
 
+import com.zacmods.goldgrabber.fabric.block.ArcadeBlock;
+import com.zacmods.goldgrabber.fabric.block.ModBlocks;
+
 import com.zacmods.goldgrabber.core.BoardState;
 import com.zacmods.goldgrabber.core.Guard;
 import com.zacmods.goldgrabber.core.Hole;
@@ -92,6 +95,7 @@ public final class SmokeTest {
 
 		if (tick == START) {
 			GoldGrabber.LOGGER.info(PREFIX + "difficulty " + arena.getDifficulty());
+			checkArcade(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -197,6 +201,24 @@ public final class SmokeTest {
 	}
 
 	/** Diggable ground shows as dirt, or grass where it's open to the sky. */
+	/** The cabinet registers with an item, places facing a direction, and comes off again. */
+	private static void checkArcade(ServerLevel arena) {
+		check(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ModBlocks.ARCADE).equals(GoldGrabber.id("arcade")),
+				"the arcade block is not registered as goldgrabber:arcade");
+		check(ModBlocks.ARCADE.asItem() != net.minecraft.world.item.Items.AIR, "the arcade block has no item");
+		net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(8, 40, -20);
+		arena.setBlock(pos, ModBlocks.ARCADE.defaultBlockState()
+				.setValue(ArcadeBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+		BlockState placed = arena.getBlockState(pos);
+		check(placed.is(ModBlocks.ARCADE) && placed.getValue(ArcadeBlock.FACING) == net.minecraft.core.Direction.EAST,
+				"the arcade block did not place: " + placed);
+		arena.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+		check(com.zacmods.goldgrabber.core.BuiltInLevels.unlocked(0, List.of())
+				&& !com.zacmods.goldgrabber.core.BuiltInLevels.unlocked(1, List.of()),
+				"level unlocking is wrong");
+		pass("arcade cabinet registers and places");
+	}
+
 	private static boolean diggable(BlockState b) {
 		return b.is(Blocks.DIRT) || b.is(Blocks.GRASS_BLOCK);
 	}

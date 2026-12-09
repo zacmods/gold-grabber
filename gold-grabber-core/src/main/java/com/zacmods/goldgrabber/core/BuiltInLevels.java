@@ -43,6 +43,17 @@ public final class BuiltInLevels {
         return cache;
     }
 
+    /**
+     * Can level {@code index} be played, given the names of the levels already cleared? The first
+     * level always can; after that, a level opens once the one before it is cleared (and a cleared
+     * level stays open).
+     */
+    public static boolean unlocked(int index, java.util.Collection<String> cleared) {
+        if (index <= 0) return true;
+        if (index >= NAMES.size()) return false;
+        return cleared.contains(NAMES.get(index)) || cleared.contains(NAMES.get(index - 1));
+    }
+
     public static Level load(String name) {
         String path = "/goldgrabber/levels/" + name + ".txt";
         try (InputStream in = BuiltInLevels.class.getResourceAsStream(path)) {

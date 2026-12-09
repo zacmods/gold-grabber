@@ -14,9 +14,15 @@ Target: Minecraft Java Edition 26.4, Fabric Loader 0.20.1, Fabric API 0.169.2+26
 | `gold-grabber-playtest` | A desktop window that plays the core, for trying rules and timings without Minecraft. |
 | `gold-grabber-fabric` | The mod: a space dimension, boards built from real blocks, you as a half-size runner with your own skin, half-size zombie-skinned guards in iron helmets, and an orbiting camera. Packs the core inside its jar. |
 
-## Playing (v0.1)
+## Playing
 
-`/goldgrabber play` (or `/goldgrabber play 2` for level 2) sends you to the space arena. Your view
+Craft a **Gold Grabber Arcade** (gold ingots over glass pane, redstone, glass pane, over planks, an
+iron shovel and planks; it's also in the Functional Blocks creative tab) and place it. Use it to open
+the level select: level 1 is open, and clearing a level opens the next one. Cleared levels are ticked
+and saved with your player. Creative players can pick any level. Clearing the last level, or Esc
+twice, puts you back at the cabinet.
+
+`/goldgrabber play` (or `/goldgrabber play 2` for level 2) is a shortcut that skips the lock; it sends you to the space arena. Your view
 becomes a camera around the board; your character on the board wears your skin. `/goldgrabber leave`,
 or Esc twice, puts you back exactly where you were, in the game mode you had.
 

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "goldgrabber:block/arcade" },
+    "facing=east": { "model": "goldgrabber:block/arcade", "y": 90 },
+    "facing=south": { "model": "goldgrabber:block/arcade", "y": 180 },
+    "facing=west": { "model": "goldgrabber:block/arcade", "y": 270 }
+  }
+}

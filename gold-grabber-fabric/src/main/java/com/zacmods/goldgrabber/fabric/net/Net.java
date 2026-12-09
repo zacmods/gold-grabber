@@ -121,11 +121,40 @@ public final class Net {
 		}
 	}
 
+	/** Server to client: open the level select. Carries the names of the levels already cleared. */
+	public record ArcadePayload(List<String> cleared) implements CustomPacketPayload {
+		public static final Type<ArcadePayload> TYPE = new Type<>(GoldGrabber.id("arcade"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ArcadePayload> CODEC =
+				ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(ArcadePayload::new, ArcadePayload::cleared);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: the player picked a level on the level select. */
+	public record PlayPayload(int level) implements CustomPacketPayload {
+		public static final Type<PlayPayload> TYPE = new Type<>(GoldGrabber.id("play"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, PlayPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, PlayPayload::level,
+				PlayPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void initialize() {
 		PayloadTypeRegistry.clientboundPlay().register(ViewPayload.TYPE, ViewPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HudPayload.TYPE, HudPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ActorsPayload.TYPE, ActorsPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ArcadePayload.TYPE, ArcadePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ControlPayload.TYPE, ControlPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PlayPayload.TYPE, PlayPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(PlayPayload.TYPE,
+				(payload, context) -> com.zacmods.goldgrabber.fabric.game.Progress.play(context.player(), payload.level()));
 		ServerPlayNetworking.registerGlobalReceiver(ControlPayload.TYPE,
 				(payload, context) -> Sessions.control(context.player(), payload));
 	}

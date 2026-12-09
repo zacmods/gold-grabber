@@ -159,7 +159,16 @@ public final class Sessions {
 		switch (p.value()) {
 			case Net.ControlPayload.LEAVE -> end(s, true);
 			case Net.ControlPayload.RESTART -> s.restart();
-			case Net.ControlPayload.NEXT -> s.load(s.levelIndex() + 1);
+			case Net.ControlPayload.NEXT -> {
+				int next = Math.floorMod(s.levelIndex() + 1, s.levelCount());
+				List<String> cleared = Progress.cleared(player);
+				if (next == 0 || player.isCreative() || cleared.contains(s.levelName(s.levelIndex()))
+						|| cleared.contains(s.levelName(next))) {
+					s.load(next);
+				} else {
+					player.sendSystemMessage(Component.literal("Clear this level to open the next one."));
+				}
+			}
 			case Net.ControlPayload.PREVIOUS -> s.load(s.levelIndex() - 1);
 			case Net.ControlPayload.FASTER -> s.faster();
 			case Net.ControlPayload.SLOWER -> s.slower();
@@ -185,6 +194,7 @@ public final class Sessions {
 			}
 			try {
 				s.tick();
+				if (s.isFinished()) end(s, true);
 			} catch (RuntimeException e) {
 				GoldGrabber.LOGGER.error("Board in slot " + s.slot + " failed; closing it", e);
 				end(s, true);

@@ -1,6 +1,8 @@
 package com.zacmods.goldgrabber.fabric;
 
 import com.zacmods.goldgrabber.fabric.command.GoldGrabberCommands;
+import com.zacmods.goldgrabber.fabric.block.ModBlocks;
+import com.zacmods.goldgrabber.fabric.game.Progress;
 import com.zacmods.goldgrabber.fabric.game.Sessions;
 import com.zacmods.goldgrabber.fabric.net.Net;
 import net.fabricmc.api.ModInitializer;
@@ -15,6 +17,8 @@ public class GoldGrabber implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModBlocks.initialize();
+		Progress.initialize();
 		Net.initialize();
 		Sessions.initialize();
 		GoldGrabberCommands.register();

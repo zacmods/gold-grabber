@@ -27,6 +27,8 @@ public class GoldGrabberClient implements ClientModInitializer {
 				stop(mc);
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(Net.ArcadePayload.TYPE,
+				(payload, context) -> context.client().gui.setScreen(new LevelSelectScreen(payload.cleared())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.HudPayload.TYPE, (payload, context) -> ClientBoard.hud = payload);
 		ClientPlayNetworking.registerGlobalReceiver(Net.ActorsPayload.TYPE, (payload, context) -> moveActors(context.client(), payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> stop(client));
