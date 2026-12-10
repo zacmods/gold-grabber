@@ -1,0 +1,14 @@
+; title: Rope Bridge
+; hint: The gold's on the pillars. Every drop is one way, so know your way back up.
+                       S
+                       S
+                       S
+@&$  -H------------H-  S$@
+@@@@@ H            H @@@@@
+@@@@@ H  $      $  H @@@@@
+@@@@@ H  @@  $  @@ H @@@@@
+@@@@@ H      @     H @@@@@
+@@@@@ H            H @@@@@
+@@@@@ H            H @@@@@
+@@@@@ H 0  $     0 H @@@@@
+@@@@@################@@@@@

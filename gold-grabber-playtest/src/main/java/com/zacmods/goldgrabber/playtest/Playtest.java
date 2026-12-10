@@ -84,12 +84,16 @@ public final class Playtest extends JPanel {
         new Timer(1000 / 60, e -> frame()).start();
     }
 
+    /** The board stays frozen until the first key press on each attempt. */
+    private boolean started;
+
     private void load(int i) {
         index = Math.floorMod(i, levels.size());
         Level lv = levels.get(index);
         board = new BoardState(lv, rules, 1000L * index + attempt, new ClassicBrain());
         pendingDig = null;
         digBuffer = 0;
+        started = false;
         setPreferredSize(new Dimension(lv.width() * T, lv.height() * T + HUD));
         var window = SwingUtilities.getWindowAncestor(this);
         if (window != null) window.pack();
@@ -142,8 +146,10 @@ public final class Playtest extends JPanel {
         long now = System.nanoTime();
         long dt = Math.min(now - lastNanos, 250_000_000L);
         lastNanos = now;
+        if (!started && (digBuffer > 0 || !heldDirs.isEmpty())) started = true;
         if (!paused) {
             int steps = clock.advance(dt);
+            if (!started) steps = 0;    // frozen until the first key, like the original
             for (int i = 0; i < steps; i++) {
                 for (BoardEvent ev : board.tick(nextInput())) {
                     if (ev.type() == BoardEvent.Type.DIG_STARTED) digBuffer = 0;
@@ -170,6 +176,7 @@ public final class Playtest extends JPanel {
             case WON -> "CLEARED!  N = next level";
             case LOST -> "CAUGHT!  R = retry";
             case PLAYING -> paused ? "PAUSED"
+                    : !started ? (board.level().hint().isEmpty() ? "" : board.level().hint() + "  ") + "(press a key to start)"
                     : board.laddersRevealed() ? "Escape ladder is open: climb to the top!"
                     : board.tickCount() < 200 && !board.level().hint().isEmpty() ? board.level().hint()
                     : "Z/X dig  Space use item  +/- speed  T secrets";

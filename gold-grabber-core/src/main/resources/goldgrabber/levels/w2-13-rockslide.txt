@@ -1,0 +1,12 @@
+; title: Rockslide
+; hint: Dirt in the middle, stone at the ends. Where you can't dig, wall them out.
+   S                S
+   S                S
+@$ H  C     &    C  H $@
+@@@H@@@@########@@@@H@@@
+@@@H@@@@@@@@@@@@@@@@H@@@
+@@@H@@@@@@@@@@@@@@@@H@@@
+@$ H    0  C  $ 0   H $@
+@@@@@@@@########@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

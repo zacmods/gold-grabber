@@ -122,6 +122,11 @@ public final class SmokeTest {
 			return;
 		}
 		if (tick == COUNT_AT) {
+			Guard waiting = session.state().guards().get(0);
+			check(!session.started() && waiting.tileX() == 15 && waiting.offX() == 0
+					&& session.state().runner().tileX() == 1,
+					"the board should stay frozen until the player presses a key");
+			pass("board waits for the player's first key");
 			check(countTag(arena, BoardWorld.RUNNER_TAG) == 1, "expected 1 runner, found " + countTag(arena, BoardWorld.RUNNER_TAG));
 			check(countTag(arena, BoardWorld.GUARD_TAG) == 1, "expected 1 guard, found " + countTag(arena, BoardWorld.GUARD_TAG));
 			check(count(arena, Display.BlockDisplay.class) == 1, "expected 1 gold bar, found "

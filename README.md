@@ -63,6 +63,13 @@ Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/level
 level has a scripted solution in `World1SolutionsTest` that must win against the real guards on
 every build.
 
+Each world starts with tutorial levels, one idea at a time, then moves on to regular levels (World 1:
+`w1-14` to `w1-18`, World 2: `w2-11` to `w2-15`) that use everything the world has taught, and are
+harder. `RegularLevelsTest` wins each of them against the real guards; the action-heavy ones use routes
+found by a search, the logic ones also check that the tempting wrong move fails.
+
+Like the original, a board stays frozen until you press a key, and again after every restart.
+
 World 2 (`w2-*`, the Mineshaft) brings in items: walk over one with empty hands to carry it, one
 at a time, and Space uses it toward the way you face.
 

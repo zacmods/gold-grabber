@@ -17,7 +17,6 @@ import net.minecraft.network.chat.Component;
  * any level. It opens on the world you're up to.
  */
 public final class LevelSelectScreen extends Screen {
-	private static final int BUTTON_WIDTH = 170;
 	private static final int ROW = 22;
 	private static final int GAP = 8;
 	private static final int GOLD = 0xFFFFD23F;
@@ -47,8 +46,11 @@ public final class LevelSelectScreen extends Screen {
 		BuiltInLevels.World world = worlds.get(page);
 		List<Level> levels = BuiltInLevels.all();
 		boolean creative = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isCreative();
-		int perColumn = (world.count() + 1) / 2;
-		int left = width / 2 - BUTTON_WIDTH - GAP / 2;
+		// Two columns for a short world, three for a long one.
+		int columns = world.count() > 12 ? 3 : 2;
+		int buttonWidth = columns == 3 ? 132 : 170;
+		int perColumn = (world.count() + columns - 1) / columns;
+		int left = width / 2 - (columns * buttonWidth + (columns - 1) * GAP) / 2;
 		top = Math.max(52, height / 2 - (perColumn * ROW) / 2 - 6);
 		for (int k = 0; k < world.count(); k++) {
 			int i = world.first() + k;
@@ -57,7 +59,7 @@ public final class LevelSelectScreen extends Screen {
 			boolean open = creative || BuiltInLevels.unlocked(i, cleared);
 			String label = (done ? "✔ " : open ? "" : "✖ ") + (k + 1) + ". " + lv.title();
 			Button b = Button.builder(Component.literal(label), btn -> pick(i))
-					.bounds(left + (k / perColumn) * (BUTTON_WIDTH + GAP), top + (k % perColumn) * ROW, BUTTON_WIDTH, 20)
+					.bounds(left + (k / perColumn) * (buttonWidth + GAP), top + (k % perColumn) * ROW, buttonWidth, 20)
 					.build();
 			b.active = open;
 			addRenderableWidget(b);

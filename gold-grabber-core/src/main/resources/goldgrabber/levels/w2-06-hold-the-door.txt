@@ -1,7 +1,7 @@
 ; title: Hold the Door
 ; hint: Go down there and he'll follow you in. Shut him out first.
 S@@@@@@@@@@@@@@@@@@@@@@
-S & $ C  H      0     @
+S & $ C  H         0  @
 @@@@@@@@@H@@@@@@@@@@@@@
 @@@@@@@@@H@@@@@@@@@@@@@
 @@@@@@@@@H          $ @

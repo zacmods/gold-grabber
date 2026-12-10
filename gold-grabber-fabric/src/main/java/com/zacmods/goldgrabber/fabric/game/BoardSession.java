@@ -50,6 +50,8 @@ public final class BoardSession {
 	/** Server ticks since this level (re)started; the hint shows for the first {@link #HINT_TICKS}. */
 	private int ticksOnLevel;
 	private boolean winRecorded;
+	/** Like the original: the board stays frozen until the player first presses a key. */
+	private boolean started;
 	private boolean finished;
 	private String lastHud = "";
 	private int hudAge;
@@ -106,11 +108,22 @@ public final class BoardSession {
 		endTimer = 0;
 		ticksOnLevel = 0;
 		winRecorded = false;
+		started = false;
 		lastHud = "";
 		sendView(true);
 	}
 
 	public void tick() {
+		if (!started && state.status() == BoardState.Status.PLAYING) {
+			if (digBuffer > 0 || !held.isEmpty()) {
+				started = true;
+			} else {
+				world.tick(state);
+				sendActors();
+				sendHud();
+				return;
+			}
+		}
 		ticksOnLevel++;
 		if (state.status() == BoardState.Status.WON && !winRecorded) {
 			winRecorded = true;
@@ -222,7 +235,8 @@ public final class BoardSession {
 		String status = switch (state.status()) {
 			case WON -> "Cleared!";
 			case LOST -> "Caught!";
-			case PLAYING -> state.laddersRevealed() ? "All the gold! Climb to the top!"
+			case PLAYING -> !started ? waitingMessage()
+					: state.laddersRevealed() ? "All the gold! Climb to the top!"
 					: ticksOnLevel < HINT_TICKS ? state.level().hint() : "";
 		};
 		int count = levels.size();
@@ -239,6 +253,16 @@ public final class BoardSession {
 		lastHud = key;
 		hudAge = 0;
 		ServerPlayNetworking.send(player, hud);
+	}
+
+	private String waitingMessage() {
+		String hint = state.level().hint();
+		return (hint == null || hint.isEmpty() ? "" : hint + "  ") + "(Press a key to start.)";
+	}
+
+	/** Has the player pressed anything yet on this attempt? */
+	public boolean started() {
+		return started;
 	}
 
 	void end() {

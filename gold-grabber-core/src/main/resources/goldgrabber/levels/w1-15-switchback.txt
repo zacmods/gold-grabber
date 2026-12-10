@@ -1,0 +1,14 @@
+; title: Switchback
+; hint: Two guards between you and the top. Every floor is dirt: use it.
+                    S
+@ $        $        H @
+@###################H#@
+@                   H @
+@  H    0 $        $H @
+@##H##################@
+@  H                  @
+@ $H          $ 0   H @
+@###################H#@
+@                   H @
+@ &               $ H @
+@#####################@

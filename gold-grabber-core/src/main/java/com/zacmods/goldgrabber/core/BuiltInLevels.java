@@ -27,6 +27,11 @@ public final class BuiltInLevels {
             "w1-11-gold-thief",
             "w1-12-chain-dig",
             "w1-13-the-gauntlet",
+            "w1-14-one-way-down",
+            "w1-15-switchback",
+            "w1-16-rope-bridge",
+            "w1-17-dig-site",
+            "w1-18-crossfire",
             // World 2: the mineshaft. Pickaxes, TNT and cobblestone, one at a time
             "w2-01-pickaxe",
             "w2-02-pick-your-spot",
@@ -37,7 +42,12 @@ public final class BuiltInLevels {
             "w2-07-stone-trap",
             "w2-08-bomb-the-hole",
             "w2-09-toolbox",
-            "w2-10-mother-lode");
+            "w2-10-mother-lode",
+            "w2-11-quarry",
+            "w2-12-demolition",
+            "w2-13-rockslide",
+            "w2-14-powder-keg",
+            "w2-15-deep-mine");
 
     /** A world: its number, its name, and where its levels sit in {@link #NAMES}. */
     public record World(int number, String title, int first, int count) {
