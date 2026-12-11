@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.World5SolutionsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:30.226Z" hostname="ip-10-0-133-4" time="0.04">
+  <properties/>
+  <testcase name="honeyAPlainHoleDoesntHoldHimLongEnough()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.001"/>
+  <testcase name="theHive()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.007"/>
+  <testcase name="slowLane()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.001"/>
+  <testcase name="wading()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.004"/>
+  <testcase name="beeLine()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.001"/>
+  <testcase name="honey()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.003"/>
+  <testcase name="pourItInWithoutTheHoneyHeGetsOut()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.001"/>
+  <testcase name="wadingTheSecondGuardNeedsTheJarToo()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.004"/>
+  <testcase name="pourItIn()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.001"/>
+  <testcase name="theHiveWithoutPouringTheHoneyFails()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.005"/>
+  <testcase name="beeLineTwoPlainHolesDontDoIt()" classname="com.zacmods.goldgrabber.core.World5SolutionsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

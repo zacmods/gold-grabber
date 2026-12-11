@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.RegularLevelsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:29.934Z" hostname="ip-10-0-133-4" time="0.093">
+  <properties/>
+  <testcase name="ropeBridgeOneHoleIsNotEnough()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.006"/>
+  <testcase name="digSiteTheShortcutPocketIsADeathTrap()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="quarry()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.007"/>
+  <testcase name="quarryLandingRightOfTheTntCostsYouTheWall()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.006"/>
+  <testcase name="oneWayDownTheSecondNearestDropStrandsYouToo()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.01"/>
+  <testcase name="demolition()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="ropeBridge()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.005"/>
+  <testcase name="quarryTheNearChamberHasNoWayOn()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="switchback()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.006"/>
+  <testcase name="deepMine()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.007"/>
+  <testcase name="powderKeg()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="rockslide()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.004"/>
+  <testcase name="oneWayDown()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.006"/>
+  <testcase name="oneWayDownTheNearestDropStrandsYou()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="crossfire()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="demolitionTheWallFirstClosesBeforeYouGetThere()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.005"/>
+  <testcase name="digSite()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

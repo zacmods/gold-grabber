@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:29.593Z" hostname="ip-10-0-133-4" time="0.113">
+  <properties/>
+  <testcase name="bigTntBreaksStoneForGoodAndReachesTwoCells()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.061"/>
+  <testcase name="thePotionFreezesTheFirstGuardInReach()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.008"/>
+  <testcase name="aGuardFrozenFallingDownAShaftIsABridge()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.002"/>
+  <testcase name="aFrozenGuardIsSolidButYouCanStandOnHim()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.001"/>
+  <testcase name="bigTntHasALongerReachForYouToo()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.001"/>
+  <testcase name="thePotionMissesBeyondItsReach()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.002"/>
+  <testcase name="bigTntKillsAGuardTwoCellsAway()" classname="com.zacmods.goldgrabber.core.BigTntAndSlownessTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

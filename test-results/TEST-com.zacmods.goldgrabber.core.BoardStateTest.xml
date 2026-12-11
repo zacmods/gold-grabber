@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.BoardStateTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:29.720Z" hostname="ip-10-0-133-4" time="0.056">
+  <properties/>
+  <testcase name="touchingAGuardKillsTheRunner()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="trappedGuardDropsCarriedGoldOnTopOfTheHole()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.003"/>
+  <testcase name="cannotDigSolidOrUnderALadder()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.0"/>
+  <testcase name="sameSeedAndInputsGiveTheSameGame()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.015"/>
+  <testcase name="walkingOffALedgeFallsAndLands()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="holeRefillingCrushesATrappedGuardWhoRespawnsAtTheTop()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.004"/>
+  <testcase name="doubleDigGetsThroughTwoLayers()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="barsHoldYouAndDownDropsYou()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.001"/>
+  <testcase name="guardFallsInRunnerWalksOverItsHeadThenItClimbsOut()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="digOpensHoleDiagonallyAndItRefills()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.003"/>
+  <testcase name="climbingUpALadderLetsYouStandOnTop()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.001"/>
+  <testcase name="cannotDigUnderAGuard()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="runnerInsideARefillingHoleIsCrushed()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="collectingAllGoldRevealsLaddersAndReachingTheTopWins()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

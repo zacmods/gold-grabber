@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.ItemsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:29.830Z" hostname="ip-10-0-133-4" time="0.027">
+  <properties/>
+  <testcase name="tntDestroysCobblestone()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.004"/>
+  <testcase name="pickaxeDigsStoneAndTheHoleFillsBackIn()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <testcase name="withoutAPickaxeStoneWontDig()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <testcase name="theDigKeysUseThePickaxeOnStoneButTheShovelOnDirt()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.003"/>
+  <testcase name="cobblestonePlugsAnOpenHole()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.0"/>
+  <testcase name="aRockOnATrappedGuardsHeadBuriesHim()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <testcase name="tntAtYourFeetCatchesYouIfYouStay()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.003"/>
+  <testcase name="tossedTntFallsToTheGround()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.0"/>
+  <testcase name="cobblestoneMakesAWallTheGuardCantPass()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <testcase name="stoneShrugsOffTnt()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <testcase name="tntBlowsOpenTheDirtAroundItAndKillsAGuard()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.006"/>
+  <testcase name="oneBlastSetsOffTheNext()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.0"/>
+  <testcase name="cobblestoneFallsIntoAPitAndMakesAStep()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <testcase name="walkingOverAnItemPicksItUpOneAtATime()" classname="com.zacmods.goldgrabber.core.ItemsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

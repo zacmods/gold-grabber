@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.BoardClockTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:29.708Z" hostname="ip-10-0-133-4" time="0.008">
+  <properties/>
+  <testcase name="eightyPercentRunsSixteenTicksPerSecond()" classname="com.zacmods.goldgrabber.core.BoardClockTest" time="0.002"/>
+  <testcase name="speedStepsStopAtTheEnds()" classname="com.zacmods.goldgrabber.core.BoardClockTest" time="0.001"/>
+  <testcase name="aLongStallDoesNotFastForward()" classname="com.zacmods.goldgrabber.core.BoardClockTest" time="0.001"/>
+  <testcase name="runsTwentyTicksPerSecondAtFullSpeed()" classname="com.zacmods.goldgrabber.core.BoardClockTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

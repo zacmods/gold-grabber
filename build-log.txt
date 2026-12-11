@@ -1,0 +1,386 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :gold-grabber-fabric
+Fabric Loom: 1.19.7
+
+> Task :gold-grabber-playtest:processResources NO-SOURCE
+> Task :gold-grabber-playtest:processTestResources NO-SOURCE
+> Task :gold-grabber-fabric:processResources
+> Task :gold-grabber-fabric:processClientResources
+> Task :gold-grabber-fabric:sourcesJar
+> Task :gold-grabber-fabric:processTestResources NO-SOURCE
+> Task :gold-grabber-fabric:validateAccessWidener NO-SOURCE
+> Task :gold-grabber-core:compileJava
+> Task :gold-grabber-core:processResources
+> Task :gold-grabber-core:classes
+> Task :gold-grabber-core:jar
+> Task :gold-grabber-core:assemble
+> Task :gold-grabber-playtest:compileJava
+> Task :gold-grabber-playtest:classes
+> Task :gold-grabber-playtest:jar
+> Task :gold-grabber-playtest:startScripts
+> Task :gold-grabber-core:compileTestJava
+> Task :gold-grabber-core:processTestResources NO-SOURCE
+> Task :gold-grabber-core:testClasses
+> Task :gold-grabber-playtest:distTar
+> Task :gold-grabber-playtest:distZip
+> Task :gold-grabber-playtest:assemble
+> Task :gold-grabber-playtest:compileTestJava NO-SOURCE
+> Task :gold-grabber-playtest:testClasses UP-TO-DATE
+> Task :gold-grabber-playtest:test NO-SOURCE
+> Task :gold-grabber-playtest:check UP-TO-DATE
+> Task :gold-grabber-playtest:build
+
+> Task :gold-grabber-core:test
+
+BigTntAndSlownessTest > bigTntBreaksStoneForGoodAndReachesTwoCells() PASSED
+
+BigTntAndSlownessTest > thePotionFreezesTheFirstGuardInReach() PASSED
+
+BigTntAndSlownessTest > aGuardFrozenFallingDownAShaftIsABridge() PASSED
+
+BigTntAndSlownessTest > aFrozenGuardIsSolidButYouCanStandOnHim() PASSED
+
+BigTntAndSlownessTest > bigTntHasALongerReachForYouToo() PASSED
+
+BigTntAndSlownessTest > thePotionMissesBeyondItsReach() PASSED
+
+BigTntAndSlownessTest > bigTntKillsAGuardTwoCellsAway() PASSED
+
+BoardClockTest > eightyPercentRunsSixteenTicksPerSecond() PASSED
+
+BoardClockTest > speedStepsStopAtTheEnds() PASSED
+
+BoardClockTest > aLongStallDoesNotFastForward() PASSED
+
+BoardClockTest > runsTwentyTicksPerSecondAtFullSpeed() PASSED
+
+BoardStateTest > touchingAGuardKillsTheRunner() PASSED
+
+BoardStateTest > trappedGuardDropsCarriedGoldOnTopOfTheHole() PASSED
+
+BoardStateTest > cannotDigSolidOrUnderALadder() PASSED
+
+BoardStateTest > sameSeedAndInputsGiveTheSameGame() PASSED
+
+BoardStateTest > walkingOffALedgeFallsAndLands() PASSED
+
+BoardStateTest > holeRefillingCrushesATrappedGuardWhoRespawnsAtTheTop() PASSED
+
+BoardStateTest > doubleDigGetsThroughTwoLayers() PASSED
+
+BoardStateTest > barsHoldYouAndDownDropsYou() PASSED
+
+BoardStateTest > guardFallsInRunnerWalksOverItsHeadThenItClimbsOut() PASSED
+
+BoardStateTest > digOpensHoleDiagonallyAndItRefills() PASSED
+
+BoardStateTest > climbingUpALadderLetsYouStandOnTop() PASSED
+
+BoardStateTest > cannotDigUnderAGuard() PASSED
+
+BoardStateTest > runnerInsideARefillingHoleIsCrushed() PASSED
+
+BoardStateTest > collectingAllGoldRevealsLaddersAndReachingTheTopWins() PASSED
+
+BuiltInLevelsTest > clearingALevelOpensTheNext() PASSED
+
+BuiltInLevelsTest > outOfRangeIsClosed() PASSED
+
+BuiltInLevelsTest > aClearedLevelStaysOpen() PASSED
+
+BuiltInLevelsTest > firstLevelIsAlwaysOpen() PASSED
+
+ClassicBrainTest > dropsOffAnEdgeToReachARunnerBelow() PASSED
+
+ClassicBrainTest > climbsUpALadderToTheRunnersRow() PASSED
+
+ClassicBrainTest > walksStraightAtTheRunnerOnTheSameRow() PASSED
+
+ClassicBrainTest > keepsComingWhenAHoleOpensInItsPath() PASSED
+
+ClassicBrainTest > headsForTheLadderThatReachesTheRunnersRow() PASSED
+
+ClassicBrainTest > aLoneGuardMovesAtHalfTheRunnersSpeed() PASSED
+
+ClassicBrainTest > walksIntoAnOpenHole() PASSED
+
+ClassicBrainTest > twoGuardsMeetingOnALadderDontLockUp() PASSED
+
+ClassicBrainTest > prefersReachingTheRunnersRowOverStoppingAbove() PASSED
+
+HoneyTest > honeySlowsAGuard() PASSED
+
+HoneyTest > aBlastClearsHoney() PASSED
+
+HoneyTest > honeyOnTheMapParses() PASSED
+
+HoneyTest > honeyLaidIntoAnOpenHoleSinksToItsBottom() PASSED
+
+HoneyTest > honeySlowsTheRunner() PASSED
+
+HoneyTest > aGuardCantClimbOutOfAHoneyedHole() PASSED
+
+HoneyTest > laidHoneyDropsToTheGroundAndStays() PASSED
+
+ItemsTest > tntDestroysCobblestone() PASSED
+
+ItemsTest > pickaxeDigsStoneAndTheHoleFillsBackIn() PASSED
+
+ItemsTest > withoutAPickaxeStoneWontDig() PASSED
+
+ItemsTest > theDigKeysUseThePickaxeOnStoneButTheShovelOnDirt() PASSED
+
+ItemsTest > cobblestonePlugsAnOpenHole() PASSED
+
+ItemsTest > aRockOnATrappedGuardsHeadBuriesHim() PASSED
+
+ItemsTest > tntAtYourFeetCatchesYouIfYouStay() PASSED
+
+ItemsTest > tossedTntFallsToTheGround() PASSED
+
+ItemsTest > cobblestoneMakesAWallTheGuardCantPass() PASSED
+
+ItemsTest > stoneShrugsOffTnt() PASSED
+
+ItemsTest > tntBlowsOpenTheDirtAroundItAndKillsAGuard() PASSED
+
+ItemsTest > oneBlastSetsOffTheNext() PASSED
+
+ItemsTest > cobblestoneFallsIntoAPitAndMakesAStep() PASSED
+
+ItemsTest > walkingOverAnItemPicksItUpOneAtATime() PASSED
+
+LevelCheckTest > goldUnderTheFloorCountsWhenYouCanDigToIt() PASSED
+
+LevelCheckTest > goldWithNoWayOutAfterIsCaught() PASSED
+
+LevelCheckTest > everyBuiltInLevelCanBeFinished() PASSED
+
+LevelCheckTest > aTrapBrickOnTheOnlyPathIsCaught() PASSED
+
+PortalsAndWebsTest > fallingIntoAPortalWorksToo() PASSED
+
+PortalsAndWebsTest > aGuardWalkingThroughAPortalIsSentAway() PASSED
+
+PortalsAndWebsTest > walkingIntoAPortalBringsYouOutOfItsPartnerStillGoing() PASSED
+
+PortalsAndWebsTest > aSnaredGuardDropsHisGold() PASSED
+
+PortalsAndWebsTest > youDontBounceStraightBack() PASSED
+
+PortalsAndWebsTest > aCobwebDropsToTheGround() PASSED
+
+PortalsAndWebsTest > portalsMustComeInPairs() PASSED
+
+PortalsAndWebsTest > aCobwebCatchesTheFirstGuardAndLetsYouWalkThroughHim() PASSED
+
+PortalsAndWebsTest > aSnaredGuardBlocksTheOthers() PASSED
+
+RegularLevelsTest > ropeBridgeOneHoleIsNotEnough() PASSED
+
+RegularLevelsTest > digSiteTheShortcutPocketIsADeathTrap() PASSED
+
+RegularLevelsTest > quarry() PASSED
+
+RegularLevelsTest > quarryLandingRightOfTheTntCostsYouTheWall() PASSED
+
+RegularLevelsTest > oneWayDownTheSecondNearestDropStrandsYouToo() PASSED
+
+RegularLevelsTest > demolition() PASSED
+
+RegularLevelsTest > ropeBridge() PASSED
+
+RegularLevelsTest > quarryTheNearChamberHasNoWayOn() PASSED
+
+RegularLevelsTest > switchback() PASSED
+
+RegularLevelsTest > deepMine() PASSED
+
+RegularLevelsTest > powderKeg() PASSED
+
+RegularLevelsTest > rockslide() PASSED
+
+RegularLevelsTest > oneWayDown() PASSED
+
+RegularLevelsTest > oneWayDownTheNearestDropStrandsYou() PASSED
+
+RegularLevelsTest > crossfire() PASSED
+
+RegularLevelsTest > demolitionTheWallFirstClosesBeforeYouGetThere() PASSED
+
+RegularLevelsTest > digSite() PASSED
+
+World1SolutionsTest > handOverHand() PASSED
+
+World1SolutionsTest > baitStayingUpTopTheGuardNeverFillsTheGap() PASSED
+
+World1SolutionsTest > goldThiefDawdlingLosesTheGoldInThePit() PASSED
+
+World1SolutionsTest > goldThief() PASSED
+
+World1SolutionsTest > doubleDig() PASSED
+
+World1SolutionsTest > theGauntlet() PASSED
+
+World1SolutionsTest > firstGuard() PASSED
+
+World1SolutionsTest > hiddenDoor() PASSED
+
+World1SolutionsTest > bait() PASSED
+
+World1SolutionsTest > buryHim() PASSED
+
+World1SolutionsTest > steppingStone() PASSED
+
+World1SolutionsTest > buryHimDiggingLateDoesNotWork() PASSED
+
+World1SolutionsTest > chainDigOneHoleIsNotEnough() PASSED
+
+World1SolutionsTest > chainDig() PASSED
+
+World1SolutionsTest > digDown() PASSED
+
+World1SolutionsTest > twoSides() PASSED
+
+World1SolutionsTest > runAndClimb() PASSED
+
+World2SolutionsTest > pickYourSpotRightRoomFirstStrandsYou() PASSED
+
+World2SolutionsTest > motherLode() PASSED
+
+World2SolutionsTest > holdTheDoor() PASSED
+
+World2SolutionsTest > fireInTheHoleStandingCloseGetsYouCaught() PASSED
+
+World2SolutionsTest > mindTheGap() PASSED
+
+World2SolutionsTest > lookOutBelow() PASSED
+
+World2SolutionsTest > bombTheHoleOneDigStrandsYou() PASSED
+
+World2SolutionsTest > pickYourSpot() PASSED
+
+World2SolutionsTest > toolbox() PASSED
+
+World2SolutionsTest > fireInTheHole() PASSED
+
+World2SolutionsTest > pickaxe() PASSED
+
+World2SolutionsTest > lookOutBelowTossingTooEarlyBlowsYouUp() PASSED
+
+World2SolutionsTest > bombTheHole() PASSED
+
+World2SolutionsTest > toolboxLandingOnTheRightLeavesYouHoldingTheWrongThing() PASSED
+
+World2SolutionsTest > stoneTrapOneHoleIsNotEnough() PASSED
+
+World2SolutionsTest > bombTheHoleOnTopOnlyOpensOneLayer() PASSED
+
+World2SolutionsTest > lookOutBelowDroppingInIsFatal() PASSED
+
+World2SolutionsTest > motherLodeWithoutTheWallTheTopGuardFollowsYouDown() PASSED
+
+World2SolutionsTest > holdTheDoorWallingTheWrongSideShutsYouOut() PASSED
+
+World2SolutionsTest > stoneTrap() PASSED
+
+World2SolutionsTest > holdTheDoorWithoutTheWallHeCornersYou() PASSED
+
+World2SolutionsTest > mindTheGapOneBlockInTheDeepPitIsNotEnough() PASSED
+
+World3SolutionsTest > sendHimAwayTheFloorPortalIsNotForYou() PASSED
+
+World3SolutionsTest > ambush() PASSED
+
+World3SolutionsTest > cobweb() PASSED
+
+World3SolutionsTest > revolvingDoor() PASSED
+
+World3SolutionsTest > webWeaver() PASSED
+
+World3SolutionsTest > portals() PASSED
+
+World3SolutionsTest > guardDuty() PASSED
+
+World3SolutionsTest > crossedWires() PASSED
+
+World3SolutionsTest > crossedWiresRushingInLeavesYouHoldingTheWrongTool() PASSED
+
+World3SolutionsTest > sendHimAway() PASSED
+
+World3SolutionsTest > theStronghold() PASSED
+
+World3SolutionsTest > ambushThrowingFromBesideHimLeavesOneStanding() PASSED
+
+World3SolutionsTest > theStrongholdWithoutTheTntThePackGetsYou() PASSED
+
+World3SolutionsTest > hallOfMirrorsDroppingFirstStrandsYou() PASSED
+
+World3SolutionsTest > hallOfMirrors() PASSED
+
+World4SolutionsTest > coldStorage() PASSED
+
+World4SolutionsTest > theAncientCity() PASSED
+
+World4SolutionsTest > bigTnt() PASSED
+
+World4SolutionsTest > theAncientCityACraterInTheWrongPlaceLeavesNoBridge() PASSED
+
+World4SolutionsTest > slowness() PASSED
+
+World4SolutionsTest > frozenBridgeWithoutFreezingTheShaftsAreTooDeep() PASSED
+
+World4SolutionsTest > twoVaults() PASSED
+
+World4SolutionsTest > frozenBridge() PASSED
+
+World4SolutionsTest > twoVaultsTheRightVaultFirstStrandsYou() PASSED
+
+World4SolutionsTest > slownessWithoutThePotionHeCornersYou() PASSED
+
+World4SolutionsTest > twoVaultsACraterOverOneVaultMissesTheOther() PASSED
+
+World4SolutionsTest > shockwave() PASSED
+
+World5SolutionsTest > honeyAPlainHoleDoesntHoldHimLongEnough() PASSED
+
+World5SolutionsTest > theHive() PASSED
+
+World5SolutionsTest > slowLane() PASSED
+
+World5SolutionsTest > wading() PASSED
+
+World5SolutionsTest > beeLine() PASSED
+
+World5SolutionsTest > honey() PASSED
+
+World5SolutionsTest > pourItInWithoutTheHoneyHeGetsOut() PASSED
+
+World5SolutionsTest > wadingTheSecondGuardNeedsTheJarToo() PASSED
+
+World5SolutionsTest > pourItIn() PASSED
+
+World5SolutionsTest > theHiveWithoutPouringTheHoneyFails() PASSED
+
+World5SolutionsTest > beeLineTwoPlainHolesDontDoIt() PASSED
+
+> Task :gold-grabber-core:check
+> Task :gold-grabber-core:build
+> Task :gold-grabber-fabric:compileJava
+> Task :gold-grabber-fabric:classes
+> Task :gold-grabber-fabric:compileClientJava
+> Task :gold-grabber-fabric:processIncludeJars
+> Task :gold-grabber-fabric:clientClasses
+> Task :gold-grabber-fabric:compileTestJava NO-SOURCE
+> Task :gold-grabber-fabric:testClasses UP-TO-DATE
+> Task :gold-grabber-fabric:test NO-SOURCE
+> Task :gold-grabber-fabric:check UP-TO-DATE
+> Task :gold-grabber-fabric:jar
+> Task :gold-grabber-fabric:assemble
+> Task :gold-grabber-fabric:build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796960061902.json
+
+BUILD SUCCESSFUL in 13s
+17 actionable tasks: 17 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html

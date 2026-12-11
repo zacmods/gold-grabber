@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.HoneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:29.812Z" hostname="ip-10-0-133-4" time="0.017">
+  <properties/>
+  <testcase name="honeySlowsAGuard()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.005"/>
+  <testcase name="aBlastClearsHoney()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.001"/>
+  <testcase name="honeyOnTheMapParses()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.003"/>
+  <testcase name="honeyLaidIntoAnOpenHoleSinksToItsBottom()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.0"/>
+  <testcase name="honeySlowsTheRunner()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.001"/>
+  <testcase name="aGuardCantClimbOutOfAHoneyedHole()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.005"/>
+  <testcase name="laidHoneyDropsToTheGroundAndStays()" classname="com.zacmods.goldgrabber.core.HoneyTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

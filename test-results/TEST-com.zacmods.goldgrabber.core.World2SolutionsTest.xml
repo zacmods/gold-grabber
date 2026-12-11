@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.World2SolutionsTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-11T03:34:30.081Z" hostname="ip-10-0-133-4" time="0.072">
+  <properties/>
+  <testcase name="pickYourSpotRightRoomFirstStrandsYou()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.004"/>
+  <testcase name="motherLode()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.003"/>
+  <testcase name="holdTheDoor()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="fireInTheHoleStandingCloseGetsYouCaught()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="mindTheGap()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="lookOutBelow()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.002"/>
+  <testcase name="bombTheHoleOneDigStrandsYou()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="pickYourSpot()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.002"/>
+  <testcase name="toolbox()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="fireInTheHole()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.004"/>
+  <testcase name="pickaxe()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="lookOutBelowTossingTooEarlyBlowsYouUp()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="bombTheHole()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.003"/>
+  <testcase name="toolboxLandingOnTheRightLeavesYouHoldingTheWrongThing()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="stoneTrapOneHoleIsNotEnough()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="bombTheHoleOnTopOnlyOpensOneLayer()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.005"/>
+  <testcase name="lookOutBelowDroppingInIsFatal()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.0"/>
+  <testcase name="motherLodeWithoutTheWallTheTopGuardFollowsYouDown()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.004"/>
+  <testcase name="holdTheDoorWallingTheWrongSideShutsYouOut()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.002"/>
+  <testcase name="stoneTrap()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.002"/>
+  <testcase name="holdTheDoorWithoutTheWallHeCornersYou()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.001"/>
+  <testcase name="mindTheGapOneBlockInTheDeepPitIsNotEnough()" classname="com.zacmods.goldgrabber.core.World2SolutionsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
