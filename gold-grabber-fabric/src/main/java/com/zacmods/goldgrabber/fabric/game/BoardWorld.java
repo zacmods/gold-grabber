@@ -320,7 +320,7 @@ public final class BoardWorld {
 				case ROCK_PLUGGED_HOLE -> burst(p, Blocks.COBBLESTONE.defaultBlockState(), 8);
 				case WEB_LAID -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8f, 1.4f);
 				case HONEY_LAID -> {
-					sound(p, soundOf(Blocks.HONEY_BLOCK.defaultBlockState().getSoundType().getPlaceSound()), 1.0f, 1.0f);
+					sound(p, soundOf(SoundEvents.ITEM_PICKUP), 1.0f, 0.5f);      // a low squelch
 					level.sendParticles(ParticleTypes.DRIPPING_HONEY, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.6,
 							6, 0.3, 0.1, 0.2, 0.0);
 				}
