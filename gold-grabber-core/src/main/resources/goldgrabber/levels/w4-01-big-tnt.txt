@@ -1,0 +1,11 @@
+; title: Big TNT
+; hint: Big TNT: a bigger blast, and what it breaks stays broken. Mind where the crater goes.
+                      S
+@&  $ B              @S@
+@@@@@@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@       @@@@@@S@
+@@@@@@@@@       @@@@@@S@
+@@@@@@@@@   $      $  S@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

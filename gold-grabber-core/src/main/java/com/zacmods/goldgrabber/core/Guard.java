@@ -13,6 +13,8 @@ public final class Guard extends Actor {
         EXITING,
         /** Hanging in a cobweb: harmless and passable, until it breaks free. */
         SNARED,
+        /** Frozen by a splash of slowness: harmless and solid (stand on him, can't pass him). */
+        FROZEN,
         /** Crushed; reappears at the top after a delay. */
         DEAD
     }

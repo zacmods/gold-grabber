@@ -27,7 +27,18 @@ public enum Item {
      * to walk (or fall) into it hangs there for a while: harmless, and you can walk right through
      * him, but other guards can't get past. A guard carrying gold drops it.
      */
-    COBWEB('W');
+    COBWEB('W'),
+    /**
+     * Big TNT (TNT with redstone): like TNT, with a longer fuse and a bigger blast, five cells
+     * across. It breaks dirt, stone and cobblestone for good: nothing grows back.
+     */
+    BIG_TNT('B'),
+    /**
+     * A splash potion of slowness: thrown along your row, it freezes the first guard it reaches
+     * (within four cells, or just below your row where there's a gap) for a while. A frozen guard is harmless and solid: nobody can pass him,
+     * but you (and other guards) can stand on him.
+     */
+    SLOWNESS('G');
 
     public final char symbol;
 

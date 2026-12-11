@@ -1,0 +1,10 @@
+; title: Two Vaults
+; hint: One big TNT, two vaults. Put the crater where it does both jobs, then mind the ladders.
+             S
+@ $     &B $@S@@
+@@@@@@@@@@@@@S@@
+@@@@@@@@@@@@@S@@
+@   H@@@     S@@
+@ $ H@@@   $ S@@
+@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@

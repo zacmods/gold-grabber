@@ -98,6 +98,8 @@ public final class BoardWorld {
 	private final Map<BlockPos, Boolean> bombFlash = new HashMap<>();
 	/** Portal pairs: a nether-portal sheet in each portal cell. */
 	private final List<Display.BlockDisplay> portals = new ArrayList<>();
+	/** Ice round every frozen guard. */
+	private final Map<BlockPos, Display.BlockDisplay> ice = new HashMap<>();
 	/** Cobwebs: waiting ones, and the ones holding a guard. */
 	private final Map<BlockPos, Display.BlockDisplay> webs = new HashMap<>();
 	/** Server ticks left showing the pickaxe in the runner's hand, after a pickaxe dig. */
@@ -188,6 +190,8 @@ public final class BoardWorld {
 		portals.clear();
 		webs.values().forEach(Entity::discard);
 		webs.clear();
+		ice.values().forEach(Entity::discard);
+		ice.clear();
 		bombFlash.clear();
 		fills.values().forEach(Entity::discard);
 		fills.clear();
@@ -264,8 +268,35 @@ public final class BoardWorld {
 				case LEVEL_COMPLETE -> sound(p, SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
 				case ITEM_PICKED_UP -> sound(p, soundOf(SoundEvents.ITEM_PICKUP), 0.8f, 1.0f);
 				case PICKAXE_USED -> pickaxeShown = 12;
+				case BIG_TNT_LIT -> {
+					spawnBomb(p, true);
+					sound(p, soundOf(SoundEvents.TNT_PRIMED), 1.0f, 0.7f);
+				}
+				case BIG_TNT_EXPLODED -> {
+					Display.BlockDisplay d = bombs.remove(p);
+					bombFlash.remove(p);
+					if (d != null) d.discard();
+					level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.6,
+							1, 0.0, 0.0, 0.0, 0.0);
+					sound(p, soundOf(SoundEvents.GENERIC_EXPLODE), 1.6f, 0.7f);
+				}
+				case TERRAIN_DESTROYED -> {
+					BlockState was = level.getBlockState(p);
+					if (!was.isAir()) level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(was));
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+					Display.BlockDisplay f = fills.remove(p);
+					fillAge.remove(p);
+					if (f != null) f.discard();
+				}
+				case POTION_THROWN -> {
+					sound(p, soundOf(SoundEvents.SPLASH_POTION_BREAK), 1.0f, 1.0f);
+					level.sendParticles(ParticleTypes.SPLASH, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.6,
+							20, 0.3, 0.3, 0.2, 0.1);
+				}
+				case GUARD_FROZEN -> sound(p, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.0f, 1.6f);
+				case GUARD_THAWED -> sound(p, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8f, 0.8f);
 				case TNT_LIT -> {
-					spawnBomb(p);
+					spawnBomb(p, false);
 					sound(p, soundOf(SoundEvents.TNT_PRIMED), 1.0f, 1.0f);
 				}
 				case TNT_EXPLODED -> {
@@ -332,6 +363,7 @@ public final class BoardWorld {
 		syncItems(s);
 		syncBombs(s);
 		syncWebs(s);
+		syncIce(s);
 		syncActors(s);
 	}
 
@@ -398,6 +430,8 @@ public final class BoardWorld {
 			case TNT -> Items.TNT;
 			case COBBLESTONE -> Items.COBBLESTONE;
 			case COBWEB -> Items.COBWEB;
+			case BIG_TNT -> Items.TNT;
+			case SLOWNESS -> Items.SPLASH_POTION;
 		};
 	}
 
@@ -443,8 +477,9 @@ public final class BoardWorld {
 			boolean flash = (b.fuse() / period) % 2 == 0;
 			if (!Boolean.valueOf(flash).equals(bombFlash.get(p))) {
 				bombFlash.put(p, flash);
-				((BlockDisplayAccessor) d).goldgrabber$setBlockState(
-						flash ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.TNT.defaultBlockState());
+				// Big TNT flashes redstone-red, the small kind white.
+				((BlockDisplayAccessor) d).goldgrabber$setBlockState(!flash ? Blocks.TNT.defaultBlockState()
+						: b.big() ? Blocks.REDSTONE_BLOCK.defaultBlockState() : Blocks.SNOW_BLOCK.defaultBlockState());
 			}
 		}
 	}
@@ -555,9 +590,10 @@ public final class BoardWorld {
 	/** An item on the ground: TNT and cobblestone as little blocks, the pickaxe as itself. */
 	private Display spawnItem(BlockPos p, Item item) {
 		Display d;
-		if (item == Item.PICKAXE) {
+		if (item == Item.PICKAXE || item == Item.SLOWNESS) {
 			Display.ItemDisplay id = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
-			((ItemDisplayAccessor) id).goldgrabber$setItemStack(new ItemStack(Items.IRON_PICKAXE));
+			((ItemDisplayAccessor) id).goldgrabber$setItemStack(new ItemStack(
+					item == Item.PICKAXE ? Items.IRON_PICKAXE : Items.SPLASH_POTION));
 			// Item displays are centered on their position.
 			((DisplayAccessor) id).goldgrabber$setTransformation(new Transformation(
 					new Vector3f(0f, 0f, 0f), new Quaternionf(), new Vector3f(0.6f, 0.6f, 0.6f), new Quaternionf()));
@@ -566,12 +602,13 @@ public final class BoardWorld {
 		} else {
 			Display.BlockDisplay bd = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
 			((BlockDisplayAccessor) bd).goldgrabber$setBlockState(switch (item) {
-				case TNT -> Blocks.TNT.defaultBlockState();
+				case TNT, BIG_TNT -> Blocks.TNT.defaultBlockState();
 				case COBWEB -> Blocks.COBWEB.defaultBlockState();
 				default -> Blocks.COBBLESTONE.defaultBlockState();
 			});
+			float size = item == Item.BIG_TNT ? 0.6f : 0.4f;      // big TNT: a bigger block
 			((DisplayAccessor) bd).goldgrabber$setTransformation(new Transformation(
-					new Vector3f(0.3f, 0.0f, 0.3f), new Quaternionf(), new Vector3f(0.4f, 0.4f, 0.4f), new Quaternionf()));
+					new Vector3f((1 - size) / 2, 0.0f, (1 - size) / 2), new Quaternionf(), new Vector3f(size, size, size), new Quaternionf()));
 			bd.setPos(p.getX(), p.getY(), p.getZ());
 			d = bd;
 		}
@@ -593,6 +630,22 @@ public final class BoardWorld {
 		d.addTag(slotTag);
 		level.addFreshEntity(d);
 		return d;
+	}
+
+	/** A block of ice round every frozen guard. */
+	private void syncIce(BoardState s) {
+		java.util.Set<BlockPos> want = new java.util.HashSet<>();
+		for (Guard g : s.guards()) {
+			if (g.state() == Guard.State.FROZEN) want.add(geo.cell(g.tileX(), g.tileY()));
+		}
+		ice.entrySet().removeIf(e -> {
+			if (want.contains(e.getKey())) return false;
+			e.getValue().discard();
+			return true;
+		});
+		for (BlockPos p : want) {
+			if (!ice.containsKey(p)) ice.put(p, spawnSheet(p, Blocks.ICE.defaultBlockState(), 0.98f));
+		}
 	}
 
 	/** Cobwebs: one in every cell with a waiting web or a guard hanging in one. */
@@ -617,11 +670,12 @@ public final class BoardWorld {
 	}
 
 	/** Lit TNT: a nearly full-size block, flashing (see {@link #syncBombs}). */
-	private void spawnBomb(BlockPos p) {
+	private void spawnBomb(BlockPos p, boolean big) {
 		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
 		((BlockDisplayAccessor) d).goldgrabber$setBlockState(Blocks.TNT.defaultBlockState());
+		float size = big ? 1.0f : 0.8f;
 		((DisplayAccessor) d).goldgrabber$setTransformation(new Transformation(
-				new Vector3f(0.1f, 0.0f, 0.1f), new Quaternionf(), new Vector3f(0.8f, 0.8f, 0.8f), new Quaternionf()));
+				new Vector3f((1 - size) / 2, 0.0f, (1 - size) / 2), new Quaternionf(), new Vector3f(size, size, size), new Quaternionf()));
 		d.setPos(p.getX(), p.getY(), p.getZ());
 		d.addTag(TAG);
 		d.addTag(slotTag);

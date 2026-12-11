@@ -92,6 +92,15 @@ World 3 (`w3-*`, the Stronghold) adds:
   guard to reach it hangs there for about ten seconds: harmless, and you can walk straight through
   him, but other guards can't get by. If he was carrying gold, it drops.
 
+World 4 (`w4-*`, the Ancient City) adds:
+
+- **Big TNT** (`B`, TNT with redstone): a longer fuse and a blast five cells across that breaks dirt,
+  stone and cobblestone for good. Its crater is two deep: you can't climb out of it, so where you
+  put it matters.
+- **Splash potion of slowness** (`G`): thrown along your row (or just below it, into a gap), it
+  freezes the first guard within four cells. A frozen guard is harmless and solid: nobody gets past
+  him, but you can stand on him. Freeze one falling down a shaft and his head is a bridge.
+
 `World2SolutionsTest` wins every World 2 level and also checks the tempting wrong idea fails.
 
 A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten
@@ -105,6 +114,7 @@ guard-free completability check skips it; its scripted solution proves it instea
 '$'         gold          '0'  guard         '&'  runner (exactly one)
 '%'         a guard standing on gold (he picks it up at once)
 'P'         pickaxe       'T'  TNT           'C'  cobblestone    'W'  cobweb
+'B'         big TNT       'G'  slowness potion
 '1'..'9'    portals (each digit exactly twice: a linked pair)
 ```
 
@@ -124,6 +134,5 @@ guard-free completability check skips it; its scripted solution proves it instea
 
 ## Next
 
-- More items from the original's toolbox: big TNT (breaks stone for good), honey (goo: slows),
-  splash potions of slowness (gas: freezes a guard solid)
+- Honey (the original's goo: slows everyone who crosses it)
 - 3D boards (puzzles on several faces), a level editor, multiplayer

@@ -6,13 +6,18 @@ public final class Bomb {
     final int y;
     int fuse;
     final int length;
+    final boolean big;
 
-    Bomb(int x, int y, int fuse) {
+    Bomb(int x, int y, int fuse, boolean big) {
         this.x = x;
         this.y = y;
         this.fuse = fuse;
         this.length = fuse;
+        this.big = big;
     }
+
+    /** Big TNT: wider blast, and what it breaks stays broken. */
+    public boolean big() { return big; }
 
     public int x() { return x; }
     public int y() { return y; }

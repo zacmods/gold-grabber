@@ -58,7 +58,15 @@ public final class BuiltInLevels {
             "w3-07-ambush",
             "w3-08-crossed-wires",
             "w3-09-guard-duty",
-            "w3-10-the-stronghold");
+            "w3-10-the-stronghold",
+            // World 4: the ancient city. Big TNT and the splash potion of slowness
+            "w4-01-big-tnt",
+            "w4-02-slowness",
+            "w4-03-two-vaults",
+            "w4-04-frozen-bridge",
+            "w4-05-cold-storage",
+            "w4-06-shockwave",
+            "w4-07-the-ancient-city");
 
     /** A world: its number, its name, and where its levels sit in {@link #NAMES}. */
     public record World(int number, String title, int first, int count) {
@@ -67,7 +75,7 @@ public final class BuiltInLevels {
         }
     }
 
-    private static final List<String> WORLD_TITLES = List.of("Topsoil", "The Mineshaft", "The Stronghold");
+    private static final List<String> WORLD_TITLES = List.of("Topsoil", "The Mineshaft", "The Stronghold", "The Ancient City");
 
     /** The worlds, in order. A level's world is the number after the "w" in its name. */
     public static List<World> worlds() {

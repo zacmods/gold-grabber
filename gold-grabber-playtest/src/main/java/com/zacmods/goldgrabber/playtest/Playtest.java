@@ -311,7 +311,13 @@ public final class Playtest extends JPanel {
         if (b.portalAt(x, y) != 0) drawPortal(g, px, py, b.portalAt(x, y));
         if (b.webAt(x, y)) drawWeb(g, px, py);
         Bomb bomb = b.bombAt(x, y);
-        if (bomb != null) drawTnt(g, px, py, bomb.fuse() % 8 < 4);
+        if (bomb != null) {
+            drawTnt(g, px, py, bomb.fuse() % 8 < 4);
+            if (bomb.big()) {
+                g.setColor(new Color(0xb00000));
+                g.fillRect(px + T / 2 - 3, py + 3, 6, 5);
+            }
+        }
     }
 
     private static void drawStone(Graphics2D g, int px, int py, boolean cobble) {
@@ -345,6 +351,17 @@ public final class Playtest extends JPanel {
                 g.setStroke(old);
             }
             case TNT -> drawTnt(g, px, py, false);
+            case BIG_TNT -> {
+                drawTnt(g, px - 3, py - 3, false);
+                g.setColor(new Color(0xb00000));
+                g.fillRect(px + T / 2 - 3, py + 2, 6, 5);     // the redstone
+            }
+            case SLOWNESS -> {
+                g.setColor(new Color(0x5a6c9c));
+                g.fillOval(px + 9, py + 12, T - 18, T - 14);
+                g.setColor(new Color(0xd8d8d8));
+                g.fillRect(px + T / 2 - 3, py + 7, 6, 6);
+            }
             case COBWEB -> {
                 var clip = g.getClip();
                 g.clipRect(px + 6, py + 10, T - 12, T - 12);
@@ -446,6 +463,12 @@ public final class Playtest extends JPanel {
             g.fillRect(px + T / 2 - 4, py - 2, 8, 5);
         }
         if (gd.state() == Guard.State.SNARED) drawWeb(g, px, py);
+        if (gd.state() == Guard.State.FROZEN) {
+            g.setColor(new Color(150, 210, 255, 130));
+            g.fillRect(px + 1, py + 1, T - 2, T - 2);
+            g.setColor(new Color(220, 240, 255));
+            g.drawRect(px + 1, py + 1, T - 3, T - 3);
+        }
     }
 
     private static void drawWeb(Graphics2D g, int px, int py) {

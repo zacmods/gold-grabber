@@ -1,0 +1,9 @@
+; title: Slowness
+; hint: Throw the splash potion at a guard: he freezes solid. Nobody gets past him until he thaws.
+        S
+@ $ &G  H      0@@@@@@@@
+@@@@@@@@H@@@@@@@@@@@@@@@
+@@@@@@@@H@@@@@@@@@@@@@@@
+@@@@@@@@H           $ @@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

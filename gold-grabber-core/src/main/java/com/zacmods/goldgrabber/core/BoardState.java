@@ -39,6 +39,15 @@ public final class BoardState {
 
     /** How long a cobweb holds a guard (a little over ten seconds at the default speed). */
     public static final int SNARE_TICKS = 170;
+    /** How long a splash of slowness freezes a guard. */
+    public static final int FREEZE_TICKS = 200;
+    /** How far along your row a thrown potion reaches. */
+    public static final int POTION_RANGE = 4;
+    /** Big TNT: a longer fuse for a bigger blast. */
+    public static final int BIG_TNT_FUSE = 48;
+    public static final int BIG_BLAST_RADIUS = 2;
+    /** Terrain a big blast has broken for good. */
+    private final boolean[][] gone;
 
     /** Ticks from lighting a TNT to the blast (a bit over two seconds at the default speed). */
     public static final int TNT_FUSE = 36;
@@ -65,6 +74,7 @@ public final class BoardState {
         this.items = new Item[height][width];
         this.rock = new boolean[height][width];
         this.webs = new boolean[height][width];
+        this.gone = new boolean[height][width];
         this.portalToX = new int[height][width];
         this.portalToY = new int[height][width];
         for (int[] row : portalToX) java.util.Arrays.fill(row, -1);
@@ -167,7 +177,45 @@ public final class BoardState {
             case TNT -> placeTnt();
             case COBBLESTONE -> placeRock();
             case COBWEB -> layWeb();
+            case BIG_TNT -> placeTnt();
+            case SLOWNESS -> throwPotion();
         }
+    }
+
+    /** Throw the potion along the row: the first guard within reach is frozen solid. */
+    private void throwPotion() {
+        Runner r = runner;
+        int tx = r.tileX(), ty = r.tileY();
+        int x = tx;
+        Guard hit = null;
+        for (int i = 1; i <= POTION_RANGE; i++) {
+            int cx = tx + r.facing * i;
+            if (!canEnter(cx, ty)) break;
+            x = cx;
+            hit = firstGuardNear(cx, ty);
+            // It also splashes down into a gap in front of you: a guard there (or falling through)
+            // freezes where he is, and his head makes a bridge.
+            if (hit == null && !isFloor(cx, ty + 1)) hit = firstGuardNear(cx, ty + 1);
+            if (hit != null) break;
+        }
+        r.item = null;
+        emit(BoardEvent.Type.POTION_THROWN, x, ty);
+        if (hit == null) return;
+        hit.state = Guard.State.FROZEN;
+        hit.timer = FREEZE_TICKS;
+        hit.plan = null;
+        hit.px = hit.tileX() * sub;     // he sets solid where he stands
+        hit.py = hit.tileY() * sub;
+        emit(BoardEvent.Type.GUARD_FROZEN, hit.tileX(), hit.tileY());
+    }
+
+    /** A guard that can be frozen at this cell (walking, climbing or falling through it). */
+    private Guard firstGuardNear(int x, int y) {
+        for (Guard g : guards) {
+            if ((g.state == Guard.State.ACTIVE || g.state == Guard.State.EXITING || g.state == Guard.State.CLIMBING)
+                    && g.tileX() == x && g.tileY() == y) return g;
+        }
+        return null;
     }
 
     /** Lay the cobweb in the cell in front (or at your feet against a wall); it drops to the ground. */
@@ -236,9 +284,10 @@ public final class BoardState {
         int by = ty;
         while (canEnter(bx, by + 1) && !isFloor(bx, by + 1) && !isLadder(bx, by) && by + 1 < height) by++;
         if (bombAt(bx, by) != null) return;
-        bombs.add(new Bomb(bx, by, TNT_FUSE));
+        boolean big = r.item == Item.BIG_TNT;
+        bombs.add(new Bomb(bx, by, big ? BIG_TNT_FUSE : TNT_FUSE, big));
         r.item = null;
-        emit(BoardEvent.Type.TNT_LIT, bx, by);
+        emit(big ? BoardEvent.Type.BIG_TNT_LIT : BoardEvent.Type.TNT_LIT, bx, by);
     }
 
     /** Drop the cobblestone into the empty cell in front; it falls until something stops it. */
@@ -288,10 +337,30 @@ public final class BoardState {
     }
 
     private void explode(Bomb b) {
-        emit(BoardEvent.Type.TNT_EXPLODED, b.x, b.y);
-        for (int y = b.y - BLAST_RADIUS; y <= b.y + BLAST_RADIUS; y++) {
-            for (int x = b.x - BLAST_RADIUS; x <= b.x + BLAST_RADIUS; x++) {
+        emit(b.big ? BoardEvent.Type.BIG_TNT_EXPLODED : BoardEvent.Type.TNT_EXPLODED, b.x, b.y);
+        int radius = b.big ? BIG_BLAST_RADIUS : BLAST_RADIUS;
+        for (int y = b.y - radius; y <= b.y + radius; y++) {
+            for (int x = b.x - radius; x <= b.x + radius; x++) {
                 if (!inBounds(x, y)) continue;
+                if (b.big) {
+                    Tile t = level.tile(x, y);
+                    boolean breakable = rock[y][x] || (!gone[y][x] && (t == Tile.BRICK || t == Tile.SOLID || t == Tile.TRAP));
+                    if (breakable) {
+                        rock[y][x] = false;
+                        gone[y][x] = true;
+                        Hole h = holeGrid[y][x];
+                        if (h != null) {
+                            holes.remove(h);
+                            holeGrid[y][x] = null;
+                            if (h.phase == Hole.Phase.DIGGING) runner.digTicks = 0;
+                        }
+                        emit(BoardEvent.Type.TERRAIN_DESTROYED, x, y);
+                    }
+                    for (Bomb other : bombs) {
+                        if (other.x == x && other.y == y) other.fuse = Math.min(other.fuse, 1);
+                    }
+                    continue;
+                }
                 if (rock[y][x]) {
                     rock[y][x] = false;
                     Hole h = holeGrid[y][x];
@@ -328,7 +397,8 @@ public final class BoardState {
     }
 
     private static boolean inBlast(Bomb b, Actor a) {
-        return Math.abs(a.tileX() - b.x) <= BLAST_RADIUS && Math.abs(a.tileY() - b.y) <= BLAST_RADIUS;
+        int radius = b.big ? BIG_BLAST_RADIUS : BLAST_RADIUS;
+        return Math.abs(a.tileX() - b.x) <= radius && Math.abs(a.tileY() - b.y) <= radius;
     }
 
     private void tryDig(int dir) {
@@ -371,6 +441,12 @@ public final class BoardState {
                 if (--g.timer <= 0) {
                     g.state = Guard.State.ACTIVE;
                     emit(BoardEvent.Type.GUARD_FREED, g.tileX(), g.tileY());
+                }
+            }
+            case FROZEN -> {
+                if (--g.timer <= 0) {
+                    g.state = Guard.State.ACTIVE;
+                    emit(BoardEvent.Type.GUARD_THAWED, g.tileX(), g.tileY());
                 }
             }
             case CLIMBING -> {
@@ -648,6 +724,7 @@ public final class BoardState {
             if (leaving && !canEnter(tx, ty + dy)) return false;
         }
         int nx = a.px + dx, ny = a.py + dy;
+        if (a instanceof Runner && blockedByFrozen(a, nx, ny)) return false;
         if (a instanceof Guard g) {
             Guard blocker = blockedByGuard(g, nx, ny);
             if (blocker != null) {
@@ -658,6 +735,19 @@ public final class BoardState {
         a.px = nx;
         a.py = ny;
         return true;
+    }
+
+    /** Nobody walks through a frozen guard. */
+    private boolean blockedByFrozen(Actor a, int nx, int ny) {
+        for (Guard h : guards) {
+            if (h.state != Guard.State.FROZEN) continue;
+            int ndx = Math.abs(nx - h.px), ndy = Math.abs(ny - h.py);
+            if (ndx < sub && ndy < sub) {
+                int odx = Math.abs(a.px - h.px), ody = Math.abs(a.py - h.py);
+                if (ndx + ndy < odx + ody) return true;
+            }
+        }
+        return false;
     }
 
     /** Guards can't walk through each other (they can stand on each other's heads). */
@@ -689,7 +779,7 @@ public final class BoardState {
         if (!runner.alive) return;
         int reach = sub - 1;
         for (Guard g : guards) {
-            if (g.state == Guard.State.DEAD || g.state == Guard.State.SNARED) continue;
+            if (g.state == Guard.State.DEAD || g.state == Guard.State.SNARED || g.state == Guard.State.FROZEN) continue;
             if (Math.abs(runner.px - g.px) < reach && Math.abs(runner.py - g.py) < reach) {
                 killRunner();
                 return;
@@ -716,12 +806,19 @@ public final class BoardState {
     /** Terrain at a cell. Anything outside the board counts as SOLID. */
     public Tile tileAt(int x, int y) {
         if (!inBounds(x, y)) return Tile.SOLID;
-        return rock[y][x] ? Tile.SOLID : level.tile(x, y);
+        if (rock[y][x]) return Tile.SOLID;
+        if (gone[y][x]) return Tile.EMPTY;
+        return level.tile(x, y);
     }
 
     /** A cobblestone rock pile dropped during play (it counts as SOLID in {@link #tileAt}). */
     public boolean isRock(int x, int y) {
         return inBounds(x, y) && rock[y][x];
+    }
+
+    /** Has a big blast broken the terrain at (x, y) for good? */
+    public boolean isGone(int x, int y) {
+        return inBounds(x, y) && gone[y][x];
     }
 
     /** Is there a cobweb waiting at (x, y)? */
@@ -834,7 +931,12 @@ public final class BoardState {
                 Guard g = guardAt(x, y, null);
                 Hole h = holeAt(x, y);
                 if (runner.alive && runner.tileX() == x && runner.tileY() == y) c = '&';
-                else if (g != null) c = g.state == Guard.State.TRAPPED ? 'x' : g.state == Guard.State.SNARED ? 'z' : '0';
+                else if (g != null) c = switch (g.state) {
+                    case TRAPPED -> 'x';
+                    case SNARED -> 'z';
+                    case FROZEN -> 'f';
+                    default -> '0';
+                };
                 else if (h != null && h.phase != Hole.Phase.DIGGING) c = 'o';
                 else if (bombAt(x, y) != null) c = '*';
                 else if (gold[y][x]) c = '$';

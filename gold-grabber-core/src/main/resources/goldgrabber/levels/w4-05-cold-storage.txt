@@ -1,0 +1,14 @@
+; title: Cold Storage
+; hint: Four guards, three potions, hardly any dirt. A frozen guard blocks a ladder too.
+  S                    S
+  S                    S
+@ H    $ 0  $   0 $    H @
+@@H@#####@@@H@@@@#####@H@@
+@@H@@@@@@@@@H@@@@@@@@@@H@@
+@ H         H          H @
+@$H   G     HH   0 G   H$@
+@@H@@@@@@####H###@@@@@@H@@
+@@H@@@@@@@@@@H@@@@@@@@@H@@
+@ H          H         H @
+@ H $0  G   &H      $  H @
+@@@@@@@@@@######@@@@@@@@@@

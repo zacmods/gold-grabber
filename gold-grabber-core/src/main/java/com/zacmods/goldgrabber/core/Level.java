@@ -16,7 +16,7 @@ import java.util.List;
  *   'S'         hidden ladder (appears once all gold is collected)
  *   '$'         gold         '0'  guard start        '&amp;'  runner start (exactly one)
  *   '%'         a guard standing on gold (he picks it up straight away)
- *   'P' pickaxe   'T' TNT   'C' cobblestone   'W' cobweb   (items: see {@link Item})
+ *   'P' pickaxe   'T' TNT   'C' cobblestone   'W' cobweb   'B' big TNT   'G' slowness potion
  *   '1'..'9'    portals: each digit twice, a linked pair
  * </pre>
  *
@@ -126,7 +126,7 @@ public final class Level {
                             throw new IllegalArgumentException(name + ": more than one runner '&'");
                         runner = new Point(x, y);
                     }
-                    case 'P', 'T', 'C', 'W' -> items[y][x] = Item.bySymbol(c);
+                    case 'P', 'T', 'C', 'W', 'B', 'G' -> items[y][x] = Item.bySymbol(c);
                     case '1', '2', '3', '4', '5', '6', '7', '8', '9' -> {
                         portals[y][x] = c - '0';
                         portalCount[c - '0']++;

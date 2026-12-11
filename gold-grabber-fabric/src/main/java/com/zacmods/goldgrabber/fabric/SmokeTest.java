@@ -71,6 +71,14 @@ public final class SmokeTest {
 			"&W  1@1     ",
 			"@@@@@@@@@@@@"));
 	private static final int PORTAL_SLOT = 8;
+	/** Big TNT and the slowness potion (see {@link #checkBigTnt}). */
+	private static final Level BIG_LEVEL = Level.parse("smoke-big", String.join("\n",
+			"              $ ",
+			"0    G &B       ",
+			"@@@@@@@@@@@@@@@@",
+			"@@@@@@@@@@@@@@@@",
+			"@@@@@@@@@@@@@@@@"));
+	private static final int BIG_SLOT = 7;
 
 	private static int tick;
 	private static boolean finished;
@@ -112,7 +120,7 @@ public final class SmokeTest {
 				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
 			}
 			// ...and the item test's board, in a slot of its own.
-			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT}) {
+			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT, BIG_SLOT}) {
 				for (int cx = slot * 6 - 1; cx <= slot * 6 + 2; cx++) {
 					for (int cz = -1; cz <= 1; cz++) arena.setChunkForced(cx, cz, true);
 				}
@@ -125,6 +133,7 @@ public final class SmokeTest {
 			checkArcade(arena);
 			checkItems(arena);
 			checkPortals(arena);
+			checkBigTnt(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -314,6 +323,41 @@ public final class SmokeTest {
 			check(runner != null && Math.abs(runner.getX() - (geo.cell(6, 1).getX() + 0.5)) < 1.0,
 					"the runner should be standing at the far portal, is at " + (runner == null ? "nowhere" : runner.getX()));
 			pass("cobweb laid, portal crossed");
+		} finally {
+			w.remove();
+		}
+	}
+
+	/** Big TNT breaks stone two deep for good; the potion freezes a guard in a block of ice. */
+	private static void checkBigTnt(ServerLevel arena) {
+		BoardState s = new BoardState(BIG_LEVEL, Rules.classic(), 1L, new com.zacmods.goldgrabber.core.ClassicBrain());
+		BoardGeometry geo = new BoardGeometry(Arena.slotX(BIG_SLOT), Arena.BOARD_BOTTOM_Y, 0, s.width(), s.height());
+		BoardWorld w = new BoardWorld(arena, geo, BIG_SLOT);
+		w.build(s, null);
+		try {
+			String slotTag = BoardWorld.TAG + "_" + BIG_SLOT;
+			drive(s, w, Move.RIGHT, 20, b -> b.runner().item() == Item.BIG_TNT);
+			drive(s, w, Move.USE, 1, b -> true);
+			check(s.bombAt(9, 1) != null, "the big TNT wasn't lit\n" + s.toAscii());
+			drive(s, w, Move.LEFT, 30, b -> b.runner().item() == Item.SLOWNESS);
+			drive(s, w, Move.USE, 1, b -> true);
+			check(s.guards().get(0).state() == Guard.State.FROZEN, "the potion didn't freeze the guard\n" + s.toAscii());
+			int ice = 0;
+			for (Entity e : tagged(arena)) {
+				if (e instanceof Display.BlockDisplay d && e.entityTags().contains(slotTag)
+						&& ((com.zacmods.goldgrabber.fabric.mixin.DisplayAccessor) d) != null
+						&& Math.abs(e.getX() - geo.cell(s.guards().get(0).tileX(), 1).getX()) < 0.5
+						&& Math.abs(e.getY() - geo.cell(0, 1).getY()) < 0.5) ice++;
+			}
+			check(ice >= 1, "no ice round the frozen guard");
+			drive(s, w, Move.NONE, 80, b -> b.bombs().isEmpty());
+			check(s.runner().isAlive(), "the runner was caught in the big blast");
+			check(arena.getBlockState(geo.cell(9, 2)).isAir() && arena.getBlockState(geo.cell(9, 3)).isAir()
+					&& arena.getBlockState(geo.cell(7, 3)).isAir(), "the big blast didn't break the stone two deep");
+			check(arena.getBlockState(geo.cell(9, 4)).is(Blocks.STONE), "the big blast reached too deep");
+			drive(s, w, Move.NONE, 300, b -> false || b.guards().get(0).state() != Guard.State.FROZEN);
+			check(arena.getBlockState(geo.cell(9, 2)).isAir(), "broken stone grew back");
+			pass("big TNT breaks stone for good; the potion freezes a guard");
 		} finally {
 			w.remove();
 		}

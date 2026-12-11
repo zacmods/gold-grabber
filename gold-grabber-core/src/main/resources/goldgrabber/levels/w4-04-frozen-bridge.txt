@@ -1,0 +1,11 @@
+; title: Frozen Bridge
+; hint: Too deep to climb out of. Unless someone falls in first, and stays put.
+                         S
+@  0                 0  @S
+@@@@@@@         @@@@@@@@@S
+@                        S
+@ $  $    G&G      $   $ S
+@@@@@@@ @@@@@@@ @@@@@@@@@@
+@@@@@@@ @@@@@@@ @@@@@@@@@@
+@@@@@@@ @@@@@@@ @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
