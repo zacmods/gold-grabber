@@ -38,7 +38,13 @@ public enum Item {
      * (within four cells, or just below your row where there's a gap) for a while. A frozen guard is harmless and solid: nobody can pass him,
      * but you (and other guards) can stand on him.
      */
-    SLOWNESS('G');
+    SLOWNESS('G'),
+    /**
+     * A honey block: laid in the cell in front, it drops to the ground and stays. Everyone moving
+     * through honey (you too) goes at a third of their speed, and a guard in a hole with honey in
+     * it can't climb out, so he's still there when it fills in.
+     */
+    HONEY('Y');
 
     public final char symbol;
 

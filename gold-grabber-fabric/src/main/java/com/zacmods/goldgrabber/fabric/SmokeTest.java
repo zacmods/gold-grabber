@@ -79,6 +79,13 @@ public final class SmokeTest {
 			"@@@@@@@@@@@@@@@@",
 			"@@@@@@@@@@@@@@@@"));
 	private static final int BIG_SLOT = 7;
+	/** Honey (see {@link #checkHoney}). */
+	private static final Level HONEY_LEVEL = Level.parse("smoke-honey", String.join("\n",
+			"         $ ",
+			"&Y         ",
+			"###########",
+			"@@@@@@@@@@@"));
+	private static final int HONEY_SLOT = 6;
 
 	private static int tick;
 	private static boolean finished;
@@ -120,7 +127,7 @@ public final class SmokeTest {
 				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
 			}
 			// ...and the item test's board, in a slot of its own.
-			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT, BIG_SLOT}) {
+			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT, BIG_SLOT, HONEY_SLOT}) {
 				for (int cx = slot * 6 - 1; cx <= slot * 6 + 2; cx++) {
 					for (int cz = -1; cz <= 1; cz++) arena.setChunkForced(cx, cz, true);
 				}
@@ -134,6 +141,7 @@ public final class SmokeTest {
 			checkItems(arena);
 			checkPortals(arena);
 			checkBigTnt(arena);
+			checkHoney(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -326,6 +334,40 @@ public final class SmokeTest {
 		} finally {
 			w.remove();
 		}
+	}
+
+	/** Honey is laid as a block display, sinks into a hole dug under it, and is gone once it fills. */
+	private static void checkHoney(ServerLevel arena) {
+		BoardState s = new BoardState(HONEY_LEVEL, Rules.classic(), 1L, GuardBrain.IDLE);
+		BoardGeometry geo = new BoardGeometry(Arena.slotX(HONEY_SLOT), Arena.BOARD_BOTTOM_Y, 0, s.width(), s.height());
+		BoardWorld w = new BoardWorld(arena, geo, HONEY_SLOT);
+		w.build(s, null);
+		try {
+			String slotTag = BoardWorld.TAG + "_" + HONEY_SLOT;
+			drive(s, w, Move.RIGHT, 20, b -> b.runner().item() == Item.HONEY);
+			drive(s, w, Move.USE, 1, b -> true);
+			check(s.honeyAt(2, 1), "the honey wasn't laid\n" + s.toAscii());
+			check(displayAt(arena, slotTag, geo.cell(2, 1)), "no honey shown where it was laid");
+			drive(s, w, Move.DIG_RIGHT, 1, b -> true);
+			drive(s, w, Move.NONE, 20, b -> b.honeyAt(2, 2));
+			check(s.honeyAt(2, 2), "the honey didn't sink into the hole\n" + s.toAscii());
+			check(displayAt(arena, slotTag, geo.cell(2, 2)) && !displayAt(arena, slotTag, geo.cell(2, 1)),
+					"the honey shown didn't sink with it");
+			drive(s, w, Move.NONE, 300, b -> b.holeAt(2, 2) == null);
+			check(!s.honeyAt(2, 2) && !displayAt(arena, slotTag, geo.cell(2, 2)), "the honey wasn't buried by the refill");
+			pass("honey laid, sank into a hole, buried");
+		} finally {
+			w.remove();
+		}
+	}
+
+	/** Is there a block display of this board standing exactly in this cell? */
+	private static boolean displayAt(ServerLevel arena, String slotTag, net.minecraft.core.BlockPos p) {
+		for (Entity e : tagged(arena)) {
+			if (e instanceof Display.BlockDisplay && e.entityTags().contains(slotTag)
+					&& Math.abs(e.getX() - p.getX()) < 0.01 && Math.abs(e.getY() - p.getY()) < 0.01) return true;
+		}
+		return false;
 	}
 
 	/** Big TNT breaks stone two deep for good; the potion freezes a guard in a block of ice. */

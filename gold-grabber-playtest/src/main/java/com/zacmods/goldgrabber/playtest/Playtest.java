@@ -310,6 +310,12 @@ public final class Playtest extends JPanel {
         if (item != null) drawItem(g, item, px, py);
         if (b.portalAt(x, y) != 0) drawPortal(g, px, py, b.portalAt(x, y));
         if (b.webAt(x, y)) drawWeb(g, px, py);
+        if (b.honeyAt(x, y)) {
+            g.setColor(new Color(235, 160, 30, 200));
+            g.fillRect(px, py + T * 2 / 3, T, T / 3);
+            g.setColor(new Color(255, 200, 80));
+            g.drawLine(px, py + T * 2 / 3, px + T - 1, py + T * 2 / 3);
+        }
         Bomb bomb = b.bombAt(x, y);
         if (bomb != null) {
             drawTnt(g, px, py, bomb.fuse() % 8 < 4);
@@ -351,6 +357,12 @@ public final class Playtest extends JPanel {
                 g.setStroke(old);
             }
             case TNT -> drawTnt(g, px, py, false);
+            case HONEY -> {
+                g.setColor(new Color(0xe8a020));
+                g.fillRect(px + 8, py + 10, T - 16, T - 14);
+                g.setColor(new Color(0xffd070));
+                g.drawRect(px + 8, py + 10, T - 17, T - 15);
+            }
             case BIG_TNT -> {
                 drawTnt(g, px - 3, py - 3, false);
                 g.setColor(new Color(0xb00000));

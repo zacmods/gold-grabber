@@ -13,6 +13,8 @@ public abstract class Actor {
     int portalLockX = -1, portalLockY = -1;
     int prevPx, prevPy;
     int facing = 1;
+    /** Counts move chances spent in honey: only every third one moves. */
+    int honeyAcc;
 
     protected Actor(int tileX, int tileY, int sub) {
         this.sub = sub;

@@ -34,6 +34,10 @@ public final class BoardState {
     private final boolean[][] rock;
     private final List<Bomb> bombs = new ArrayList<>();
     private final boolean[][] webs;
+    /** Honey on the ground. */
+    private final boolean[][] honey;
+    /** In honey, only one move chance in this many moves you. */
+    public static final int HONEY_SLOW = 3;
     /** For each portal cell, its partner's x and y (or -1). */
     private final int[][] portalToX, portalToY;
 
@@ -74,6 +78,7 @@ public final class BoardState {
         this.items = new Item[height][width];
         this.rock = new boolean[height][width];
         this.webs = new boolean[height][width];
+        this.honey = new boolean[height][width];
         this.gone = new boolean[height][width];
         this.portalToX = new int[height][width];
         this.portalToY = new int[height][width];
@@ -96,6 +101,7 @@ public final class BoardState {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 items[y][x] = level.item(x, y);
+                honey[y][x] = level.honey(x, y);
                 gold[y][x] = level.gold(x, y);
                 if (gold[y][x]) goldLeft++;
             }
@@ -125,6 +131,7 @@ public final class BoardState {
         for (Guard g : guards) updateGuard(g);
         updateHoles();
         updateBombs();
+        settleHoney();
         checkCollisions();
 
         if (status == Status.PLAYING && runner.alive && goldLeft == 0
@@ -144,7 +151,10 @@ public final class BoardState {
             r.digTicks--;
             return;
         }
-        if (isFalling(r)) {
+        boolean moving = isFalling(r) || in == Move.LEFT || in == Move.RIGHT || in == Move.UP || in == Move.DOWN;
+        if (moving && stuckInHoney(r)) {
+            // Wading through honey: this tick goes nowhere.
+        } else if (isFalling(r)) {
             fallStep(r);
         } else {
             applyMove(r, in);
@@ -179,7 +189,51 @@ public final class BoardState {
             case COBWEB -> layWeb();
             case BIG_TNT -> placeTnt();
             case SLOWNESS -> throwPotion();
+            case HONEY -> layHoney();
         }
+    }
+
+    /** Lay the honey in the cell in front (or at your feet against a wall); it drops to the ground. */
+    private void layHoney() {
+        Runner r = runner;
+        int tx = r.tileX(), ty = r.tileY();
+        int hx = canEnter(tx + r.facing, ty) ? tx + r.facing : tx;
+        int hy = ty;
+        while (honeyFalls(hx, hy)) hy++;
+        if (honey[hy][hx]) return;
+        honey[hy][hx] = true;
+        r.item = null;
+        emit(BoardEvent.Type.HONEY_LAID, hx, hy);
+    }
+
+    /** Honey with nothing under it to rest on sinks: into a fresh hole, or down a broken gap. */
+    private boolean honeyFalls(int x, int y) {
+        return y + 1 < height && canEnter(x, y + 1) && !isFloor(x, y + 1) && !isLadder(x, y) && !isBar(x, y);
+    }
+
+    /** Let any honey whose ground has gone (a hole dug or blasted under it) drop. */
+    private void settleHoney() {
+        for (int y = height - 2; y >= 0; y--) {
+            for (int x = 0; x < width; x++) {
+                if (!honey[y][x] || !honeyFalls(x, y)) continue;
+                int ny = y;
+                while (honeyFalls(x, ny)) ny++;
+                honey[y][x] = false;
+                honey[ny][x] = true;
+            }
+        }
+    }
+
+    /**
+     * Honey slows whoever is in it: true when this move chance is lost to the honey (only every
+     * third one gets through).
+     */
+    private boolean stuckInHoney(Actor a) {
+        if (!honey[a.tileY()][a.tileX()]) {
+            a.honeyAcc = 0;
+            return false;
+        }
+        return ++a.honeyAcc % HONEY_SLOW != 0;
     }
 
     /** Throw the potion along the row: the first guard within reach is frozen solid. */
@@ -306,6 +360,7 @@ public final class BoardState {
                 // Into an open hole: the rock plugs it, and the cell is solid again straight away.
                 holes.remove(h);
                 holeGrid[y + 1][x] = null;
+                honey[y + 1][x] = false;
                 r.item = null;
                 emit(BoardEvent.Type.ROCK_PLUGGED_HOLE, x, y + 1);
                 emit(BoardEvent.Type.HOLE_CLOSED, x, y + 1);
@@ -314,6 +369,7 @@ public final class BoardState {
             break;
         }
         rock[y][x] = true;
+        honey[y][x] = false;
         r.item = null;
         emit(BoardEvent.Type.ROCK_PLACED, x, y);
     }
@@ -342,6 +398,7 @@ public final class BoardState {
         for (int y = b.y - radius; y <= b.y + radius; y++) {
             for (int x = b.x - radius; x <= b.x + radius; x++) {
                 if (!inBounds(x, y)) continue;
+                honey[y][x] = false;        // the blast throws the honey about: it's gone
                 if (b.big) {
                     Tile t = level.tile(x, y);
                     boolean breakable = rock[y][x] || (!gone[y][x] && (t == Tile.BRICK || t == Tile.SOLID || t == Tile.TRAP));
@@ -435,7 +492,11 @@ public final class BoardState {
                 if (--g.timer <= 0) respawn(g);
             }
             case TRAPPED -> {
-                if (--g.timer <= 0) g.state = Guard.State.CLIMBING;
+                // Stuck fast in a honeyed hole, he never climbs out: the refill gets him.
+                if (--g.timer <= 0) {
+                    if (honey[g.holeY][g.holeX]) g.timer = 1;
+                    else g.state = Guard.State.CLIMBING;
+                }
             }
             case SNARED -> {
                 if (--g.timer <= 0) {
@@ -450,7 +511,7 @@ public final class BoardState {
                 }
             }
             case CLIMBING -> {
-                if (!guardMovesThisTick(g)) return;
+                if (!guardMovesThisTick(g) || stuckInHoney(g)) return;
                 int targetPy = (g.holeY - 1) * sub;
                 if (g.py > targetPy) {
                     if (!canEnter(g.holeX, g.holeY - 1)) return;
@@ -464,7 +525,7 @@ public final class BoardState {
                 }
             }
             case EXITING -> {
-                if (!guardMovesThisTick(g)) return;
+                if (!guardMovesThisTick(g) || stuckInHoney(g)) return;
                 if (!tryStep(g, g.exitDir, 0)) {
                     g.exitDir = -g.exitDir;
                     if (!tryStep(g, g.exitDir, 0)) {
@@ -476,7 +537,7 @@ public final class BoardState {
                 if (g.tileX() != g.holeX) g.state = Guard.State.ACTIVE;
             }
             case ACTIVE -> {
-                if (guardMovesThisTick(g)) {
+                if (guardMovesThisTick(g) && !stuckInHoney(g)) {
                     if (isFalling(g)) {
                         fallStep(g);
                         g.plan = null;
@@ -650,6 +711,7 @@ public final class BoardState {
                     if (--h.ticks <= 0) {
                         it.remove();
                         holeGrid[h.y][h.x] = null;
+                        honey[h.y][h.x] = false;        // buried
                         emit(BoardEvent.Type.HOLE_CLOSED, h.x, h.y);
                         crush(h.x, h.y);
                     }
@@ -826,6 +888,11 @@ public final class BoardState {
         return inBounds(x, y) && webs[y][x];
     }
 
+    /** Is there honey at (x, y)? */
+    public boolean honeyAt(int x, int y) {
+        return inBounds(x, y) && honey[y][x];
+    }
+
     /** The portal pair at (x, y): its digit 1..9, or 0. */
     public int portalAt(int x, int y) {
         return inBounds(x, y) ? level.portal(x, y) : 0;
@@ -943,6 +1010,7 @@ public final class BoardState {
                 else if (items[y][x] != null) c = items[y][x].symbol;
                 else if (rock[y][x]) c = 'R';
                 else if (webs[y][x]) c = 'w';
+                else if (honey[y][x]) c = '~';
                 else if (level.portal(x, y) != 0) c = (char) ('0' + level.portal(x, y));
                 else if (tileAt(x, y) == Tile.HIDDEN_LADDER) c = laddersRevealed ? 'H' : ' ';
                 else c = tileAt(x, y).symbol;

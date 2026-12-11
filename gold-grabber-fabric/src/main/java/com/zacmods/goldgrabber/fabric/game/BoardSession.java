@@ -248,6 +248,7 @@ public final class BoardSession {
 			case COBWEB -> "Cobweb";
 			case BIG_TNT -> "Big TNT";
 			case SLOWNESS -> "Slowness potion";
+			case HONEY -> "Honey";
 		};
 		Net.HudPayload hud = new Net.HudPayload(state.level().title(), levelIndex + 1, count,
 				state.goldLeft(), clock.percent(), status, held);

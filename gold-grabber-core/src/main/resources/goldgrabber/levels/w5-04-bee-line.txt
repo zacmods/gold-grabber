@@ -1,0 +1,11 @@
+; title: Bee Line
+; hint: Two guards are coming up that ladder, and you've one jar. A hole dug early fills in early.
+@S@@ @@@@@@@@@@@@@@@ @@@
+@S@@@@@@@@@@@@@@@@@@@@@@
+@S      & Y H         $@
+@@@@@@@@@@@@H@##@@@@@@@@
+@@@@@@@@@@@@H@@@@@@@@@@@
+@@@@@@@@@@@@H@@@@@@@@@@@
+@$       0  H        0$@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

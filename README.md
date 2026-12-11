@@ -101,6 +101,15 @@ World 4 (`w4-*`, the Ancient City) adds:
   freezes the first guard within four cells. A frozen guard is harmless and solid: nobody gets past
   him, but you can stand on him. Freeze one falling down a shaft and his head is a bridge.
 
+World 5 (`w5-*`, the Hive) adds:
+
+- **Honey** (`Y`, a honey block): laid in the cell in front, it drops to the ground and stays.
+  Everyone moving through honey, you included, goes at a third of their speed. A hole dug under
+  honey takes the honey with it, and a guard in a honeyed hole can't climb out: he's still in it
+  when it fills in, and he's gone (back to his cage). You can lay honey first and dig under it,
+  or pour it into a hole that already has a guard in it. Some boards start with honey on the
+  ground (`~`).
+
 `World2SolutionsTest` wins every World 2 level and also checks the tempting wrong idea fails.
 
 A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten
@@ -114,7 +123,8 @@ guard-free completability check skips it; its scripted solution proves it instea
 '$'         gold          '0'  guard         '&'  runner (exactly one)
 '%'         a guard standing on gold (he picks it up at once)
 'P'         pickaxe       'T'  TNT           'C'  cobblestone    'W'  cobweb
-'B'         big TNT       'G'  slowness potion
+'B'         big TNT       'G'  slowness potion     'Y'  honey
+'~'         honey already on the ground
 '1'..'9'    portals (each digit exactly twice: a linked pair)
 ```
 
@@ -134,5 +144,4 @@ guard-free completability check skips it; its scripted solution proves it instea
 
 ## Next
 
-- Honey (the original's goo: slows everyone who crosses it)
 - 3D boards (puzzles on several faces), a level editor, multiplayer

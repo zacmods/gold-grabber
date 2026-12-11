@@ -22,6 +22,7 @@ public record BoardEvent(Type type, int x, int y) {
         RUNNER_DIED,
         ITEM_PICKED_UP,
         WEB_LAID,
+        HONEY_LAID,
         POTION_THROWN,
         GUARD_FROZEN,
         GUARD_THAWED,

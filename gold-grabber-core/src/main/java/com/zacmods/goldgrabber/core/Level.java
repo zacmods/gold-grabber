@@ -40,11 +40,13 @@ public final class Level {
     private final boolean hasItems;
     private final int[][] portals;     // [y][x]: 0 = none, else the pair's digit 1..9
     private final boolean hasPortals;
+    private final boolean[][] honey;   // [y][x]: honey already on the ground
     private final Point runnerStart;
     private final List<Point> guardStarts;
 
     private Level(String name, java.util.Map<String, String> meta, Tile[][] tiles, boolean[][] gold, Item[][] items,
-            int[][] portals, Point runnerStart, List<Point> guardStarts) {
+            int[][] portals, boolean[][] honey, Point runnerStart, List<Point> guardStarts) {
+        this.honey = honey;
         this.name = name;
         this.meta = java.util.Map.copyOf(meta);
         this.title = meta.getOrDefault("title", name);
@@ -97,6 +99,7 @@ public final class Level {
         Tile[][] tiles = new Tile[height][width];
         boolean[][] gold = new boolean[height][width];
         Item[][] items = new Item[height][width];
+        boolean[][] honey = new boolean[height][width];
         int[][] portals = new int[height][width];
         int[] portalCount = new int[10];
         Point runner = null;
@@ -126,7 +129,8 @@ public final class Level {
                             throw new IllegalArgumentException(name + ": more than one runner '&'");
                         runner = new Point(x, y);
                     }
-                    case 'P', 'T', 'C', 'W', 'B', 'G' -> items[y][x] = Item.bySymbol(c);
+                    case 'P', 'T', 'C', 'W', 'B', 'G', 'Y' -> items[y][x] = Item.bySymbol(c);
+                    case '~' -> honey[y][x] = true;
                     case '1', '2', '3', '4', '5', '6', '7', '8', '9' -> {
                         portals[y][x] = c - '0';
                         portalCount[c - '0']++;
@@ -144,7 +148,7 @@ public final class Level {
                         + " times; portals come in pairs");
             }
         }
-        return new Level(name, meta, tiles, gold, items, portals, runner, guards);
+        return new Level(name, meta, tiles, gold, items, portals, honey, runner, guards);
     }
 
     public String name() { return name; }
@@ -171,6 +175,8 @@ public final class Level {
     /** The portal pair at (x, y): its digit 1..9, or 0 for none. */
     public int portal(int x, int y) { return portals[y][x]; }
     public boolean hasPortals() { return hasPortals; }
+    /** Is there honey on the ground at (x, y) at the start ({@code ~})? */
+    public boolean honey(int x, int y) { return honey[y][x]; }
     public Point runnerStart() { return runnerStart; }
     public List<Point> guardStarts() { return guardStarts; }
 }

@@ -102,6 +102,8 @@ public final class BoardWorld {
 	private final Map<BlockPos, Display.BlockDisplay> ice = new HashMap<>();
 	/** Cobwebs: waiting ones, and the ones holding a guard. */
 	private final Map<BlockPos, Display.BlockDisplay> webs = new HashMap<>();
+	/** Honey lying on the ground (a thin layer of honey block at the bottom of its cell). */
+	private final Map<BlockPos, Display.BlockDisplay> honey = new HashMap<>();
 	/** Server ticks left showing the pickaxe in the runner's hand, after a pickaxe dig. */
 	private int pickaxeShown;
 	private BoardState last;
@@ -190,6 +192,8 @@ public final class BoardWorld {
 		portals.clear();
 		webs.values().forEach(Entity::discard);
 		webs.clear();
+		honey.values().forEach(Entity::discard);
+		honey.clear();
 		ice.values().forEach(Entity::discard);
 		ice.clear();
 		bombFlash.clear();
@@ -315,6 +319,11 @@ public final class BoardWorld {
 				}
 				case ROCK_PLUGGED_HOLE -> burst(p, Blocks.COBBLESTONE.defaultBlockState(), 8);
 				case WEB_LAID -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8f, 1.4f);
+				case HONEY_LAID -> {
+					sound(p, soundOf(SoundEvents.HONEY_BLOCK_PLACE), 1.0f, 1.0f);
+					level.sendParticles(ParticleTypes.DRIPPING_HONEY, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.6,
+							6, 0.3, 0.1, 0.2, 0.0);
+				}
 				case GUARD_SNARED -> {
 					sound(p, soundOf(SoundEvents.SPIDER_AMBIENT), 1.0f, 1.2f);
 					burst(p, Blocks.COBWEB.defaultBlockState(), 6);
@@ -363,6 +372,7 @@ public final class BoardWorld {
 		syncItems(s);
 		syncBombs(s);
 		syncWebs(s);
+		syncHoney(s);
 		syncIce(s);
 		syncActors(s);
 	}
@@ -430,6 +440,7 @@ public final class BoardWorld {
 			case TNT -> Items.TNT;
 			case COBBLESTONE -> Items.COBBLESTONE;
 			case COBWEB -> Items.COBWEB;
+			case HONEY -> Items.HONEY_BLOCK;
 			case BIG_TNT -> Items.TNT;
 			case SLOWNESS -> Items.SPLASH_POTION;
 		};
@@ -604,6 +615,7 @@ public final class BoardWorld {
 			((BlockDisplayAccessor) bd).goldgrabber$setBlockState(switch (item) {
 				case TNT, BIG_TNT -> Blocks.TNT.defaultBlockState();
 				case COBWEB -> Blocks.COBWEB.defaultBlockState();
+				case HONEY -> Blocks.HONEY_BLOCK.defaultBlockState();
 				default -> Blocks.COBBLESTONE.defaultBlockState();
 			});
 			float size = item == Item.BIG_TNT ? 0.6f : 0.4f;      // big TNT: a bigger block
@@ -645,6 +657,33 @@ public final class BoardWorld {
 		});
 		for (BlockPos p : want) {
 			if (!ice.containsKey(p)) ice.put(p, spawnSheet(p, Blocks.ICE.defaultBlockState(), 0.98f));
+		}
+	}
+
+	/** Honey: a thin layer of honey block on the floor of every honeyed cell. */
+	private void syncHoney(BoardState s) {
+		java.util.Set<BlockPos> want = new java.util.HashSet<>();
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				if (s.honeyAt(x, y)) want.add(geo.cell(x, y));
+			}
+		}
+		honey.entrySet().removeIf(e -> {
+			if (want.contains(e.getKey())) return false;
+			e.getValue().discard();
+			return true;
+		});
+		for (BlockPos p : want) {
+			if (honey.containsKey(p)) continue;
+			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+			((BlockDisplayAccessor) d).goldgrabber$setBlockState(Blocks.HONEY_BLOCK.defaultBlockState());
+			((DisplayAccessor) d).goldgrabber$setTransformation(new Transformation(
+					new Vector3f(0.0f, 0.0f, 0.0f), new Quaternionf(), new Vector3f(1.0f, 0.3f, 1.0f), new Quaternionf()));
+			d.setPos(p.getX(), p.getY(), p.getZ());
+			d.addTag(TAG);
+			d.addTag(slotTag);
+			level.addFreshEntity(d);
+			honey.put(p, d);
 		}
 	}
 

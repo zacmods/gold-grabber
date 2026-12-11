@@ -1,0 +1,8 @@
+; title: Wading
+; hint: Honey on the ground slows you as much as them, and a hole dug under it is just as sticky.
+@S@@@@@@@@@@ @ @@@@@@@@@@@
+@S@@@@@@@@@@@@@@@@@@@@@@@@
+@S & Y      ~   ~~~~ 0 0$@
+@@@@@@@@#@@@#@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
