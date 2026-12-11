@@ -21,7 +21,13 @@ public enum Item {
      * a wall, or as a block to walk on. Dropped into an open hole, it plugs the hole. Only TNT
      * or a pickaxe gets rid of it.
      */
-    COBBLESTONE('C');
+    COBBLESTONE('C'),
+    /**
+     * A snare: laid in the cell in front of you, it drops to the ground and waits. The first guard
+     * to walk (or fall) into it hangs there for a while: harmless, and you can walk right through
+     * him, but other guards can't get past. A guard carrying gold drops it.
+     */
+    COBWEB('W');
 
     public final char symbol;
 

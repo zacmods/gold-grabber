@@ -11,6 +11,8 @@ public final class Guard extends Actor {
         CLIMBING,
         /** Stepping sideways off the top of its hole (won't fall back in while doing so). */
         EXITING,
+        /** Hanging in a cobweb: harmless and passable, until it breaks free. */
+        SNARED,
         /** Crushed; reappears at the top after a delay. */
         DEAD
     }

@@ -1,0 +1,6 @@
+; title: Cobweb
+; hint: Lay a cobweb in a guard's path: he hangs there, and you can walk right through him.
+                        S
+@& W            %     $ S@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@

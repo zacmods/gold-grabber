@@ -96,6 +96,10 @@ public final class BoardWorld {
 	private final Map<BlockPos, Item> itemKinds = new HashMap<>();
 	private final Map<BlockPos, Display.BlockDisplay> bombs = new HashMap<>();
 	private final Map<BlockPos, Boolean> bombFlash = new HashMap<>();
+	/** Portal pairs: a nether-portal sheet in each portal cell. */
+	private final List<Display.BlockDisplay> portals = new ArrayList<>();
+	/** Cobwebs: waiting ones, and the ones holding a guard. */
+	private final Map<BlockPos, Display.BlockDisplay> webs = new HashMap<>();
 	/** Server ticks left showing the pickaxe in the runner's hand, after a pickaxe dig. */
 	private int pickaxeShown;
 	private BoardState last;
@@ -149,6 +153,12 @@ public final class BoardWorld {
 		}
 		syncGold(s);
 		syncItems(s);
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				if (s.portalAt(x, y) != 0) portals.add(spawnSheet(geo.cell(x, y), Blocks.NETHER_PORTAL.defaultBlockState(), 1.0f));
+			}
+		}
+		syncWebs(s);
 	}
 
 	/** Removes everything this board put into the world. */
@@ -174,6 +184,10 @@ public final class BoardWorld {
 		itemKinds.clear();
 		bombs.values().forEach(Entity::discard);
 		bombs.clear();
+		portals.forEach(Entity::discard);
+		portals.clear();
+		webs.values().forEach(Entity::discard);
+		webs.clear();
 		bombFlash.clear();
 		fills.values().forEach(Entity::discard);
 		fills.clear();
@@ -269,6 +283,17 @@ public final class BoardWorld {
 					burst(p, cobble, 8);
 				}
 				case ROCK_PLUGGED_HOLE -> burst(p, Blocks.COBBLESTONE.defaultBlockState(), 8);
+				case WEB_LAID -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8f, 1.4f);
+				case GUARD_SNARED -> {
+					sound(p, soundOf(SoundEvents.SPIDER_AMBIENT), 1.0f, 1.2f);
+					burst(p, Blocks.COBWEB.defaultBlockState(), 6);
+				}
+				case GUARD_FREED -> burst(p, Blocks.COBWEB.defaultBlockState(), 10);
+				case RUNNER_TELEPORTED, GUARD_TELEPORTED -> {
+					sound(p, soundOf(SoundEvents.ENDERMAN_TELEPORT), 0.8f, 1.0f);
+					level.sendParticles(ParticleTypes.PORTAL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.6,
+							30, 0.3, 0.5, 0.2, 0.4);
+				}
 				case ROCK_DESTROYED -> {
 					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(Blocks.COBBLESTONE.defaultBlockState()));
 					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
@@ -306,6 +331,7 @@ public final class BoardWorld {
 		syncGold(s);
 		syncItems(s);
 		syncBombs(s);
+		syncWebs(s);
 		syncActors(s);
 	}
 
@@ -323,6 +349,7 @@ public final class BoardWorld {
 	/** Hanging from a bar, on a ladder, or anything else. */
 	private int pose(com.zacmods.goldgrabber.core.Actor a) {
 		int tx = a.tileX(), ty = a.tileY();
+		if (a instanceof Guard g && g.state() == Guard.State.SNARED) return Net.ActorPos.POSE_HANG;   // dangling in the web
 		if (last.isBar(tx, ty) && a.offY() == 0) return Net.ActorPos.POSE_HANG;
 		if (last.isLadder(tx, ty)) return Net.ActorPos.POSE_CLIMB;
 		return Net.ActorPos.POSE_STAND;
@@ -370,6 +397,7 @@ public final class BoardWorld {
 			case PICKAXE -> Items.IRON_PICKAXE;
 			case TNT -> Items.TNT;
 			case COBBLESTONE -> Items.COBBLESTONE;
+			case COBWEB -> Items.COBWEB;
 		};
 	}
 
@@ -537,8 +565,11 @@ public final class BoardWorld {
 			d = id;
 		} else {
 			Display.BlockDisplay bd = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
-			((BlockDisplayAccessor) bd).goldgrabber$setBlockState(item == Item.TNT
-					? Blocks.TNT.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
+			((BlockDisplayAccessor) bd).goldgrabber$setBlockState(switch (item) {
+				case TNT -> Blocks.TNT.defaultBlockState();
+				case COBWEB -> Blocks.COBWEB.defaultBlockState();
+				default -> Blocks.COBBLESTONE.defaultBlockState();
+			});
 			((DisplayAccessor) bd).goldgrabber$setTransformation(new Transformation(
 					new Vector3f(0.3f, 0.0f, 0.3f), new Quaternionf(), new Vector3f(0.4f, 0.4f, 0.4f), new Quaternionf()));
 			bd.setPos(p.getX(), p.getY(), p.getZ());
@@ -548,6 +579,41 @@ public final class BoardWorld {
 		d.addTag(slotTag);
 		level.addFreshEntity(d);
 		return d;
+	}
+
+	/** A full-cell block display (portal sheets and cobwebs), shrunk a little toward its center by {@code scale}. */
+	private Display.BlockDisplay spawnSheet(BlockPos p, BlockState look, float scale) {
+		Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+		((BlockDisplayAccessor) d).goldgrabber$setBlockState(look);
+		float off = (1 - scale) / 2;
+		((DisplayAccessor) d).goldgrabber$setTransformation(new Transformation(
+				new Vector3f(off, off, off), new Quaternionf(), new Vector3f(scale, scale, scale), new Quaternionf()));
+		d.setPos(p.getX(), p.getY(), p.getZ());
+		d.addTag(TAG);
+		d.addTag(slotTag);
+		level.addFreshEntity(d);
+		return d;
+	}
+
+	/** Cobwebs: one in every cell with a waiting web or a guard hanging in one. */
+	private void syncWebs(BoardState s) {
+		java.util.Set<BlockPos> want = new java.util.HashSet<>();
+		for (int y = 0; y < s.height(); y++) {
+			for (int x = 0; x < s.width(); x++) {
+				if (s.webAt(x, y)) want.add(geo.cell(x, y));
+			}
+		}
+		for (Guard g : s.guards()) {
+			if (g.state() == Guard.State.SNARED) want.add(geo.cell(g.tileX(), g.tileY()));
+		}
+		webs.entrySet().removeIf(e -> {
+			if (want.contains(e.getKey())) return false;
+			e.getValue().discard();
+			return true;
+		});
+		for (BlockPos p : want) {
+			if (!webs.containsKey(p)) webs.put(p, spawnSheet(p, Blocks.COBWEB.defaultBlockState(), 0.95f));
+		}
 	}
 
 	/** Lit TNT: a nearly full-size block, flashing (see {@link #syncBombs}). */

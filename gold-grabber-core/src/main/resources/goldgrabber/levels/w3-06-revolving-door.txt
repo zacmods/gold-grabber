@@ -1,0 +1,11 @@
+; title: Revolving Door
+; hint: Every way off this floor is a portal, and the guards go through them too.
+      S          S
+      S          S
+@1  $ S&   3   $ 0  $ 2@
+@@@#######@@@########@@@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@2  $ 0 $  3   0  $   1@
+@@@#######@@@########@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

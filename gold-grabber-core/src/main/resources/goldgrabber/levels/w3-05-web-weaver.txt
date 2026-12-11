@@ -1,0 +1,12 @@
+; title: Web Weaver
+; hint: All stone, four guards, two webs and one pickaxe. Make every one count.
+ S         S          S
+ S         S          S
+@H & W  $  H   0P   $ H@
+@H@@@@@@@@@H@@@@@@@@@@H@
+@H@@@@@@@@@H@@@@@@@@@@H@
+@H@@@@@@@@@H@@@@@@@@@@H@
+@H$        H 0       $H@
+@H    0  $ H  $   W0  H@
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@

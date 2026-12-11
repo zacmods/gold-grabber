@@ -33,6 +33,12 @@ public final class BoardState {
     private final Item[][] items;
     private final boolean[][] rock;
     private final List<Bomb> bombs = new ArrayList<>();
+    private final boolean[][] webs;
+    /** For each portal cell, its partner's x and y (or -1). */
+    private final int[][] portalToX, portalToY;
+
+    /** How long a cobweb holds a guard (a little over ten seconds at the default speed). */
+    public static final int SNARE_TICKS = 170;
 
     /** Ticks from lighting a TNT to the blast (a bit over two seconds at the default speed). */
     public static final int TNT_FUSE = 36;
@@ -58,6 +64,25 @@ public final class BoardState {
         this.holeGrid = new Hole[height][width];
         this.items = new Item[height][width];
         this.rock = new boolean[height][width];
+        this.webs = new boolean[height][width];
+        this.portalToX = new int[height][width];
+        this.portalToY = new int[height][width];
+        for (int[] row : portalToX) java.util.Arrays.fill(row, -1);
+        for (int[] row : portalToY) java.util.Arrays.fill(row, -1);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int p = level.portal(x, y);
+                if (p == 0) continue;
+                for (int y2 = 0; y2 < height; y2++) {
+                    for (int x2 = 0; x2 < width; x2++) {
+                        if ((x2 != x || y2 != y) && level.portal(x2, y2) == p) {
+                            portalToX[y][x] = x2;
+                            portalToY[y][x] = y2;
+                        }
+                    }
+                }
+            }
+        }
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 items[y][x] = level.item(x, y);
@@ -114,6 +139,7 @@ public final class BoardState {
         } else {
             applyMove(r, in);
         }
+        teleport(r);
         int tx = r.tileX(), ty = r.tileY();
         if (gold[ty][tx] && Math.abs(r.offX()) <= 1 && Math.abs(r.offY()) <= 1) {
             gold[ty][tx] = false;
@@ -140,6 +166,65 @@ public final class BoardState {
             case PICKAXE -> tryDig(r.facing);
             case TNT -> placeTnt();
             case COBBLESTONE -> placeRock();
+            case COBWEB -> layWeb();
+        }
+    }
+
+    /** Lay the cobweb in the cell in front (or at your feet against a wall); it drops to the ground. */
+    private void layWeb() {
+        Runner r = runner;
+        int tx = r.tileX(), ty = r.tileY();
+        int wx = canEnter(tx + r.facing, ty) ? tx + r.facing : tx;
+        int wy = ty;
+        while (canEnter(wx, wy + 1) && !isFloor(wx, wy + 1) && !isLadder(wx, wy) && !isBar(wx, wy) && wy + 1 < height) wy++;
+        if (webs[wy][wx]) return;
+        webs[wy][wx] = true;
+        r.item = null;
+        emit(BoardEvent.Type.WEB_LAID, wx, wy);
+    }
+
+    /** A guard at the middle of a cell with a cobweb in it is caught. */
+    private void checkSnare(Guard g) {
+        int tx = g.tileX(), ty = g.tileY();
+        if (!webs[ty][tx] || Math.abs(g.offX()) > 1 || g.offY() != 0) return;
+        webs[ty][tx] = false;
+        g.px = tx * sub;
+        g.py = ty * sub;
+        g.state = Guard.State.SNARED;
+        g.plan = null;
+        g.timer = SNARE_TICKS;
+        emit(BoardEvent.Type.GUARD_SNARED, tx, ty);
+        if (g.carryingGold && !gold[ty][tx]) {
+            gold[ty][tx] = true;          // shaken loose: it's in his cell, for you to take
+            g.carryingGold = false;
+            emit(BoardEvent.Type.GUARD_DROPPED_GOLD, tx, ty);
+        }
+    }
+
+    /**
+     * Reaching the very middle of a portal cell sends you (or a guard) out of its partner, still
+     * heading the same way. You can't go straight back in: step off the far portal first. A guard
+     * waits if another guard is standing in the far portal.
+     */
+    private void teleport(Actor a) {
+        int tx = a.tileX(), ty = a.tileY();
+        if (a.portalLockX >= 0 && (tx != a.portalLockX || ty != a.portalLockY)) {
+            a.portalLockX = -1;
+            a.portalLockY = -1;
+        }
+        if (!inBounds(tx, ty) || portalToX[ty][tx] < 0 || a.offX() != 0 || a.offY() != 0) return;
+        if (tx == a.portalLockX && ty == a.portalLockY) return;
+        int ox = portalToX[ty][tx], oy = portalToY[ty][tx];
+        if (a instanceof Guard g && guardAt(ox, oy, g) != null) return;
+        a.px = ox * sub;
+        a.py = oy * sub;
+        a.portalLockX = ox;
+        a.portalLockY = oy;
+        if (a instanceof Guard g) {
+            g.plan = null;
+            emit(BoardEvent.Type.GUARD_TELEPORTED, ox, oy);
+        } else {
+            emit(BoardEvent.Type.RUNNER_TELEPORTED, ox, oy);
         }
     }
 
@@ -282,6 +367,12 @@ public final class BoardState {
             case TRAPPED -> {
                 if (--g.timer <= 0) g.state = Guard.State.CLIMBING;
             }
+            case SNARED -> {
+                if (--g.timer <= 0) {
+                    g.state = Guard.State.ACTIVE;
+                    emit(BoardEvent.Type.GUARD_FREED, g.tileX(), g.tileY());
+                }
+            }
             case CLIMBING -> {
                 if (!guardMovesThisTick(g)) return;
                 int targetPy = (g.holeY - 1) * sub;
@@ -316,8 +407,10 @@ public final class BoardState {
                     } else if (!isHole(g.tileX(), g.tileY())) {
                         stepGuard(g);
                     }
+                    teleport(g);
+                    checkSnare(g);
                     // Guards stop in a hole even if there's more open space below it.
-                    if (g.offY() == 0 && isHole(g.tileX(), g.tileY())) trap(g);
+                    if (g.state == Guard.State.ACTIVE && g.offY() == 0 && isHole(g.tileX(), g.tileY())) trap(g);
                 }
                 if (g.state == Guard.State.ACTIVE) guardGold(g);
             }
@@ -596,7 +689,7 @@ public final class BoardState {
         if (!runner.alive) return;
         int reach = sub - 1;
         for (Guard g : guards) {
-            if (g.state == Guard.State.DEAD) continue;
+            if (g.state == Guard.State.DEAD || g.state == Guard.State.SNARED) continue;
             if (Math.abs(runner.px - g.px) < reach && Math.abs(runner.py - g.py) < reach) {
                 killRunner();
                 return;
@@ -629,6 +722,16 @@ public final class BoardState {
     /** A cobblestone rock pile dropped during play (it counts as SOLID in {@link #tileAt}). */
     public boolean isRock(int x, int y) {
         return inBounds(x, y) && rock[y][x];
+    }
+
+    /** Is there a cobweb waiting at (x, y)? */
+    public boolean webAt(int x, int y) {
+        return inBounds(x, y) && webs[y][x];
+    }
+
+    /** The portal pair at (x, y): its digit 1..9, or 0. */
+    public int portalAt(int x, int y) {
+        return inBounds(x, y) ? level.portal(x, y) : 0;
     }
 
     /** The item lying at (x, y), or null. */
@@ -731,12 +834,14 @@ public final class BoardState {
                 Guard g = guardAt(x, y, null);
                 Hole h = holeAt(x, y);
                 if (runner.alive && runner.tileX() == x && runner.tileY() == y) c = '&';
-                else if (g != null) c = g.state == Guard.State.TRAPPED ? 'x' : '0';
+                else if (g != null) c = g.state == Guard.State.TRAPPED ? 'x' : g.state == Guard.State.SNARED ? 'z' : '0';
                 else if (h != null && h.phase != Hole.Phase.DIGGING) c = 'o';
                 else if (bombAt(x, y) != null) c = '*';
                 else if (gold[y][x]) c = '$';
                 else if (items[y][x] != null) c = items[y][x].symbol;
                 else if (rock[y][x]) c = 'R';
+                else if (webs[y][x]) c = 'w';
+                else if (level.portal(x, y) != 0) c = (char) ('0' + level.portal(x, y));
                 else if (tileAt(x, y) == Tile.HIDDEN_LADDER) c = laddersRevealed ? 'H' : ' ';
                 else c = tileAt(x, y).symbol;
                 sb.append(c);

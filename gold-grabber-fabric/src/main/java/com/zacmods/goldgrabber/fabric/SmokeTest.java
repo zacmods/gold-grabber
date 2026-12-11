@@ -65,6 +65,12 @@ public final class SmokeTest {
 			"            ",
 			"@@@@@@@@@@@@"));
 	private static final int ITEM_SLOT = 9;
+	/** A portal pair and a cobweb (see {@link #checkPortals}). */
+	private static final Level PORTAL_LEVEL = Level.parse("smoke-portals", String.join("\n",
+			"          $ ",
+			"&W  1@1     ",
+			"@@@@@@@@@@@@"));
+	private static final int PORTAL_SLOT = 8;
 
 	private static int tick;
 	private static boolean finished;
@@ -106,8 +112,10 @@ public final class SmokeTest {
 				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
 			}
 			// ...and the item test's board, in a slot of its own.
-			for (int cx = ITEM_SLOT * 6 - 1; cx <= ITEM_SLOT * 6 + 2; cx++) {
-				for (int cz = -1; cz <= 1; cz++) arena.setChunkForced(cx, cz, true);
+			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT}) {
+				for (int cx = slot * 6 - 1; cx <= slot * 6 + 2; cx++) {
+					for (int cz = -1; cz <= 1; cz++) arena.setChunkForced(cx, cz, true);
+				}
 			}
 		}
 		if (tick < START) return;
@@ -116,6 +124,7 @@ public final class SmokeTest {
 			GoldGrabber.LOGGER.info(PREFIX + "difficulty " + arena.getDifficulty());
 			checkArcade(arena);
 			checkItems(arena);
+			checkPortals(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -276,6 +285,35 @@ public final class SmokeTest {
 			check(s.isRock(4, 1), "the cobblestone wasn't placed\n" + s.toAscii());
 			check(arena.getBlockState(geo.cell(4, 1)).is(Blocks.COBBLESTONE), "no cobblestone block in the world");
 			pass("cobblestone becomes a block");
+		} finally {
+			w.remove();
+		}
+	}
+
+	/** A cobweb is laid and shows; walking into a portal brings the runner out of its twin, in the world too. */
+	private static void checkPortals(ServerLevel arena) {
+		BoardState s = new BoardState(PORTAL_LEVEL, Rules.classic(), 1L, GuardBrain.IDLE);
+		BoardGeometry geo = new BoardGeometry(Arena.slotX(PORTAL_SLOT), Arena.BOARD_BOTTOM_Y, 0, s.width(), s.height());
+		BoardWorld w = new BoardWorld(arena, geo, PORTAL_SLOT);
+		w.build(s, null);
+		try {
+			String slotTag = BoardWorld.TAG + "_" + PORTAL_SLOT;
+			// two portal sheets, the cobweb on the ground, the gold
+			check(countIn(arena, slotTag, Display.BlockDisplay.class) == 4, "expected 2 portals, a cobweb and gold, found "
+					+ countIn(arena, slotTag, Display.BlockDisplay.class));
+			drive(s, w, Move.RIGHT, 20, b -> b.runner().item() == Item.COBWEB);
+			drive(s, w, Move.USE, 1, b -> true);
+			check(s.webAt(2, 1), "the cobweb wasn't laid\n" + s.toAscii());
+			check(countIn(arena, slotTag, Display.BlockDisplay.class) == 4, "the laid cobweb should show (2 portals, web, gold)");
+			drive(s, w, Move.RIGHT, 40, b -> b.runner().tileX() == 6);
+			Mannequin runner = null;
+			for (Entity e : tagged(arena)) {
+				if (e instanceof Mannequin m && e.entityTags().contains(slotTag) && e.entityTags().contains(BoardWorld.RUNNER_TAG)) runner = m;
+			}
+			drive(s, w, Move.NONE, 2, b -> false || true);
+			check(runner != null && Math.abs(runner.getX() - (geo.cell(6, 1).getX() + 0.5)) < 1.0,
+					"the runner should be standing at the far portal, is at " + (runner == null ? "nowhere" : runner.getX()));
+			pass("cobweb laid, portal crossed");
 		} finally {
 			w.remove();
 		}

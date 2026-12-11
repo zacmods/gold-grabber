@@ -308,6 +308,8 @@ public final class Playtest extends JPanel {
         if (b.hasGold(x, y)) drawGold(g, px, py);
         Item item = b.itemAt(x, y);
         if (item != null) drawItem(g, item, px, py);
+        if (b.portalAt(x, y) != 0) drawPortal(g, px, py, b.portalAt(x, y));
+        if (b.webAt(x, y)) drawWeb(g, px, py);
         Bomb bomb = b.bombAt(x, y);
         if (bomb != null) drawTnt(g, px, py, bomb.fuse() % 8 < 4);
     }
@@ -343,6 +345,12 @@ public final class Playtest extends JPanel {
                 g.setStroke(old);
             }
             case TNT -> drawTnt(g, px, py, false);
+            case COBWEB -> {
+                var clip = g.getClip();
+                g.clipRect(px + 6, py + 10, T - 12, T - 12);
+                drawWeb(g, px, py + 4);
+                g.setClip(clip);
+            }
             case COBBLESTONE -> {
                 g.setColor(new Color(0x8a8a8a));
                 g.fillRoundRect(px + 6, py + T - 14, T - 12, 11, 5, 5);
@@ -437,6 +445,27 @@ public final class Playtest extends JPanel {
             g.setColor(GOLD);
             g.fillRect(px + T / 2 - 4, py - 2, 8, 5);
         }
+        if (gd.state() == Guard.State.SNARED) drawWeb(g, px, py);
+    }
+
+    private static void drawWeb(Graphics2D g, int px, int py) {
+        g.setColor(new Color(235, 235, 235, 200));
+        int cx = px + T / 2, cy = py + T / 2;
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            g.drawLine(cx, cy, cx + (int) (Math.cos(a) * T / 2), cy + (int) (Math.sin(a) * T / 2));
+        }
+        for (int r = 5; r < T / 2; r += 5) g.drawOval(cx - r, cy - r, 2 * r, 2 * r);
+    }
+
+    private static void drawPortal(Graphics2D g, int px, int py, int pair) {
+        g.setColor(new Color(0x6a2bd6));
+        g.fillRoundRect(px + 5, py + 2, T - 10, T - 4, 10, 10);
+        g.setColor(new Color(0xc79bff));
+        g.drawRoundRect(px + 8, py + 6, T - 16, T - 12, 8, 8);
+        g.setColor(Color.WHITE);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+        g.drawString(String.valueOf(pair), px + T / 2 - 3, py + T / 2 + 4);
     }
 
     /** Simple stick figure filling one tile; legs swing with distance travelled. */

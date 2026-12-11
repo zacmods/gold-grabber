@@ -16,7 +16,8 @@ import java.util.List;
  *   'S'         hidden ladder (appears once all gold is collected)
  *   '$'         gold         '0'  guard start        '&amp;'  runner start (exactly one)
  *   '%'         a guard standing on gold (he picks it up straight away)
- *   'P' pickaxe   'T' TNT   'C' cobblestone   (items: see {@link Item})
+ *   'P' pickaxe   'T' TNT   'C' cobblestone   'W' cobweb   (items: see {@link Item})
+ *   '1'..'9'    portals: each digit twice, a linked pair
  * </pre>
  *
  * Lines starting with ';' are comments, except {@code ; key: value} settings: {@code title},
@@ -37,11 +38,13 @@ public final class Level {
     private final boolean[][] gold;    // [y][x]
     private final Item[][] items;      // [y][x]
     private final boolean hasItems;
+    private final int[][] portals;     // [y][x]: 0 = none, else the pair's digit 1..9
+    private final boolean hasPortals;
     private final Point runnerStart;
     private final List<Point> guardStarts;
 
     private Level(String name, java.util.Map<String, String> meta, Tile[][] tiles, boolean[][] gold, Item[][] items,
-            Point runnerStart, List<Point> guardStarts) {
+            int[][] portals, Point runnerStart, List<Point> guardStarts) {
         this.name = name;
         this.meta = java.util.Map.copyOf(meta);
         this.title = meta.getOrDefault("title", name);
@@ -54,6 +57,10 @@ public final class Level {
         boolean any = false;
         for (Item[] row : items) for (Item i : row) any |= i != null;
         this.hasItems = any;
+        this.portals = portals;
+        boolean anyPortal = false;
+        for (int[] row : portals) for (int p : row) anyPortal |= p != 0;
+        this.hasPortals = anyPortal;
         this.runnerStart = runnerStart;
         this.guardStarts = List.copyOf(guardStarts);
     }
@@ -90,6 +97,8 @@ public final class Level {
         Tile[][] tiles = new Tile[height][width];
         boolean[][] gold = new boolean[height][width];
         Item[][] items = new Item[height][width];
+        int[][] portals = new int[height][width];
+        int[] portalCount = new int[10];
         Point runner = null;
         List<Point> guards = new ArrayList<>();
 
@@ -117,7 +126,11 @@ public final class Level {
                             throw new IllegalArgumentException(name + ": more than one runner '&'");
                         runner = new Point(x, y);
                     }
-                    case 'P', 'T', 'C' -> items[y][x] = Item.bySymbol(c);
+                    case 'P', 'T', 'C', 'W' -> items[y][x] = Item.bySymbol(c);
+                    case '1', '2', '3', '4', '5', '6', '7', '8', '9' -> {
+                        portals[y][x] = c - '0';
+                        portalCount[c - '0']++;
+                    }
                     default -> throw new IllegalArgumentException(
                             name + ": unknown character '" + c + "' at column " + x + ", row " + y);
                 }
@@ -125,7 +138,13 @@ public final class Level {
             }
         }
         if (runner == null) throw new IllegalArgumentException(name + ": no runner '&'");
-        return new Level(name, meta, tiles, gold, items, runner, guards);
+        for (int p = 1; p <= 9; p++) {
+            if (portalCount[p] != 0 && portalCount[p] != 2) {
+                throw new IllegalArgumentException(name + ": portal " + p + " appears " + portalCount[p]
+                        + " times; portals come in pairs");
+            }
+        }
+        return new Level(name, meta, tiles, gold, items, portals, runner, guards);
     }
 
     public String name() { return name; }
@@ -149,6 +168,9 @@ public final class Level {
     public Item item(int x, int y) { return items[y][x]; }
     /** Any items on this board? Such levels are proven by scripted solutions, not {@link LevelCheck}. */
     public boolean hasItems() { return hasItems; }
+    /** The portal pair at (x, y): its digit 1..9, or 0 for none. */
+    public int portal(int x, int y) { return portals[y][x]; }
+    public boolean hasPortals() { return hasPortals; }
     public Point runnerStart() { return runnerStart; }
     public List<Point> guardStarts() { return guardStarts; }
 }

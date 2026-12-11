@@ -9,6 +9,8 @@ public abstract class Actor {
     protected final int sub;
     protected final int half;
     int px, py;
+    /** The portal cell this actor just came out of; it can't go back in until it has stepped off. */
+    int portalLockX = -1, portalLockY = -1;
     int prevPx, prevPy;
     int facing = 1;
 

@@ -82,6 +82,16 @@ at a time, and Space uses it toward the way you face.
   block to walk on. Dropped into an open hole, it plugs it. Dropped onto a trapped guard, it
   buries him. Only TNT (or a pickaxe) gets rid of it.
 
+World 3 (`w3-*`, the Stronghold) adds:
+
+- **Portals**: a pair of cells with the same digit (`1` to `9` in a level file). Reach the middle of
+  one and you come out of the other, still moving. You can't go straight back in: step off first. A
+  portal in a corridor is a door you can't walk past, and one hanging in the air only works one way.
+  Guards go through them too, though they never plan to.
+- **Cobweb** (`W`): Space lays it in front of you, where it drops to the ground and waits. The first
+  guard to reach it hangs there for about ten seconds: harmless, and you can walk straight through
+  him, but other guards can't get by. If he was carrying gold, it drops.
+
 `World2SolutionsTest` wins every World 2 level and also checks the tempting wrong idea fails.
 
 A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten
@@ -94,7 +104,8 @@ guard-free completability check skips it; its scripted solution proves it instea
 'S'         hidden ladder (appears when all gold is collected)
 '$'         gold          '0'  guard         '&'  runner (exactly one)
 '%'         a guard standing on gold (he picks it up at once)
-'P'         pickaxe       'T'  TNT           'C'  cobblestone
+'P'         pickaxe       'T'  TNT           'C'  cobblestone    'W'  cobweb
+'1'..'9'    portals (each digit exactly twice: a linked pair)
 ```
 
 ## In the world
@@ -113,6 +124,6 @@ guard-free completability check skips it; its scripted solution proves it instea
 
 ## Next
 
-- More items from the original's toolbox: big TNT (breaks stone for good), cobwebs (snares),
-  honey (slows), splash potions of slowness (gas), nether portal pairs (teleports)
+- More items from the original's toolbox: big TNT (breaks stone for good), honey (goo: slows),
+  splash potions of slowness (gas: freezes a guard solid)
 - 3D boards (puzzles on several faces), a level editor, multiplayer

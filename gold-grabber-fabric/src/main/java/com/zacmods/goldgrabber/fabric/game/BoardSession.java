@@ -245,6 +245,7 @@ public final class BoardSession {
 			case PICKAXE -> "Pickaxe";
 			case TNT -> "TNT";
 			case COBBLESTONE -> "Cobblestone";
+			case COBWEB -> "Cobweb";
 		};
 		Net.HudPayload hud = new Net.HudPayload(state.level().title(), levelIndex + 1, count,
 				state.goldLeft(), clock.percent(), status, held);

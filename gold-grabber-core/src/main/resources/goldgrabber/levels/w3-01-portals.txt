@@ -1,0 +1,7 @@
+; title: Portals
+; hint: Walk into a portal, come out of its twin. Same number, same pair.
+@@@@@@@@@@@@@@@@@@@@@@@S@@
+@@@@@@@@@@@@@@@@@@@@@@@S@@
+@&  $ 1@1 $  $   2@2 $ S @
+@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
