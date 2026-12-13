@@ -43,6 +43,9 @@ Clearing a level loads the next one; getting caught restarts the level.
 
 ## Building
 
+Picking up the project? Start with [docs/HANDOFF.md](docs/HANDOFF.md). The level generators, the
+route solver and the no-Gradle test runner are in `tools/`.
+
 You need **JDK 25**. The first run downloads Gradle, Minecraft and Fabric, so it takes a few minutes.
 
 ```
