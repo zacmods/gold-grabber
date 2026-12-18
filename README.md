@@ -113,6 +113,15 @@ World 5 (`w5-*`, the Hive) adds:
   or pour it into a hole that already has a guard in it. Some boards start with honey on the
   ground (`~`).
 
+World 6 (`w6-*`, the Trial Chambers) adds nothing. Every board takes tools from different worlds and
+makes them depend on each other, and the guards count as tools too:
+
+- **A guard fills a gap.** One standing in a gap is as good as a rock, and you can walk over his
+  head, or drop a rock on it to fill the rest.
+- **A dead guard comes back at the top**, in the highest open cell. Where that cell leads is part of
+  the puzzle: back along a ledge with gold on it, or down a shaft into a gap you need filled.
+- **Guards take the nearest way to you**, so blowing a new way down changes where they go.
+
 `World2SolutionsTest` wins every World 2 level and also checks the tempting wrong idea fails.
 
 A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten

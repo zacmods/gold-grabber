@@ -1,0 +1,7 @@
+; title: Pile-Up
+; hint: One TNT, three guards, and they won't bunch up by themselves.
+@S@@@@@@@@@@ @@ @@ @@@@@@@@@@@
+@S@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@ST$  G &       0   0   0   $@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

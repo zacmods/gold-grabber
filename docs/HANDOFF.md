@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.8.0+26.4, commit after 8d5ab9a)
+## Status (v0.9.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -51,18 +51,20 @@ game itself (controls, items, level format).
 | 3     | The Stronghold    | w3-01..10                                 | portals, cobweb               |
 | 4     | The Ancient City  | w4-01..07                                 | big TNT, slowness potion      |
 | 5     | The Hive          | w5-01..06                                 | honey                         |
+| 6     | The Trial Chambers | w6-01..10                                | none new: combinations        |
 
 - **Zac's feedback so far:**
   - Worlds 1–4 were approved as he played them.
   - On World 5: "Excellent."
-- **Last build:** CI green; 166 core tests pass; the server smoke test passes, including its honey
-  check.
-- **Jar naming for delivery:** `gold-grabber-0.8.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.8.0+26.4.jar`; not the `-sources` jar).
+  - For World 6 he chose no new mechanic: "Just focus on good boards using the existing mechanics."
+    He hasn't played it yet.
+- **Tests:** 187 core tests, plus the server smoke test in CI.
+- **Jar naming for delivery:** `gold-grabber-0.9.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.9.0+26.4.jar`; not the `-sources` jar).
 
-**The obvious next step** is World 6. It needs a new mechanic, so **ask Zac which one**: every
-approved tool is used. Other ideas from the README's Next section: 3D boards, a level editor,
-multiplayer.
+**Next:** his feedback on World 6. After that, ask him: a new mechanic for World 7 (the list above is
+still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
+multiplayer).
 
 ## Layout
 
@@ -128,6 +130,8 @@ multiplayer.
   - A refill buries it, and a blast clears it.
 - **Portals:** in a corridor a portal acts as a door you can't walk past; in mid-air it's one-way.
   A guard waits if the far portal is occupied.
+  Known quirk: a cobblestone can be dropped into a portal cell, and the portal still sends people
+  into it. No board relies on this.
 - **Frozen guard** (potion): solid. Nobody passes him, and anyone can stand on him.
 - **Snared guard** (cobweb): harmless and passable for the runner, drops his gold, and blocks other
   guards.
@@ -155,7 +159,7 @@ multiplayer.
   git show origin/builds:status.txt
   git show origin/builds:smoke-summary.txt
   git show origin/builds:build-log.txt | grep error:
-  git show "origin/builds:gold-grabber-0.8.0+26.4.jar" > gold-grabber-0.8.0-mc26.4.jar
+  git show "origin/builds:gold-grabber-0.9.0+26.4.jar" > gold-grabber-0.9.0-mc26.4.jar
   ```
 
   A run takes about 5–6 minutes.
@@ -195,7 +199,7 @@ multiplayer.
 
 ### Generators
 
-- `tools/levels/world1.py` … `world5.py` and `regular.py` generate **every** level file
+- `tools/levels/world1.py` … `world6.py` and `regular.py` generate **every** level file
   byte-for-byte (verified).
   - Edit the generator, then run `python3 tools/levels/world5.py gold-grabber-core/src/main/resources/goldgrabber/levels [names…]`.
   - Each uses a small grid helper `G` (`put`, `row`, `col`, `box`) and writes
@@ -212,6 +216,19 @@ multiplayer.
 - `Try <level> "<route>" [x]` replays a route.
 - `Solve <level> <beam> <depth> [nouse]` is a beam search over route steps.
 - `Watch` and `GuardChoice` are for debugging guards.
+- **`Search <level> [key=value …]` is the one to reach for first.** It plays every tile-sized move from
+  every position reached, in time order, on copies of the real board (`BoardState.copy()`).
+  - It prints the quickest win, which is often not the one you had in mind.
+  - `ban=G` never uses the potion (any item letters; `D` = never dig). Use it to check that a board
+    needs its tools.
+  - **`EXHAUSTED: no win` means the beam never overflowed**, so there's no win at that grain of
+    timing (5-tick waits). `no win found` only means it ran out of beam or time.
+  - Others: `beam=40000`, `secs=60`, `max=3000`, `wins=5`, `seed=1`, `from="<route>"` to start partway.
+  - Boards with one or two guards usually finish in seconds. With three or more in the open, use
+    `beam=4000` to `10000` and `from=`.
+- `Steps <level> "<route>" [late=4]` plays a route 400 times with random delays before each step and
+  says how often it still wins. Write the route with waits for what a player would see (`F`, `t`,
+  `n`), not blind `wN` waits; then under about 70% means the timing is too tight for a person.
 - **Route steps:**
 
   | Step      | Meaning                                    |
@@ -226,13 +243,14 @@ multiplayer.
   | `k`       | drop                                       |
   | `eX`      | walk into the portal at column X           |
   | `b`       | wait for the blast                         |
-  | `F id:x:y`| wait until that guard is at that cell      |
+  | `Fid:x:y` | wait until that guard is at that cell      |
+  | `nid:T`   | wait until that guard is within T tiles on your row |
 
-- **Solver settings** (environment variables):
+- **`Solve` settings** (environment variables):
   - `ALLCOLS=1`: every column plus `t` steps. Needed for tight boards.
   - `HONEYBONUS=1`: rewards stuck or caged guards. Without it the solver misses honey wins.
   - `PREFIX="…"`: start from a partial route.
-- **Its limits:**
+- **`Solve`'s limits:**
   - It's good on boards up to about 24 wide with 2–3 guards.
   - On big boards, solve part of the route by hand and let it finish with `PREFIX`.
   - "No win" from the solver is **not proof**. World 5's Bee Line had a plain-hole win the solver
@@ -251,6 +269,19 @@ for the solver to try.
 4. Encode both in `WorldNSolutionsTest`: `wins(level, route)` and
    `fails(why, level, wrongRoute)`.
 
+### Guards as tools (World 6)
+
+- A guard in a gap with no ladder stays there for good. He fills one cell of it, and a rock on his
+  head fills the next. Guards walk into gaps by themselves when nothing better leads to you, even
+  while you're on another floor.
+- **The respawn cell is a design tool.** One open cell in row 0 is a seat that holds the first to
+  die; a shaft starting in row 1 takes everyone after him. A seat only counts while he's still in
+  it: a shaft empties as he falls, so a "third seat" lower down never gets used.
+- A guard falling past your floor holds you up for an instant, so a one-wide shaft can be crossed
+  once behind him. If a board mustn't allow that, make the player come back as well (`w6-05`).
+- A guard standing on another guard's head beside more gap stays put, so a wide trench doesn't fill.
+- A guard goes for the nearest column that ends on your row. Big TNT can open a nearer one.
+
 ### Pitfalls that recurred
 
 - Guards drift toward your column and won't walk into gaps to reach you, so designs that rely on a
@@ -258,6 +289,8 @@ for the solver to try.
 - A guard can carry gold into a pen or shaft, making the level unwinnable. Move the gold.
 - Big blasts can reach the cages and the cage floors. Keep the top walk row low enough.
 - Exits only in the middle are often unreachable past the guards. Put exits over side ladders.
+- A test that a wrong route fails can pass for the wrong reason (caught on the way, say). Replay it
+  with `Try` and look at how it ends.
 - Unused items are red herrings. Remove any item the winning route doesn't need.
 
 ### Not in the repo

@@ -25,6 +25,15 @@ public final class Hole {
         setPhase(phase, length);
     }
 
+    Hole(Hole o) {
+        x = o.x;
+        y = o.y;
+        phase = o.phase;
+        ticks = o.ticks;
+        phaseLength = o.phaseLength;
+        pickaxe = o.pickaxe;
+    }
+
     void setPhase(Phase phase, int length) {
         this.phase = phase;
         this.ticks = length;

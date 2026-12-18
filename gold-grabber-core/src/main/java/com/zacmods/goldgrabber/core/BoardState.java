@@ -29,6 +29,9 @@ public final class BoardState {
     private final List<Guard> guards = new ArrayList<>();
     private final GuardBrain brain;
     private final Random rng;
+    private final long seed;
+    /** Respawn draws made so far, so a {@link #copy} can pick up the same random sequence. */
+    private int draws;
     private final List<BoardEvent> events = new ArrayList<>();
     private final Item[][] items;
     private final boolean[][] rock;
@@ -72,6 +75,7 @@ public final class BoardState {
         this.width = level.width();
         this.height = level.height();
         this.brain = brain;
+        this.seed = seed;
         this.rng = new Random(seed);
         this.gold = new boolean[height][width];
         this.holeGrid = new Hole[height][width];
@@ -110,6 +114,51 @@ public final class BoardState {
         int id = 0;
         for (Level.Point p : level.guardStarts()) guards.add(new Guard(id++, p.x(), p.y(), sub));
         if (goldLeft == 0) laddersRevealed = true;
+    }
+
+    private BoardState(BoardState o) {
+        level = o.level;
+        rules = o.rules;
+        sub = o.sub;
+        width = o.width;
+        height = o.height;
+        brain = o.brain;
+        seed = o.seed;
+        rng = new Random(seed);
+        for (draws = 0; draws < o.draws; draws++) rng.nextInt(width);
+        portalToX = o.portalToX;
+        portalToY = o.portalToY;
+        gold = copyOf(o.gold);
+        rock = copyOf(o.rock);
+        webs = copyOf(o.webs);
+        honey = copyOf(o.honey);
+        gone = copyOf(o.gone);
+        items = new Item[height][];
+        for (int y = 0; y < height; y++) items[y] = o.items[y].clone();
+        holeGrid = new Hole[height][width];
+        for (Hole h : o.holes) {
+            Hole c = new Hole(h);
+            holes.add(c);
+            holeGrid[c.y][c.x] = c;
+        }
+        for (Bomb b : o.bombs) bombs.add(new Bomb(b));
+        runner = new Runner(o.runner);
+        for (Guard g : o.guards) guards.add(new Guard(g));
+        goldLeft = o.goldLeft;
+        laddersRevealed = o.laddersRevealed;
+        tickCount = o.tickCount;
+        status = o.status;
+    }
+
+    private static boolean[][] copyOf(boolean[][] grid) {
+        boolean[][] out = new boolean[grid.length][];
+        for (int y = 0; y < grid.length; y++) out[y] = grid[y].clone();
+        return out;
+    }
+
+    /** An independent copy that plays on exactly as this board would (for the level solver). */
+    BoardState copy() {
+        return new BoardState(this);
     }
 
     // ------------------------------------------------------------------ tick
@@ -666,6 +715,7 @@ public final class BoardState {
     private void respawn(Guard g) {
         for (int y = 0; y < height; y++) {
             int start = rng.nextInt(width);
+            draws++;
             for (int i = 0; i < width; i++) {
                 int x = (start + i) % width;
                 if (tileAt(x, y) == Tile.EMPTY && !gold[y][x] && guardAt(x, y, g) == null

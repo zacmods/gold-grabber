@@ -117,21 +117,6 @@ public class Solve {
     }
 
     static void apply(Route r, String st) {
-        char c = st.charAt(0); String arg = st.substring(1);
-        switch (c) {
-            case 'g' -> r.go(Integer.parseInt(arg));
-            case 'c' -> r.climb(Integer.parseInt(arg));
-            case 'l' -> r.land();
-            case 'd' -> r.dig(Integer.parseInt(arg));
-            case 'u' -> r.use(Integer.parseInt(arg));
-            case 'w' -> r.waitTicks(Integer.parseInt(arg));
-            case 'k' -> r.drop();
-            case 't' -> r.waitUntil("trapped", Route.guardTrapped(Integer.parseInt(arg)));
-            case 'e' -> r.enter(Integer.parseInt(arg));
-            case 'b' -> r.waitUntil("blast", s -> s.bombs().isEmpty());
-            case 'F' -> { String[] q = arg.split(":"); int id = Integer.parseInt(q[0]), gx = Integer.parseInt(q[1]), gy = Integer.parseInt(q[2]);
-                r.waitUntil("guard at", s -> s.guards().get(id).tileX() == gx && s.guards().get(id).tileY() == gy); }
-            default -> throw new IllegalArgumentException(st);
-        }
+        Steps.step(r, st);
     }
 }

@@ -22,6 +22,20 @@ public abstract class Actor {
         teleport(tileX, tileY);
     }
 
+    /** A copy of another actor, mid-step and all. */
+    Actor(Actor o) {
+        sub = o.sub;
+        half = o.half;
+        px = o.px;
+        py = o.py;
+        portalLockX = o.portalLockX;
+        portalLockY = o.portalLockY;
+        prevPx = o.prevPx;
+        prevPy = o.prevPy;
+        facing = o.facing;
+        honeyAcc = o.honeyAcc;
+    }
+
     final void teleport(int tileX, int tileY) {
         px = tileX * sub;
         py = tileY * sub;

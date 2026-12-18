@@ -35,6 +35,20 @@ public final class Guard extends Actor {
         this.id = id;
     }
 
+    Guard(Guard o) {
+        super(o);
+        id = o.id;
+        state = o.state;
+        timer = o.timer;
+        carryingGold = o.carryingGold;
+        moveAcc = o.moveAcc;
+        holeX = o.holeX;
+        holeY = o.holeY;
+        exitDir = o.exitDir;
+        plan = o.plan;
+        blockedSteps = o.blockedSteps;
+    }
+
     public int id() { return id; }
     public State state() { return state; }
     public boolean isCarryingGold() { return carryingGold; }

@@ -16,6 +16,14 @@ public final class Bomb {
         this.big = big;
     }
 
+    Bomb(Bomb o) {
+        x = o.x;
+        y = o.y;
+        fuse = o.fuse;
+        length = o.length;
+        big = o.big;
+    }
+
     /** Big TNT: wider blast, and what it breaks stays broken. */
     public boolean big() { return big; }
 

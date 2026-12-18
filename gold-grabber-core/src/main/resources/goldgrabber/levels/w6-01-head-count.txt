@@ -1,0 +1,10 @@
+; title: Head Count
+; hint: Every gap has to be filled to the top. Count what you've got to fill them with.
+@@@@@@@@@@@@@@@@@@@@@@@@S@
+@                       S@
+@$ C 0    C &$C      0$ S@
+@@@@@@@@ @@@@@@@@ @@@@@@@@
+@@@@@@@@ @@@@@@@@ @@@@@@@@
+@@@@@@@@@@@@@@@@@ @@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@

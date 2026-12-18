@@ -67,12 +67,24 @@ public final class BuiltInLevels {
             "w4-05-cold-storage",
             "w4-06-shockwave",
             "w4-07-the-ancient-city",
+            // World 5: the hive. Honey
             "w5-01-honey",
             "w5-02-pour-it-in",
             "w5-03-wading",
             "w5-04-bee-line",
             "w5-05-slow-lane",
-            "w5-06-the-hive");
+            "w5-06-the-hive",
+            // World 6: the trial chambers. Nothing new: the old tools, and the guards, used together
+            "w6-01-head-count",
+            "w6-02-pile-up",
+            "w6-03-after-you",
+            "w6-04-special-delivery",
+            "w6-05-catch",
+            "w6-06-second-life",
+            "w6-07-bombing-run",
+            "w6-08-musical-chairs",
+            "w6-09-express-delivery",
+            "w6-10-the-trial-chambers");
 
     /** A world: its number, its name, and where its levels sit in {@link #NAMES}. */
     public record World(int number, String title, int first, int count) {
@@ -81,7 +93,8 @@ public final class BuiltInLevels {
         }
     }
 
-    private static final List<String> WORLD_TITLES = List.of("Topsoil", "The Mineshaft", "The Stronghold", "The Ancient City", "The Hive");
+    private static final List<String> WORLD_TITLES = List.of("Topsoil", "The Mineshaft", "The Stronghold", "The Ancient City", "The Hive",
+            "The Trial Chambers");
 
     /** The worlds, in order. A level's world is the number after the "w" in its name. */
     public static List<World> worlds() {

@@ -10,6 +10,13 @@ public final class Runner extends Actor {
         super(tileX, tileY, sub);
     }
 
+    Runner(Runner o) {
+        super(o);
+        alive = o.alive;
+        digTicks = o.digTicks;
+        item = o.item;
+    }
+
     public boolean isAlive() { return alive; }
     public boolean isDigging() { return digTicks > 0; }
     /** What the runner is carrying, or null. */
