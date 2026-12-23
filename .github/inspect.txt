@@ -1,4 +1,4 @@
-net.minecraft.world.level.block.ColorCollection
-net.minecraft.world.level.block.WeatheringCopperCollection
-net.minecraft.world.level.block.state.properties.RailShape
-net.minecraft.world.item.DyeColor
+net.minecraft.world.level.block.WeatheringCopperCollection$ByState
+net.minecraft.world.level.block.CopperBulbBlock
+net.minecraft.world.level.block.BeehiveBlock
+net.minecraft.world.level.block.EndPortalFrameBlock
