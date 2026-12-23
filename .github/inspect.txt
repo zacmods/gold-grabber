@@ -1,0 +1,7 @@
+net.minecraft.world.level.block.Blocks
+net.minecraft.world.level.block.LeavesBlock
+net.minecraft.world.level.block.RailBlock
+net.minecraft.world.level.block.LanternBlock
+net.minecraft.world.level.block.state.properties.BlockStateProperties
+net.minecraft.client.gui.GuiGraphicsExtractor
+net.minecraft.client.gui.Font
