@@ -15,6 +15,7 @@ import com.zacmods.goldgrabber.core.Rules;
 import com.zacmods.goldgrabber.core.Runner;
 import com.zacmods.goldgrabber.core.Tile;
 import com.zacmods.goldgrabber.fabric.game.Arena;
+import com.zacmods.goldgrabber.fabric.game.BoardBuildFailed;
 import com.zacmods.goldgrabber.fabric.game.BoardGeometry;
 import com.zacmods.goldgrabber.fabric.game.BoardSession;
 import com.zacmods.goldgrabber.fabric.game.BoardWorld;
@@ -142,6 +143,7 @@ public final class SmokeTest {
 			checkPortals(arena);
 			checkBigTnt(arena);
 			checkHoney(arena);
+			checkBuildFailure(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -426,6 +428,32 @@ public final class SmokeTest {
 	}
 
 	/** The cabinet registers with an item, places facing a direction, and comes off again. */
+	/** A build that throws halfway (as another mod's hook can): cleaned up, and a message to show instead. */
+	private static void checkBuildFailure(ServerLevel arena) {
+		BoardBuildFailed failed = null;
+		BoardWorld.failAfterRunnerForTest = true;
+		try {
+			Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
+		} catch (BoardBuildFailed f) {
+			failed = f;
+		} finally {
+			BoardWorld.failAfterRunnerForTest = false;
+		}
+		check(failed != null, "a board whose build throws should end in BoardBuildFailed");
+		check(countTag(arena, BoardWorld.RUNNER_TAG) == 0 && countTag(arena, BoardWorld.GUARD_TAG) == 0,
+				"a board that failed to build left its characters in the world");
+		check(failed.explain().getString().startsWith("Gold Grabber couldn't start this board"),
+				"unexpected message: " + failed.explain().getString());
+		RuntimeException fake = new RuntimeException("fake");
+		fake.setStackTrace(new StackTraceElement[] {
+				new StackTraceElement("com.example.guns.compat.AnimationHook", "lambda$register$3", "AnimationHook.java", 18),
+				new StackTraceElement("net.minecraft.world.entity.Avatar", "<init>", "Avatar.java", 46),
+				new StackTraceElement("com.zacmods.goldgrabber.fabric.game.BoardWorld", "build", "BoardWorld.java", 134)});
+		check("com.example.guns".equals(BoardBuildFailed.culprit(fake)),
+				"the culprit of a fake crash should be com.example.guns, got " + BoardBuildFailed.culprit(fake));
+		pass("a board that fails to build is cleaned up and explained, naming the mod at fault");
+	}
+
 	private static void checkArcade(ServerLevel arena) {
 		check(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ModBlocks.ARCADE).equals(GoldGrabber.id("arcade")),
 				"the arcade block is not registered as goldgrabber:arcade");

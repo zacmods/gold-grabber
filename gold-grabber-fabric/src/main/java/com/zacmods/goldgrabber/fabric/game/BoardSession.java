@@ -101,7 +101,12 @@ public final class BoardSession {
 		BoardGeometry geo = new BoardGeometry(Arena.slotX(slot), Arena.BOARD_BOTTOM_Y, 0, lv.width(), lv.height());
 		state = new BoardState(lv, rules, 1000L * levelIndex + attempt, new ClassicBrain());
 		world = new BoardWorld(level, geo, slot);
-		world.build(state, player);
+		try {
+			world.build(state, player);
+		} catch (RuntimeException e) {
+			world.remove();
+			throw new BoardBuildFailed(e);
+		}
 		held.clear();
 		pendingDig = null;
 		digBuffer = 0;

@@ -58,7 +58,13 @@ public final class Sessions {
 	public static Component enter(ServerPlayer player, int levelIndex) {
 		BoardSession existing = byPlayer.get(player.getUUID());
 		if (existing != null) {
-			existing.load(levelIndex);
+			try {
+				existing.load(levelIndex);
+			} catch (BoardBuildFailed f) {
+				GoldGrabber.LOGGER.error("Couldn't build level " + (levelIndex + 1) + "; closing the board", f.getCause());
+				end(existing, true);
+				return f.explain();
+			}
 			return null;
 		}
 		MinecraftServer server = ((ServerLevel) player.level()).getServer();
@@ -68,7 +74,13 @@ public final class Sessions {
 		}
 		ReturnPoint back = new ReturnPoint(player.level().dimension(), player.position(), player.getYRot(),
 				player.getXRot(), player.gameMode());
-		BoardSession s = start(arena, player, back, levelIndex, BuiltInLevels.all());
+		BoardSession s;
+		try {
+			s = start(arena, player, back, levelIndex, BuiltInLevels.all());
+		} catch (BoardBuildFailed f) {
+			GoldGrabber.LOGGER.error("Couldn't build level " + (levelIndex + 1), f.getCause());
+			return f.explain();
+		}
 
 		player.setGameMode(GameType.SPECTATOR);
 		player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0,
@@ -92,7 +104,12 @@ public final class Sessions {
 			}
 		}
 		BoardSession s = new BoardSession(slot, player, back, arena, levels);
-		s.load(levelIndex);
+		try {
+			s.load(levelIndex);
+		} catch (RuntimeException e) {
+			end(s, false);      // free the slot and its chunks; nothing else was set up yet
+			throw e;
+		}
 		all.add(s);
 		if (player != null) byPlayer.put(player.getUUID(), s);
 		return s;
@@ -156,7 +173,17 @@ public final class Sessions {
 			return;
 		}
 		if (!p.pressed()) return;
-		switch (p.value()) {
+		try {
+			action(player, s, p.value());
+		} catch (BoardBuildFailed f) {
+			GoldGrabber.LOGGER.error("Couldn't build the board; closing it", f.getCause());
+			end(s, true);
+			player.sendSystemMessage(f.explain());
+		}
+	}
+
+	private static void action(ServerPlayer player, BoardSession s, int value) {
+		switch (value) {
 			case Net.ControlPayload.LEAVE -> end(s, true);
 			case Net.ControlPayload.RESTART -> s.restart();
 			case Net.ControlPayload.NEXT -> {
@@ -198,6 +225,7 @@ public final class Sessions {
 			} catch (RuntimeException e) {
 				GoldGrabber.LOGGER.error("Board in slot " + s.slot + " failed; closing it", e);
 				end(s, true);
+				if (e instanceof BoardBuildFailed f && s.player != null) s.player.sendSystemMessage(f.explain());
 			}
 		}
 	}

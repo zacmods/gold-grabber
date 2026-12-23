@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.10.0+26.4)
+## Status (v0.10.1+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -61,8 +61,8 @@ game itself (controls, items, level format).
   - After World 6 he asked for "another set of boards", still with no new mechanic. World 7 is
     that set. He hasn't given feedback on either world yet.
 - **Tests:** 201 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.10.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.10.0+26.4.jar`; not the `-sources` jar).
+- **Jar naming for delivery:** `gold-grabber-0.10.1-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.10.1+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
@@ -161,7 +161,7 @@ multiplayer).
   git show origin/builds:status.txt
   git show origin/builds:smoke-summary.txt
   git show origin/builds:build-log.txt | grep error:
-  git show "origin/builds:gold-grabber-0.10.0+26.4.jar" > gold-grabber-0.10.0-mc26.4.jar
+  git show "origin/builds:gold-grabber-0.10.1+26.4.jar" > gold-grabber-0.10.1-mc26.4.jar
   ```
 
   A run takes about 5–6 minutes.
@@ -300,6 +300,18 @@ for the solver to try.
   gaps and plan around them); a potion "cork" on a ladder, or on a top floor you dig on (the
   chasers fall into your holes, which protects you anyway); a cobweb on a guard you're using as a
   bridge (a snared guard still holds you up).
+
+### Other mods
+
+- **TACZ breaks every mannequin.** Through Player Animation Library it hooks the creation of every
+  player-shaped entity and casts it to a player, so building a board threw a ClassCastException.
+  That happened inside the "play" packet's handler, so the client was dropped with "Network Protocol
+  Error". Zac hit this in December 2026 with TACZ 0.8.7+fabric26.4.fix2.
+  - Since 0.10.1 a failed build is caught (`BoardBuildFailed`): the board is cleaned up, the player
+    sent home and told which mod crashed (the first non-Minecraft, non-Fabric frame in the trace).
+    The smoke test fakes such a failure.
+  - Gold Grabber still can't run alongside TACZ. A real fix would hook TACZ or Player Animation
+    Library and hasn't been tried; Zac chose the message for now.
 
 ### Pitfalls that recurred
 

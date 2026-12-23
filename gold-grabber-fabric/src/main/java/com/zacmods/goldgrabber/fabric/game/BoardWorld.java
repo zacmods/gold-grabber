@@ -107,6 +107,8 @@ public final class BoardWorld {
 	/** Server ticks left showing the pickaxe in the runner's hand, after a pickaxe dig. */
 	private int pickaxeShown;
 	private BoardState last;
+	/** The smoke test sets this to make the next build throw halfway, the way another mod's hook can. */
+	public static volatile boolean failAfterRunnerForTest;
 
 	public BoardWorld(ServerLevel level, BoardGeometry geo, int slot) {
 		this.level = level;
@@ -142,6 +144,7 @@ public final class BoardWorld {
 		runnerYaw = 0f;
 		place(runner, geo.worldX(s.runner().x(1)), geo.worldY(s.runner().y(1)), runnerYaw);
 		level.addFreshEntity(runner);
+		if (failAfterRunnerForTest) throw new IllegalStateException("smoke test: the board's build broke");
 
 		for (Guard g : s.guards()) {
 			Mannequin z = new Mannequin(EntityTypes.MANNEQUIN, level);
