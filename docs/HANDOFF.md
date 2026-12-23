@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.10.1+26.4)
+## Status (v0.11.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -60,9 +60,13 @@ game itself (controls, items, level format).
   - For World 6 he chose no new mechanic: "Just focus on good boards using the existing mechanics."
   - After World 6 he asked for "another set of boards", still with no new mechanic. World 7 is
     that set. He hasn't given feedback on either world yet.
-- **Tests:** 201 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.10.1-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.10.1+26.4.jar`; not the `-sources` jar).
+  - After World 7 he asked for work on the look (0.11.0): backgrounds that change per world like
+    Lode Runner: The Legend Returns, but Minecraft; hollowed-out stone so the background shows;
+    more block variety without confusing anyone; and the hint text no longer running off screen.
+    He chose: a block scene per world, one dig/solid palette per world, and a one-block rim.
+- **Tests:** 212 core tests, plus the server smoke test in CI.
+- **Jar naming for delivery:** `gold-grabber-0.11.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.11.0+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
@@ -77,6 +81,8 @@ multiplayer).
   - `BuiltInLevels`: level names and world titles.
   - `Route`: a scripted-route helper used by the tests and tools.
   - `Rules`, `Item`, `BoardEvent`.
+  - The look: `Theme` (each world's dig and solid blocks), `BoardLook` (which stone is left out),
+    `Backdrop` (the scene behind the board, as `Deco` blocks), `TextWrap` (HUD lines).
   - Level files: `src/main/resources/goldgrabber/levels/*.txt`.
 - `gold-grabber-playtest`: a Swing window for playing boards without Minecraft.
   - `Playtest.render` also draws the board sheets.
@@ -84,6 +90,8 @@ multiplayer).
   - `BoardWorld` builds and syncs the board as blocks and display entities, and plays sounds and
     particles for `BoardEvent`s.
   - `BoardSession`: one player's game (input, the frozen start, the held-item label).
+  - `Scenery` puts up and takes down the backdrop (kept while a level restarts); `Looks` maps each
+    `Deco` to a block state (leaves persistent, copper waxed).
   - `Arena`, `Progress`, `ArcadeBlock`, `GoldGrabberCommands`.
   - `SmokeTest` runs on a real server in CI.
   - Client code is in `src/client`.
@@ -312,6 +320,21 @@ for the solver to try.
     The smoke test fakes such a failure.
   - Gold Grabber still can't run alongside TACZ. A real fix would hook TACZ or Player Animation
     Library and hasn't been tried; Zac chose the message for now.
+
+### The look (0.11.0)
+
+- **Readability first.** The board must stand out from the scene behind it. What worked: a scene
+  that differs in colour from that world's board (brown library behind grey stone bricks, copper
+  behind tuff, a mostly empty deep dark behind deepslate), set well back (`Backdrop.BACK` = -20)
+  with an empty layer at z = -1. Scenes in the board's own materials were unreadable.
+- **Never in a scene:** anything that means something on a board (ladders, sideways chains,
+  cobblestone, cobwebs, TNT, honey, gold, ice, portals), and nothing that changes by itself
+  (falling blocks, fluids, unwaxed copper, decaying leaves, double plants).
+- Hidden stone comes back when a neighbour opens (`BoardWorld.reveal`): holes, big TNT, rocks.
+- `tools/look.sh` renders a rough picture of a board in its world, from the game camera. It needs
+  face textures made by `tools/look/faces.py` from the npm package `minecraft-textures`; see the
+  script's header.
+- Fabric-side visuals can't be seen locally; CI only proves the scene goes up and comes down.
 
 ### Pitfalls that recurred
 

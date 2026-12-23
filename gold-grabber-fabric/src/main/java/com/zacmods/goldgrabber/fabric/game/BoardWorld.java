@@ -5,11 +5,13 @@ import com.mojang.math.Transformation;
 import com.mojang.serialization.JsonOps;
 import com.zacmods.goldgrabber.core.Bomb;
 import com.zacmods.goldgrabber.core.BoardEvent;
+import com.zacmods.goldgrabber.core.BoardLook;
 import com.zacmods.goldgrabber.core.BoardState;
 import com.zacmods.goldgrabber.core.Guard;
 import com.zacmods.goldgrabber.core.Hole;
 import com.zacmods.goldgrabber.core.Item;
 import com.zacmods.goldgrabber.core.Runner;
+import com.zacmods.goldgrabber.core.Theme;
 import com.zacmods.goldgrabber.core.Tile;
 import com.zacmods.goldgrabber.fabric.mixin.BlockDisplayAccessor;
 import com.zacmods.goldgrabber.fabric.mixin.DisplayAccessor;
@@ -107,6 +109,13 @@ public final class BoardWorld {
 	/** Server ticks left showing the pickaxe in the runner's hand, after a pickaxe dig. */
 	private int pickaxeShown;
 	private BoardState last;
+	/** The world's blocks (see {@link Theme}). */
+	private Theme theme = Theme.TOPSOIL;
+	/**
+	 * Stone deep inside stone, left out so the backdrop shows through ({@link BoardLook}). A cell comes
+	 * back as soon as a neighbour is dug or blasted open.
+	 */
+	private boolean[][] hidden = new boolean[0][0];
 	/** The smoke test sets this to make the next build throw halfway, the way another mod's hook can. */
 	public static volatile boolean failAfterRunnerForTest;
 
@@ -121,10 +130,21 @@ public final class BoardWorld {
 		return geo;
 	}
 
+	public Theme theme() {
+		return theme;
+	}
+
+	/** Is this cell stone left out of the world so the backdrop shows? */
+	public boolean hidden(int x, int y) {
+		return y >= 0 && y < hidden.length && x >= 0 && x < hidden[y].length && hidden[y][x];
+	}
+
 	// ------------------------------------------------------------------ build and tear down
 
 	/** Puts the whole board into the world. {@code owner} gives the runner its skin (null: default). */
 	public void build(BoardState s, ServerPlayer owner) {
+		theme = Theme.forLevel(s.level().name());
+		hidden = BoardLook.hollow(s);
 		for (int y = 0; y < s.height(); y++) {
 			for (int x = 0; x < s.width(); x++) {
 				level.setBlock(geo.cell(x, y), terrainLook(s, x, y), FLAGS);
@@ -249,6 +269,7 @@ public final class BoardWorld {
 					// The vanilla block-break effect: the block's own particles and break sound.
 					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(level.getBlockState(p)));
 					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+					reveal(s, ev.x(), ev.y());
 				}
 				case HOLE_FILLING -> startFill(p, refillLook(s, ev.x(), ev.y()), fillTicks);
 				case HOLE_CLOSED -> {
@@ -294,6 +315,7 @@ public final class BoardWorld {
 					Display.BlockDisplay f = fills.remove(p);
 					fillAge.remove(p);
 					if (f != null) f.discard();
+					reveal(s, ev.x(), ev.y());
 				}
 				case POTION_THROWN -> {
 					sound(p, soundOf(SoundEvents.SPLASH_POTION_BREAK), 1.0f, 1.0f);
@@ -340,6 +362,7 @@ public final class BoardWorld {
 				case ROCK_DESTROYED -> {
 					level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(Blocks.COBBLESTONE.defaultBlockState()));
 					level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+					reveal(s, ev.x(), ev.y());
 				}
 				default -> { }
 			}
@@ -526,10 +549,11 @@ public final class BoardWorld {
 
 	private BlockState terrainLook(BoardState s, int x, int y) {
 		if (s.isRock(x, y)) return Blocks.COBBLESTONE.defaultBlockState();
+		if (hidden(x, y)) return Blocks.AIR.defaultBlockState();
 		Tile t = s.tileAt(x, y);
 		return switch (t) {
 			case BRICK, TRAP -> diggableLook(s, x, y);   // a trap looks exactly like dirt
-			case SOLID -> Blocks.STONE.defaultBlockState();
+			case SOLID -> Looks.of(theme.solid);
 			case LADDER -> ladder();
 			case BAR -> Blocks.AIR.defaultBlockState();   // drawn by a display near the top of the cell
 			case HIDDEN_LADDER -> s.laddersRevealed() ? ladder() : Blocks.AIR.defaultBlockState();
@@ -538,20 +562,32 @@ public final class BoardWorld {
 	}
 
 	/**
-	 * Diggable ground is dirt, with grass on top where it's open to the sky: the runner digs it with
-	 * a shovel. Stone is what the shovel can't touch; only a pickaxe breaks it.
+	 * Diggable ground (dirt in the first world, with grass on top where it's open to the sky): the
+	 * runner digs it with a shovel. The world's solid block is what the shovel can't touch; only a
+	 * pickaxe breaks it.
 	 */
-	private static BlockState diggableLook(BoardState s, int x, int y) {
+	private BlockState diggableLook(BoardState s, int x, int y) {
 		Tile above = y == 0 ? Tile.EMPTY : s.tileAt(x, y - 1);
 		boolean covered = above == Tile.BRICK || above == Tile.TRAP || above == Tile.SOLID;
-		return covered ? Blocks.DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+		return Looks.of(covered ? theme.dig : theme.digTop);
 	}
 
-	/** What a hole turns back into: dirt, stone (after a pickaxe), or a cobblestone pile. */
-	private static BlockState refillLook(BoardState s, int x, int y) {
+	/** What a hole turns back into: diggable ground, the solid block (after a pickaxe), or a cobblestone pile. */
+	private BlockState refillLook(BoardState s, int x, int y) {
 		if (s.isRock(x, y)) return Blocks.COBBLESTONE.defaultBlockState();
-		if (s.tileAt(x, y) == Tile.SOLID) return Blocks.STONE.defaultBlockState();
+		if (s.tileAt(x, y) == Tile.SOLID) return Looks.of(theme.solid);
 		return diggableLook(s, x, y);
+	}
+
+	/** A cell next to this one was opened up: any hidden stone around it comes back into view. */
+	private void reveal(BoardState s, int cx, int cy) {
+		for (int y = cy - 1; y <= cy + 1; y++) {
+			for (int x = cx - 1; x <= cx + 1; x++) {
+				if (!hidden(x, y)) continue;
+				hidden[y][x] = false;
+				level.setBlock(geo.cell(x, y), terrainLook(s, x, y), FLAGS);
+			}
+		}
 	}
 
 	private static BlockState ladder() {

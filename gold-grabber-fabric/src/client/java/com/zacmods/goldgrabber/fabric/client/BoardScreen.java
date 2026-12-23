@@ -2,6 +2,7 @@ package com.zacmods.goldgrabber.fabric.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zacmods.goldgrabber.core.Move;
+import com.zacmods.goldgrabber.core.TextWrap;
 import com.zacmods.goldgrabber.fabric.net.Net;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Up the whole time you're on a board. It's see-through (the world shows behind it) and it takes
@@ -30,6 +33,10 @@ public class BoardScreen extends Screen {
 	private static final int DIM = 0xFFA8B0C8;
 	private static final int GOLD = 0xFFF2C230;
 	private static final long LEAVE_WINDOW_MS = 2500;
+	private static final int PIECE_GAP = 16;
+	/** The keys, packed into as many lines as the screen needs. */
+	private static final List<String> HELP = List.of("Arrows/WASD move", "Z/X dig", "Space use", "drag look",
+			"scroll zoom", "C view", "R restart", "N next", "+/- speed", "M motion", "Esc leave");
 
 	private final boolean[] moveDown = new boolean[Move.values().length];
 	private boolean dragging;
@@ -174,29 +181,82 @@ public class BoardScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		BoardCamera.apply(Minecraft.getInstance());
 		Net.HudPayload hud = ClientBoard.hud;
-		int barTop = height - 26;
-		graphics.fill(0, barTop, width, height, BAR);
+		int max = Math.max(60, width - 16);
+
+		// The bottom bar: level, gold and held item (wrapping if the screen is narrow), then the keys.
+		List<String> pieces = new ArrayList<>();
+		List<Integer> colours = new ArrayList<>();
+		String speed = null;
 		if (hud != null) {
-			String left = "Level " + hud.levelNumber() + "/" + hud.levelCount() + "  " + hud.levelName();
-			graphics.text(font, left, 8, barTop + 4, TEXT, true);
-			String gold = "Gold left: " + hud.goldLeft();
-			graphics.text(font, gold, 8 + font.width(left) + 16, barTop + 4, GOLD, true);
+			pieces.add("Level " + hud.levelNumber() + "/" + hud.levelCount() + "  " + hud.levelName());
+			colours.add(TEXT);
+			pieces.add("Gold left: " + hud.goldLeft());
+			colours.add(GOLD);
 			if (!hud.held().isEmpty()) {
-				String held = "Holding: " + hud.held() + " (Space)";
-				graphics.text(font, held, 8 + font.width(left) + 16 + font.width(gold) + 16, barTop + 4, TEXT, true);
+				pieces.add("Holding: " + hud.held() + " (Space)");
+				colours.add(TEXT);
 			}
-			String speed = "Speed " + hud.speed() + "%";
-			graphics.text(font, speed, width - font.width(speed) - 8, barTop + 4, TEXT, true);
-			if (!hud.status().isEmpty()) {
-				graphics.centeredText(font, Component.literal(hud.status()), width / 2, 12, GOLD);
+			speed = "Speed " + hud.speed() + "%";
+		}
+		List<List<Integer>> rows = new ArrayList<>();
+		int x = 0;
+		for (int i = 0; i < pieces.size(); i++) {
+			int w = font.width(pieces.get(i));
+			if (rows.isEmpty() || (x > 0 && x + PIECE_GAP + w > max)) {
+				rows.add(new ArrayList<>());
+				x = 0;
+			}
+			x += (x > 0 ? PIECE_GAP : 0) + w;
+			rows.get(rows.size() - 1).add(i);
+		}
+		boolean speedOnFirstRow = speed != null && !rows.isEmpty()
+				&& rowWidth(pieces, rows.get(0)) + PIECE_GAP + font.width(speed) <= max;
+		if (speed != null && !speedOnFirstRow) {
+			pieces.add(speed);
+			colours.add(TEXT);
+			rows.add(new ArrayList<>(List.of(pieces.size() - 1)));
+		}
+
+		String helpText = Util.getMillis() - leaveArmedAt < LEAVE_WINDOW_MS
+				? "Press Esc again to leave the board" : null;
+		List<String> help = helpText != null ? List.of(helpText) : TextWrap.pack(HELP, "   ", max, font::width);
+
+		int barHeight = 4 + rows.size() * 11 + help.size() * 10 + 2;
+		int barTop = height - barHeight;
+		graphics.fill(0, barTop, width, height, BAR);
+		int y = barTop + 4;
+		for (List<Integer> row : rows) {
+			int rx = 8;
+			for (int i : row) {
+				graphics.text(font, pieces.get(i), rx, y, colours.get(i), true);
+				rx += font.width(pieces.get(i)) + PIECE_GAP;
+			}
+			y += 11;
+		}
+		if (speedOnFirstRow) graphics.text(font, speed, width - font.width(speed) - 8, barTop + 4, TEXT, true);
+		for (String line : help) {
+			graphics.text(font, line, 8, y, DIM, false);
+			y += 10;
+		}
+
+		// Messages at the top (the level's hint, "Cleared!", ...), wrapped to the screen.
+		int top = 8;
+		if (hud != null && !hud.status().isEmpty()) {
+			for (String line : TextWrap.wrap(hud.status(), Math.min(max, 420), font::width)) {
+				graphics.text(font, line, (width - font.width(line)) / 2, top, GOLD, true);
+				top += 11;
 			}
 		}
-		String help = Util.getMillis() - leaveArmedAt < LEAVE_WINDOW_MS
-				? "Press Esc again to leave the board"
-				: "Arrows/WASD move   Z/X dig   Space use   drag look   scroll zoom   C view   R restart   N next   +/- speed   M motion   Esc leave";
 		if (Util.getMillis() - motionShownAt < LEAVE_WINDOW_MS) {
-			graphics.centeredText(font, Component.literal("Motion: " + ClientBoard.motion.label), width / 2, 26, TEXT);
+			String motion = "Motion: " + ClientBoard.motion.label;
+			graphics.text(font, motion, (width - font.width(motion)) / 2, top + 3, TEXT, true);
 		}
-		graphics.text(font, help, 8, barTop + 15, DIM, false);
 	}
+
+	private int rowWidth(List<String> pieces, List<Integer> row) {
+		int w = 0;
+		for (int i : row) w += (w > 0 ? PIECE_GAP : 0) + font.width(pieces.get(i));
+		return w;
+	}
+
 }

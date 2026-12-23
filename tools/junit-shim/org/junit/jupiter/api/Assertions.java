@@ -7,6 +7,7 @@ public final class Assertions {
   public static void assertEquals(Object a,Object b){ if(!Objects.equals(a,b)) f("expected "+a+" got "+b); }
   public static void assertEquals(Object a,Object b,String m){ if(!Objects.equals(a,b)) f(m+": expected "+a+" got "+b); }
   public static void assertNotEquals(Object a,Object b){ if(Objects.equals(a,b)) f("unexpected "+a); }
+  public static void assertNotEquals(Object a,Object b,String m){ if(Objects.equals(a,b)) f(m+": unexpected "+a); }
   public static void assertTrue(boolean c){ if(!c) f("expected true"); }
   public static void assertTrue(boolean c,String m){ if(!c) f(m); }
   public static void assertFalse(boolean c){ if(c) f("expected false"); }

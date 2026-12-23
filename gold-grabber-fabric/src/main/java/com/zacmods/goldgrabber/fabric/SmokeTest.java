@@ -3,7 +3,10 @@ package com.zacmods.goldgrabber.fabric;
 import com.zacmods.goldgrabber.fabric.block.ArcadeBlock;
 import com.zacmods.goldgrabber.fabric.block.ModBlocks;
 
+import com.zacmods.goldgrabber.core.Backdrop;
+import com.zacmods.goldgrabber.core.BoardLook;
 import com.zacmods.goldgrabber.core.BoardState;
+import com.zacmods.goldgrabber.core.Theme;
 import com.zacmods.goldgrabber.core.BoardEvent;
 import com.zacmods.goldgrabber.core.Guard;
 import com.zacmods.goldgrabber.core.GuardBrain;
@@ -19,6 +22,7 @@ import com.zacmods.goldgrabber.fabric.game.BoardBuildFailed;
 import com.zacmods.goldgrabber.fabric.game.BoardGeometry;
 import com.zacmods.goldgrabber.fabric.game.BoardSession;
 import com.zacmods.goldgrabber.fabric.game.BoardWorld;
+import com.zacmods.goldgrabber.fabric.game.Scenery;
 import com.zacmods.goldgrabber.fabric.game.Sessions;
 import java.util.ArrayList;
 import java.util.List;
@@ -124,7 +128,7 @@ public final class SmokeTest {
 		check(arena != null, "the arena dimension goldgrabber:space is missing");
 		if (tick == 1) {
 			// Load slot 0's chunks early, as they would be with a player standing there.
-			for (int cx = -1; cx <= 3; cx++) {
+			for (int cx = -2; cx <= 4; cx++) {
 				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
 			}
 			// ...and the item test's board, in a slot of its own.
@@ -147,6 +151,9 @@ public final class SmokeTest {
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
+			checkScenery(arena, true);
+			checkHollow();
+			pass("the scene behind the board is up, and buried stone is left out");
 			return;
 		}
 		if (tick == COUNT_AT) {
@@ -197,6 +204,7 @@ public final class SmokeTest {
 					check(arena.getBlockState(geo.cell(x, y)).isAir(), "block left at " + geo.cell(x, y).toShortString());
 				}
 			}
+			checkScenery(arena, false);
 			pass("board removed cleanly");
 			GoldGrabber.LOGGER.info(PREFIX + "PASS");
 			finish(server);
@@ -217,7 +225,7 @@ public final class SmokeTest {
 				BlockState b = arena.getBlockState(geo.cell(x, y));
 				boolean ok = switch (t) {
 					case BRICK, TRAP -> diggable(b);
-					case SOLID -> b.is(Blocks.STONE);
+					case SOLID -> session.world().hidden(x, y) ? b.isAir() : b.is(Blocks.STONE);
 					case LADDER -> b.is(Blocks.LADDER);
 					case BAR -> b.isAir();   // drawn by a display
 					case EMPTY, HIDDEN_LADDER -> b.isAir();
@@ -225,6 +233,47 @@ public final class SmokeTest {
 				check(ok, "cell " + x + "," + y + " is " + t + " but the world has " + b);
 			}
 		}
+	}
+
+	/** The backdrop behind slot 0: standing while the board is, and gone without a trace after. */
+	private static void checkScenery(ServerLevel arena, boolean up) {
+		BoardGeometry geo = new BoardGeometry(Arena.slotX(0), Arena.BOARD_BOTTOM_Y, 0, TEST_LEVEL.width(), TEST_LEVEL.height());
+		Backdrop.Box box = Backdrop.bounds(geo.width(), geo.height());
+		int blocks = 0;
+		for (int x = box.x0(); x <= box.x1(); x++) {
+			for (int y = box.y0(); y <= box.y1(); y++) {
+				for (int z = box.z0(); z <= box.z1(); z++) {
+					if (!arena.getBlockState(new BlockPos(geo.left() + x, geo.bottom() + y, geo.z() + z)).isAir()) blocks++;
+				}
+			}
+		}
+		int expected = Backdrop.build(Theme.TOPSOIL, geo.width(), geo.height(), TEST_LEVEL.name().hashCode()).size();
+		if (up) {
+			check(Scenery.blocksIn(0) == expected && blocks == expected,
+					"the scene should have " + expected + " blocks; placed " + Scenery.blocksIn(0) + ", found " + blocks);
+		} else {
+			check(Scenery.blocksIn(0) == 0 && blocks == 0, "blocks of the scene left after the board closed: " + blocks);
+		}
+		// Nothing of the scene may stand in the board's own layer or the gap just behind it.
+		for (int x = -Backdrop.SIDE; x < geo.width() + Backdrop.SIDE; x++) {
+			for (int y = -Backdrop.BELOW; y < geo.height() + Backdrop.ABOVE; y++) {
+				BlockPos p = new BlockPos(geo.left() + x, geo.bottom() + y, geo.z() - 1);
+				check(arena.getBlockState(p).isAir(), "the scene reached the gap behind the board at " + p.toShortString());
+			}
+		}
+	}
+
+	/** Stone with stone all round is left out of the world; stone next to anything else stays. */
+	private static void checkHollow() {
+		Level lv = Level.parse("smoke-hollow", String.join("\n",
+				"@@@@@",
+				"@@@@@",
+				"@@@@@",
+				"& $  ",
+				"@@@@@"));
+		BoardState s = new BoardState(lv, Rules.classic(), 1L, GuardBrain.IDLE);
+		check(BoardLook.hollow(s, 2, 1) && !BoardLook.hollow(s, 2, 2) && !BoardLook.hollow(s, 0, 1) && !BoardLook.hollow(s, 2, 0),
+				"only stone buried on all eight sides should be left out");
 	}
 
 	private static void checkActorsMatch(ServerLevel arena, BoardState s, BoardGeometry geo) {

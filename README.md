@@ -154,8 +154,8 @@ guard-free completability check skips it; its scripted solution proves it instea
 
 | Board | Minecraft |
 | --- | --- |
-| Diggable ground (`#`), trap block (`X`) | Dirt, with grass on top where it's open to the sky; the runner digs it with an iron shovel. A trap looks exactly like dirt |
-| Solid (`@`) | Stone: the shovel can't touch it (a pickaxe item will break it later) |
+| Diggable ground (`#`), trap block (`X`) | The world's soft block (see below); the runner digs it with an iron shovel. A trap looks exactly like it |
+| Solid (`@`) | The world's hard block: the shovel can't touch it, only a pickaxe item. Stone buried on all eight sides is left out, so the scene behind shows through; it comes back if a neighbour is dug or blasted open |
 | Ladder, escape ladder | Ladder |
 | Bar | Chain, sideways |
 | Gold | A small gold bar |
@@ -163,6 +163,25 @@ guard-free completability check skips it; its scripted solution proves it instea
 | Refilling | Dirt growing up from the bottom of the hole |
 | Runner | A half-size mannequin wearing your skin. The server sends the characters' exact positions every tick and your client draws them in the motion style you pick (M) |
 | Guard | Thinks like the original's guards (see `ClassicBrain`), at the original's pace: half your speed alone, slower in a crowd. A half-size figure in the zombie skin and an iron helmet (a mannequin, so Peaceful worlds don't delete it); holds a gold ingot while carrying gold |
+
+### Each world's look
+
+Every world has one block you can dig and one you can't, and a scene built behind its boards (a
+slice of Minecraft, like a diorama; each level gets its own variation). Cobblestone only ever means
+a dropped rock.
+
+| World | Dig | Solid | Behind the board |
+| --- | --- | --- | --- |
+| 1 Topsoil | Dirt (grass on top) | Stone | Grass hills, trees, a snowy ridge |
+| 2 The Mineshaft | Coarse dirt | Andesite | A deepslate face with ore, timbered tunnels with rails |
+| 3 The Stronghold | Packed mud | Stone bricks | A library: bookcases, an oak gallery, chandeliers, an end portal frame |
+| 4 The Ancient City | Soul soil | Deepslate bricks | The deep dark: a reinforced deepslate gateway, pillars with soul lanterns, sculk |
+| 5 The Hive | Rooted dirt (grass on top) | Mossy stone bricks | A flower meadow, birch and oak trees with bee nests |
+| 6 The Trial Chambers | Packed mud | Tuff bricks | Copper panels in every stage of weathering, lit copper bulbs |
+| 7 The Woodland Mansion | Dirt (podzol on top) | Dark oak planks | Birch panelling, dark oak posts, tall windows, bookcases, chandeliers |
+
+Your own levels use Topsoil. `tools/look.sh <level> out.png [yaw pitch zoom]` draws a rough
+picture of a board with its look, from the game's camera.
 
 ## Next
 

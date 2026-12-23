@@ -1,0 +1,87 @@
+package com.zacmods.goldgrabber.fabric.game;
+
+import com.zacmods.goldgrabber.core.Backdrop;
+import com.zacmods.goldgrabber.core.Theme;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * The scene behind each player's board ({@link Backdrop}). It stays up while the player restarts a
+ * level, and is only rebuilt when the next level wants a different one.
+ */
+public final class Scenery {
+	/** Like the board: no neighbour or shape updates, so nothing hangs on anything or falls. */
+	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+	/** Biggest board the clean-up sweep allows for (it must stop short of the next slot's scene). */
+	private static final int SWEEP_WIDTH = 40, SWEEP_HEIGHT = 30;
+
+	private static final Map<Integer, Scenery> BY_SLOT = new HashMap<>();
+
+	private final ServerLevel level;
+	private final String key;
+	private final List<BlockPos> placed = new ArrayList<>();
+
+	private Scenery(ServerLevel level, String key) {
+		this.level = level;
+		this.key = key;
+	}
+
+	/** Puts up the scene for this board, unless it is already standing. */
+	public static synchronized void show(ServerLevel level, BoardGeometry geo, int slot, Theme theme, long seed) {
+		String key = theme + "/" + geo.left() + "," + geo.bottom() + "," + geo.z() + "/" + geo.width() + "x" + geo.height() + "/" + seed;
+		Scenery old = BY_SLOT.get(slot);
+		if (old != null && old.level == level && old.key.equals(key)) return;
+		if (old != null && old.level == level) {
+			old.take();
+		} else {
+			sweep(level, geo);     // first scene in this slot since the server started: clear anything left from a crash
+		}
+		Scenery s = new Scenery(level, key);
+		for (Backdrop.Block b : Backdrop.build(theme, geo.width(), geo.height(), seed)) {
+			BlockPos p = new BlockPos(geo.left() + b.x(), geo.bottom() + b.y(), geo.z() + b.z());
+			BlockState state = Looks.of(b.deco());
+			level.setBlock(p, state, FLAGS);
+			s.placed.add(p);
+		}
+		BY_SLOT.put(slot, s);
+	}
+
+	/** Takes the slot's scene down. */
+	public static synchronized void clear(ServerLevel level, int slot) {
+		Scenery old = BY_SLOT.remove(slot);
+		if (old != null && old.level == level) old.take();
+	}
+
+	private void take() {
+		BlockState air = Blocks.AIR.defaultBlockState();
+		for (BlockPos p : placed) level.setBlock(p, air, FLAGS);
+		placed.clear();
+	}
+
+	/** Clears the whole space a scene in this slot could ever use. */
+	private static void sweep(ServerLevel level, BoardGeometry geo) {
+		BlockState air = Blocks.AIR.defaultBlockState();
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int x = -Backdrop.SIDE; x < SWEEP_WIDTH + Backdrop.SIDE; x++) {
+			for (int y = -Backdrop.BELOW; y < SWEEP_HEIGHT + Backdrop.ABOVE; y++) {
+				for (int z = Backdrop.BACK; z <= Backdrop.NEAREST; z++) {
+					p.set(geo.left() + x, geo.bottom() + y, geo.z() + z);
+					if (!level.getBlockState(p).isAir()) level.setBlock(p, air, FLAGS);
+				}
+			}
+		}
+	}
+
+	/** How many blocks the slot's scene has (for the smoke test). */
+	public static synchronized int blocksIn(int slot) {
+		Scenery s = BY_SLOT.get(slot);
+		return s == null ? 0 : s.placed.size();
+	}
+}

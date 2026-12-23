@@ -107,6 +107,7 @@ public final class BoardSession {
 			world.remove();
 			throw new BoardBuildFailed(e);
 		}
+		Scenery.show(level, geo, slot, world.theme(), lv.name().hashCode());
 		held.clear();
 		pendingDig = null;
 		digBuffer = 0;
@@ -276,6 +277,7 @@ public final class BoardSession {
 
 	void end() {
 		if (world != null) world.remove();
+		Scenery.clear(level, slot);
 		sendView(false);
 	}
 }
