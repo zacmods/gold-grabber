@@ -18,6 +18,23 @@ class LevelCheckTest {
     }
 
     @Test
+    void aTrenchGoesDownAsManyLayersAsItIsWide() {
+        String[] rows = {
+                "@@@@@@@@@@S",
+                "@ &     @@S",
+                "@@@####@@@S",
+                "@@@####@@@S",
+                "@@@####@@@S",
+                "@@@####@@@S",
+                "@ $       S",
+                "@@@@@@@@@@@"};
+        assertEquals(List.of(), LevelCheck.problems(Level.parse("t", String.join("\n", rows))));
+        // Three wide is one layer short.
+        for (int y = 2; y <= 5; y++) rows[y] = rows[y].substring(0, 6) + "@" + rows[y].substring(7);
+        assertFalse(LevelCheck.problems(Level.parse("t", String.join("\n", rows))).isEmpty());
+    }
+
+    @Test
     void aTrapBrickOnTheOnlyPathIsCaught() {
         Level lv = Level.parse("t", String.join("\n",
                 "S        ",

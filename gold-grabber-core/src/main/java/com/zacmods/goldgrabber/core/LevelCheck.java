@@ -10,7 +10,7 @@ import java.util.List;
  * gold, and from each one, once the escape ladders appear, the top row.
  *
  * <p>It moves tile by tile with the real rules: run, climb, hang on bars, drop, fall, dig one brick
- * at a time (dig beside, then drop into the hole), and the double dig through two layers. It's a little generous (it doesn't
+ * at a time (dig beside, then drop into the hole), and the trench dig through several layers. It's a little generous (it doesn't
  * count how long a hole stays open), so it catches levels that are impossible, like a trap brick
  * on the only path, rather than proving a level is fun.
  */
@@ -67,13 +67,20 @@ public final class LevelCheck {
                 if (tile(lv, x + d, y + 1) == Tile.BRICK && openAir(lv, x + d, y, laddersOut)) {
                     visit(seen, todo, x + d, y + 1);
                 }
-                // Double dig: holes at x+d and x+2d (the far one first, from x+d), drop into the near
-                // one, then dig the layer below the far one from inside it.
-                int c1 = x + d, c2 = x + 2 * d;
-                if (tile(lv, c1, y + 1) == Tile.BRICK && tile(lv, c2, y + 1) == Tile.BRICK
-                        && openAir(lv, c1, y, laddersOut) && openAir(lv, c2, y, laddersOut)
-                        && tile(lv, c2, y + 2) == Tile.BRICK) {
-                    visit(seen, todo, c2, y + 2);
+                // Trench dig, n layers deep: a trench n wide along the floor, then from inside it one
+                // fewer each layer down, so the holes make a triangle. The double dig is n = 2.
+                for (int n = 2; n <= 6; n++) {
+                    if (!trenchTop(lv, x, y, d, n, laddersOut)) break;
+                    for (int near = 0; near <= 1; near++) {
+                        boolean ok = true;
+                        for (int k = 2; k <= n && ok; k++) {
+                            for (int i = 1; i <= n - k + 1 && ok; i++) {
+                                int col = near == 1 ? x + i * d : x + (i + k - 1) * d;
+                                ok = tile(lv, col, y + k) == Tile.BRICK;
+                            }
+                        }
+                        if (ok) visit(seen, todo, near == 1 ? x + d : x + n * d, y + n);
+                    }
                 }
             }
             if (ladder(lv, x, y, laddersOut) && enterable(lv, x, y - 1)) visit(seen, todo, x, y - 1);
@@ -84,6 +91,14 @@ public final class LevelCheck {
             // Standing in a dug hole: the brick around it is still solid, so only the moves above apply.
         }
         return seen;
+    }
+
+    /** n bricks in a row beside (x, y) in direction d, with open air above them to walk over. */
+    private static boolean trenchTop(Level lv, int x, int y, int d, int n, boolean laddersOut) {
+        for (int i = 1; i <= n; i++) {
+            if (tile(lv, x + i * d, y + 1) != Tile.BRICK || !openAir(lv, x + i * d, y, laddersOut)) return false;
+        }
+        return true;
     }
 
     private static void visit(boolean[][] seen, Deque<int[]> todo, int x, int y) {

@@ -84,7 +84,14 @@ public final class BuiltInLevels {
             "w6-07-bombing-run",
             "w6-08-musical-chairs",
             "w6-09-express-delivery",
-            "w6-10-the-trial-chambers");
+            "w6-10-the-trial-chambers",
+            // World 7: the woodland mansion. Secret ways out: the hidden exit ladder as part of the puzzle
+            "w7-01-excuse-me",
+            "w7-02-mind-the-bridge",
+            "w7-03-sinking",
+            "w7-04-leap-of-faith",
+            "w7-05-the-last-ladder",
+            "w7-06-the-woodland-mansion");
 
     /** A world: its number, its name, and where its levels sit in {@link #NAMES}. */
     public record World(int number, String title, int first, int count) {
@@ -94,7 +101,8 @@ public final class BuiltInLevels {
     }
 
     private static final List<String> WORLD_TITLES = List.of("Topsoil", "The Mineshaft", "The Stronghold", "The Ancient City", "The Hive",
-            "The Trial Chambers");
+            "The Trial Chambers",
+            "The Woodland Mansion");
 
     /** The worlds, in order. A level's world is the number after the "w" in its name. */
     public static List<World> worlds() {

@@ -12,7 +12,7 @@ game itself (controls, items, level format).
   in a space dimension:
   - the runner is a half-size copy of the player's skin, and the guards are mannequins;
   - you reach it from an arcade cabinet block, which has level select and saved progress.
-- The repo is `github.com/zacmods/gold-grabber` (private).
+- The repo is `github.com/zacmods/gold-grabber` (public).
 - **Commits** end with the attribution lines the session's system prompt gives; the session link
   changes with each session.
 
@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.9.0+26.4)
+## Status (v0.10.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -52,17 +52,19 @@ game itself (controls, items, level format).
 | 4     | The Ancient City  | w4-01..07                                 | big TNT, slowness potion      |
 | 5     | The Hive          | w5-01..06                                 | honey                         |
 | 6     | The Trial Chambers | w6-01..10                                | none new: combinations        |
+| 7     | The Woodland Mansion | w7-01..06                              | none new: the exit as a puzzle |
 
 - **Zac's feedback so far:**
   - Worlds 1–4 were approved as he played them.
   - On World 5: "Excellent."
   - For World 6 he chose no new mechanic: "Just focus on good boards using the existing mechanics."
-    He hasn't played it yet.
-- **Tests:** 187 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.9.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.9.0+26.4.jar`; not the `-sources` jar).
+  - After World 6 he asked for "another set of boards", still with no new mechanic. World 7 is
+    that set. He hasn't given feedback on either world yet.
+- **Tests:** 201 core tests, plus the server smoke test in CI.
+- **Jar naming for delivery:** `gold-grabber-0.10.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.10.0+26.4.jar`; not the `-sources` jar).
 
-**Next:** his feedback on World 6. After that, ask him: a new mechanic for World 7 (the list above is
+**Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
 multiplayer).
 
@@ -159,7 +161,7 @@ multiplayer).
   git show origin/builds:status.txt
   git show origin/builds:smoke-summary.txt
   git show origin/builds:build-log.txt | grep error:
-  git show "origin/builds:gold-grabber-0.9.0+26.4.jar" > gold-grabber-0.9.0-mc26.4.jar
+  git show "origin/builds:gold-grabber-0.10.0+26.4.jar" > gold-grabber-0.10.0-mc26.4.jar
   ```
 
   A run takes about 5–6 minutes.
@@ -199,7 +201,7 @@ multiplayer).
 
 ### Generators
 
-- `tools/levels/world1.py` … `world6.py` and `regular.py` generate **every** level file
+- `tools/levels/world1.py` … `world7.py` and `regular.py` generate **every** level file
   byte-for-byte (verified).
   - Edit the generator, then run `python3 tools/levels/world5.py gold-grabber-core/src/main/resources/goldgrabber/levels [names…]`.
   - Each uses a small grid helper `G` (`put`, `row`, `col`, `box`) and writes
@@ -281,6 +283,23 @@ for the solver to try.
   once behind him. If a board mustn't allow that, make the player come back as well (`w6-05`).
 - A guard standing on another guard's head beside more gap stays put, so a wide trench doesn't fill.
 - A guard goes for the nearest column that ends on your row. Big TNT can open a nearer one.
+
+### The exit as a puzzle (World 7)
+
+- An `S` column is open air until the last gold, so where it crosses a floor there's a gap. Guards
+  drift into it like any gap, and two of them fill a two-deep shaft.
+- **A cobblestone can't go into an `S` cell** (a rock only fills plain air), so guards are the only
+  filler for a shaft.
+- When the ladder appears, a guard in the shaft is on a ladder and climbs straight out. A potion
+  thrown from beside the shaft splashes down and freezes the top one (`w7-05`).
+- The column climbs back through any floor it crosses, so guards on that floor wait at the top for
+  you (`w7-04`).
+- A trench n wide digs n layers down (`w7-03`). `LevelCheck` knows this now; it used to stop at two.
+- Gold right beside a shaft gets carried in by the first guard who falls past it.
+- Ideas that didn't work, so nobody retries them blind: trap blocks as lures (guards see them as
+  gaps and plan around them); a potion "cork" on a ladder, or on a top floor you dig on (the
+  chasers fall into your holes, which protects you anyway); a cobweb on a guard you're using as a
+  bridge (a snared guard still holds you up).
 
 ### Pitfalls that recurred
 

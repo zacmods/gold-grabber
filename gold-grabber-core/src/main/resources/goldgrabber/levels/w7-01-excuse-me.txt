@@ -1,0 +1,8 @@
+; title: Excuse Me
+; hint: One patch of dirt won't hold him long enough. Something else will.
+@S@@@@@@@@@@@@@@@@@@@@@@@@
+@S@@@@@@@@@@@@@@@@@@@@@@@@
+@S & $ W        0      $@@
+@@@@@@@@@@#@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@

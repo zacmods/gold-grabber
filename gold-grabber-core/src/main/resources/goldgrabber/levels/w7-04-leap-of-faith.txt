@@ -1,0 +1,9 @@
+; title: Leap of Faith
+; hint: The last gold is at the bottom of the way out. Make sure nobody's waiting at the top.
+@@@@@ @@@ @@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@S@
+@$ &        $     0     0   S@
+@###########################S@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@$S@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

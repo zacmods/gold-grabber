@@ -1,0 +1,8 @@
+; title: The Last Ladder
+; hint: The way out opens when the last gold's gone. Mind who's standing in it.
+@@@@@@@@@@@@@S@@@@@@@@@@@@@@
+@@@@@@@@@@@@@S@@@@@@@@@@@@@@
+@ $  &       S    0 0 G   $@
+@@@@@@@@@@@@@S@@@@@@@@@@@@@@
+@@@@@@@@@@@@@S@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@

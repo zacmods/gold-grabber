@@ -122,6 +122,16 @@ makes them depend on each other, and the guards count as tools too:
   the puzzle: back along a ledge with gold on it, or down a shaft into a gap you need filled.
 - **Guards take the nearest way to you**, so blowing a new way down changes where they go.
 
+World 7 (`w7-*`, the Woodland Mansion) adds nothing either. The hidden exit ladder becomes part of
+the puzzle:
+
+- **The way out is open air until the last gold.** Where its column crosses a floor, that floor
+  has a gap, and anyone who walks into it falls to the bottom of the shaft.
+- **When the ladder appears, whoever is in the shaft can climb it**, guards included. Freeze one,
+  or don't leave him there.
+- **Trench digging:** you can't dig straight down, but you can dig a trench and then dig down
+  from inside it, one cell narrower each layer.
+
 `World2SolutionsTest` wins every World 2 level and also checks the tempting wrong idea fails.
 
 A level file can start with settings: `; title: ...`, `; hint: ...` (shown for the first ten
