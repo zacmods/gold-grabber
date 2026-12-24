@@ -647,7 +647,7 @@ public final class BoardWorld {
 			d.addTag(TAG);
 			d.addTag(slotTag);
 			d.addTag(GLOW_TAG);
-			if (!level.addFreshEntity(d)) GoldGrabber.LOG.warn("Gold Grabber: the exit glow at {} wasn't added", p);
+			if (!level.addFreshEntity(d)) GoldGrabber.LOGGER.warn("Gold Grabber: the exit glow at {} wasn't added", p);
 			glows.add(d);
 			level.sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.6, 8, 0.3, 0.4, 0.1, 0.02);
 		}
