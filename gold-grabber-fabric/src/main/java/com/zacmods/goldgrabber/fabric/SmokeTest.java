@@ -495,7 +495,14 @@ public final class SmokeTest {
 			for (Entity e : tagged(arena)) {
 				if (e.entityTags().contains(BoardWorld.GLOW_TAG) && e.entityTags().contains(BoardWorld.TAG + "_" + EXIT_SLOT)) glows.add(e);
 			}
-			check(glows.size() == 1, "expected one exit glow, found " + glows.size());
+			int anyGlow = 0, inSlot = 0;
+			for (Entity e : arena.getAllEntities()) {
+				if (e.entityTags().contains(BoardWorld.GLOW_TAG)) anyGlow++;
+				if (e.entityTags().contains(BoardWorld.TAG + "_" + EXIT_SLOT)) inSlot++;
+			}
+			check(glows.size() == 1, "expected one exit glow, found " + glows.size() + " (revealed " + s.laddersRevealed()
+					+ ", exits " + BoardLook.exits(s).size() + ", glow entities anywhere " + anyGlow + ", in the slot " + inSlot
+					+ ", spawned " + w.glowCount() + ")");
 			Entity g = glows.get(0);
 			BlockPos top = geo.cell(4, 0);
 			check(Math.abs(g.getX() - (top.getX() + 0.5)) < 0.01 && g.getY() > top.getY() + 0.5,
