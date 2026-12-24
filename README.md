@@ -156,7 +156,7 @@ guard-free completability check skips it; its scripted solution proves it instea
 | --- | --- |
 | Diggable ground (`#`), trap block (`X`) | The world's soft block (see below); the runner digs it with an iron shovel. A trap looks exactly like it |
 | Solid (`@`) | The world's hard block: the shovel can't touch it, only a pickaxe item. Stone buried on all eight sides is left out, so the scene behind shows through; it comes back if a neighbour is dug or blasted open |
-| Ladder, escape ladder | Ladder |
+| Ladder, escape ladder | Ladder. When the escape ladder appears, a soft golden glow breathes at the top of it to mark the way out |
 | Bar | Chain, sideways |
 | Gold | A small gold bar |
 | Digging | The runner swings the shovel, the block cracks, then pops out |

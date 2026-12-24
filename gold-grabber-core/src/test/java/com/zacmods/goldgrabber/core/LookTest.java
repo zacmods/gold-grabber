@@ -78,6 +78,27 @@ class LookTest {
     }
 
     @Test
+    void theExitIsTheTopOfEachEscapeClimb() {
+        BoardState s = board(
+                "   S     ",
+                "   S   H ",
+                " $ S   H ",
+                "@@@@@@ S ",
+                "&      S ",
+                "@@@@@@@@@");
+        List<int[]> exits = BoardLook.exits(s);
+        assertEquals(2, exits.size());
+        assertEquals("3,0", exits.get(0)[0] + "," + exits.get(0)[1]);
+        assertEquals("7,1", exits.get(1)[0] + "," + exits.get(1)[1], "the escape ladder joins an ordinary one");
+        for (Level lv : BuiltInLevels.all()) {
+            BoardState b = new BoardState(lv, Rules.classic(), 1L, GuardBrain.IDLE);
+            List<int[]> e = BoardLook.exits(b);
+            assertFalse(e.isEmpty(), lv.name() + " has no exit");
+            for (int[] c : e) assertEquals(0, c[1], lv.name() + ": today every exit is on the top row");
+        }
+    }
+
+    @Test
     void backdropsStayInTheirBoxBehindTheBoard() {
         for (Level lv : BuiltInLevels.all()) {
             Theme t = Theme.forLevel(lv.name());

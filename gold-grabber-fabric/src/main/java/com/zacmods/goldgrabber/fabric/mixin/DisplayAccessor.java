@@ -19,4 +19,10 @@ public interface DisplayAccessor {
 
 	@Invoker("setViewRange")
 	void goldgrabber$setViewRange(float range);
+
+	@Invoker("setBillboardConstraints")
+	void goldgrabber$setBillboardConstraints(Display.BillboardConstraints constraints);
+
+	@Invoker("setBrightnessOverride")
+	void goldgrabber$setBrightnessOverride(net.minecraft.util.Brightness brightness);
 }

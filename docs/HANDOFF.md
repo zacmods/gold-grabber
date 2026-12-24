@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.11.0+26.4)
+## Status (v0.12.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -64,9 +64,14 @@ game itself (controls, items, level format).
     Lode Runner: The Legend Returns, but Minecraft; hollowed-out stone so the background shows;
     more block variety without confusing anyone; and the hint text no longer running off screen.
     He chose: a block scene per world, one dig/solid palette per world, and a one-block rim.
-- **Tests:** 212 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.11.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.11.0+26.4.jar`; not the `-sources` jar).
+  - Then a mark for the exit (0.12.0). Of four mock-ups (a door, an archway with a glow, an End
+    portal frame arch, a beacon beam) he picked "just the glow", with no change to the camera:
+    "Any amount of glow that is visible at the top of the ladder is enough." He added that future
+    exits may not be at the top at all, so `BoardLook.exits` finds the top of each escape climb
+    wherever it is.
+- **Tests:** 213 core tests, plus the server smoke test in CI.
+- **Jar naming for delivery:** `gold-grabber-0.12.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.12.0+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
@@ -330,6 +335,9 @@ for the solver to try.
 - **Never in a scene:** anything that means something on a board (ladders, sideways chains,
   cobblestone, cobwebs, TNT, honey, gold, ice, portals), and nothing that changes by itself
   (falling blocks, fluids, unwaxed copper, decaying leaves, double plants).
+- The exit glow is an item display (any stack with `item_model` = `goldgrabber:exit_glow`, a flat
+  quad with a soft gold texture), billboarded and full bright, breathing in scale. Item displays
+  render semi-transparent textures blended, which a block display can't.
 - Hidden stone comes back when a neighbour opens (`BoardWorld.reveal`): holes, big TNT, rocks.
 - `tools/look.sh` renders a rough picture of a board in its world, from the game camera. It needs
   face textures made by `tools/look/faces.py` from the npm package `minecraft-textures`; see the

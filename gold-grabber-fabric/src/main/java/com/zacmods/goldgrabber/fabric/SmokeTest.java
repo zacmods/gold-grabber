@@ -91,6 +91,7 @@ public final class SmokeTest {
 			"###########",
 			"@@@@@@@@@@@"));
 	private static final int HONEY_SLOT = 6;
+	private static final int EXIT_SLOT = 5;
 
 	private static int tick;
 	private static boolean finished;
@@ -132,7 +133,7 @@ public final class SmokeTest {
 				for (int cz = -2; cz <= 2; cz++) arena.setChunkForced(cx, cz, true);
 			}
 			// ...and the item test's board, in a slot of its own.
-			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT, BIG_SLOT, HONEY_SLOT}) {
+			for (int slot : new int[] {ITEM_SLOT, PORTAL_SLOT, BIG_SLOT, HONEY_SLOT, EXIT_SLOT}) {
 				for (int cx = slot * 6 - 1; cx <= slot * 6 + 2; cx++) {
 					for (int cz = -1; cz <= 1; cz++) arena.setChunkForced(cx, cz, true);
 				}
@@ -148,6 +149,7 @@ public final class SmokeTest {
 			checkBigTnt(arena);
 			checkHoney(arena);
 			checkBuildFailure(arena);
+			checkExitGlow(arena);
 			session = Sessions.start(arena, null, null, 0, List.of(TEST_LEVEL));
 			checkBoardMatches(arena);
 			pass("board built from blocks as the game says");
@@ -471,12 +473,44 @@ public final class SmokeTest {
 	private static int countIn(ServerLevel arena, String slotTag, Class<? extends Entity> type) {
 		int n = 0;
 		for (Entity e : tagged(arena)) {
-			if (type.isInstance(e) && e.entityTags().contains(slotTag)) n++;
+			if (type.isInstance(e) && e.entityTags().contains(slotTag) && !e.entityTags().contains(BoardWorld.GLOW_TAG)) n++;
 		}
 		return n;
 	}
 
 	/** The cabinet registers with an item, places facing a direction, and comes off again. */
+	/** With no gold left the way out shows: a glow at the top of the escape ladder, gone with the board. */
+	private static void checkExitGlow(ServerLevel arena) {
+		Level lv = Level.parse("smoke-exit", String.join("\n",
+				"    S",
+				"&   S",
+				"@@@@@"));
+		BoardState s = new BoardState(lv, Rules.classic(), 1L, GuardBrain.IDLE);
+		BoardGeometry geo = new BoardGeometry(Arena.slotX(EXIT_SLOT), Arena.BOARD_BOTTOM_Y, 0, s.width(), s.height());
+		BoardWorld w = new BoardWorld(arena, geo, EXIT_SLOT);
+		w.build(s, null);
+		try {
+			w.apply(s, List.of(), 20);
+			List<Entity> glows = new ArrayList<>();
+			for (Entity e : tagged(arena)) {
+				if (e.entityTags().contains(BoardWorld.GLOW_TAG) && e.entityTags().contains(BoardWorld.TAG + "_" + EXIT_SLOT)) glows.add(e);
+			}
+			check(glows.size() == 1, "expected one exit glow, found " + glows.size());
+			Entity g = glows.get(0);
+			BlockPos top = geo.cell(4, 0);
+			check(Math.abs(g.getX() - (top.getX() + 0.5)) < 0.01 && g.getY() > top.getY() + 0.5,
+					"the glow should sit at the top of the escape ladder, not at " + g.position());
+			check(g instanceof Display.ItemDisplay, "the glow should be an item display");
+			for (int i = 0; i < 40; i++) w.apply(s, List.of(), 20);
+		} finally {
+			w.remove();
+		}
+		int left = 0;
+		for (Entity e : tagged(arena)) if (e.entityTags().contains(BoardWorld.GLOW_TAG)) left++;
+		check(left == 0, "exit glows left after the board closed: " + left);
+		pass("the way out glows at the top of the escape ladder");
+	}
+
 	/** A build that throws halfway (as another mod's hook can): cleaned up, and a message to show instead. */
 	private static void checkBuildFailure(ServerLevel arena) {
 		BoardBuildFailed failed = null;

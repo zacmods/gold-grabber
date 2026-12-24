@@ -1,4 +1,0 @@
-net.minecraft.world.entity.Display
-net.minecraft.world.entity.Display$BillboardConstraints
-net.minecraft.util.Brightness
-net.minecraft.core.component.DataComponents

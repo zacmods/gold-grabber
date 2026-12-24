@@ -31,6 +31,25 @@ public final class BoardLook {
     }
 
     /**
+     * Where the way out is, as {@code {x, y}} cells: the top of every climb that uses the escape
+     * ladder (it may join an ordinary ladder on the way up). On today's boards that is the top row,
+     * but it needn't be.
+     */
+    public static java.util.List<int[]> exits(BoardState s) {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (int y = 0; y < s.height(); y++) {
+            for (int x = 0; x < s.width(); x++) {
+                if (s.tileAt(x, y) != Tile.HIDDEN_LADDER) continue;
+                int top = y;
+                while (top > 0 && (s.tileAt(x, top - 1) == Tile.HIDDEN_LADDER || s.tileAt(x, top - 1) == Tile.LADDER)) top--;
+                if (seen.add(((long) x << 32) | top)) out.add(new int[] {x, top});
+            }
+        }
+        return out;
+    }
+
+    /**
      * Plain stone that is still there: not a dropped rock, not dug or blasted, nothing in it. Outside
      * the board counts as open, which keeps the board's edge.
      */

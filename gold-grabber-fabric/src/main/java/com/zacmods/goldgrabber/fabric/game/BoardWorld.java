@@ -23,6 +23,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import com.zacmods.goldgrabber.fabric.GoldGrabber;
+import net.minecraft.util.Brightness;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -63,6 +66,11 @@ public final class BoardWorld {
 	public static final String TAG = "goldgrabber";
 	public static final String RUNNER_TAG = "goldgrabber_runner";
 	public static final String GUARD_TAG = "goldgrabber_guard";
+	/** The glow that marks the way out once the escape ladder is showing. */
+	public static final String GLOW_TAG = "goldgrabber_exit_glow";
+	/** The glow's size (it is taller than wide, like a doorway) and how long one breath takes. */
+	private static final float GLOW_WIDTH = 1.3f, GLOW_HEIGHT = 1.7f;
+	private static final int GLOW_BREATH = 30;
 	/**
 	 * Guards are mannequins (unlike real hostile mobs, Peaceful doesn't delete them) wearing the
 	 * mod's own zombie-guard skin, assets/goldgrabber/textures/entity/guard.png: a full player-layout
@@ -116,6 +124,8 @@ public final class BoardWorld {
 	 * back as soon as a neighbour is dug or blasted open.
 	 */
 	private boolean[][] hidden = new boolean[0][0];
+	private final List<Display.ItemDisplay> glows = new ArrayList<>();
+	private int glowTicks;
 	/** The smoke test sets this to make the next build throw halfway, the way another mod's hook can. */
 	public static volatile boolean failAfterRunnerForTest;
 
@@ -145,6 +155,7 @@ public final class BoardWorld {
 	public void build(BoardState s, ServerPlayer owner) {
 		theme = Theme.forLevel(s.level().name());
 		hidden = BoardLook.hollow(s);
+		glowTicks = 0;
 		for (int y = 0; y < s.height(); y++) {
 			for (int x = 0; x < s.width(); x++) {
 				level.setBlock(geo.cell(x, y), terrainLook(s, x, y), FLAGS);
@@ -219,6 +230,8 @@ public final class BoardWorld {
 		honey.clear();
 		ice.values().forEach(Entity::discard);
 		ice.clear();
+		glows.forEach(Entity::discard);
+		glows.clear();
 		bombFlash.clear();
 		fills.values().forEach(Entity::discard);
 		fills.clear();
@@ -401,6 +414,8 @@ public final class BoardWorld {
 		syncHoney(s);
 		syncIce(s);
 		syncActors(s);
+		if (s.laddersRevealed()) showExits(s, false);
+		breatheGlows();
 	}
 
 	/** Where every visible character is right now, for the player's client. */
@@ -606,6 +621,57 @@ public final class BoardWorld {
 			}
 		}
 		sound(geo.cell(s.width() / 2, 0), SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5f, 1.2f);
+		showExits(s, true);
+	}
+
+	/** A soft golden glow at the top of each escape ladder, growing in when {@code grow}. */
+	private void showExits(BoardState s, boolean grow) {
+		if (!glows.isEmpty()) return;
+		for (int[] c : BoardLook.exits(s)) {
+			BlockPos p = geo.cell(c[0], c[1]);
+			Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
+			ItemStack look = new ItemStack(Items.PAPER);
+			look.set(DataComponents.ITEM_MODEL, GoldGrabber.id("exit_glow"));
+			((ItemDisplayAccessor) d).goldgrabber$setItemStack(look);
+			DisplayAccessor a = (DisplayAccessor) d;
+			a.goldgrabber$setBillboardConstraints(Display.BillboardConstraints.CENTER);
+			a.goldgrabber$setBrightnessOverride(Brightness.FULL_BRIGHT);
+			a.goldgrabber$setTransformation(glowShape(grow ? 0.05f : 1f));
+			// Centred on the top edge of the exit cell, just behind the runner.
+			d.setPos(p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.35);
+			d.addTag(TAG);
+			d.addTag(slotTag);
+			d.addTag(GLOW_TAG);
+			level.addFreshEntity(d);
+			glows.add(d);
+			level.sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.6, 8, 0.3, 0.4, 0.1, 0.02);
+		}
+		glowTicks = 0;
+	}
+
+	private static Transformation glowShape(float size) {
+		return new Transformation(new Vector3f(), new Quaternionf(),
+				new Vector3f(GLOW_WIDTH * size, GLOW_HEIGHT * size, GLOW_WIDTH * size), new Quaternionf());
+	}
+
+	/** The glow breathes slowly in and out, and now and then a spark drifts up from it. */
+	private void breatheGlows() {
+		if (glows.isEmpty()) return;
+		glowTicks++;
+		if (glowTicks == 1 || glowTicks % GLOW_BREATH == 0) {
+			boolean big = (glowTicks / GLOW_BREATH) % 2 == 0;
+			for (Display.ItemDisplay d : glows) {
+				DisplayAccessor a = (DisplayAccessor) d;
+				a.goldgrabber$setTransformationInterpolationDelay(0);
+				a.goldgrabber$setTransformationInterpolationDuration(glowTicks == 1 ? 12 : GLOW_BREATH);
+				a.goldgrabber$setTransformation(glowShape(big ? 1.12f : 0.92f));
+			}
+		}
+		if (glowTicks % 12 == 0) {
+			for (Display.ItemDisplay d : glows) {
+				level.sendParticles(ParticleTypes.END_ROD, d.getX(), d.getY() - 0.2, d.getZ() + 0.2, 1, 0.25, 0.3, 0.05, 0.01);
+			}
+		}
 	}
 
 	/**
