@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.LevelCheckTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:54:24.034Z" hostname="ip-10-0-132-128" time="0.076">
+  <properties/>
+  <testcase name="goldUnderTheFloorCountsWhenYouCanDigToIt()" classname="com.zacmods.goldgrabber.core.LevelCheckTest" time="0.002"/>
+  <testcase name="goldWithNoWayOutAfterIsCaught()" classname="com.zacmods.goldgrabber.core.LevelCheckTest" time="0.0"/>
+  <testcase name="everyBuiltInLevelCanBeFinished()" classname="com.zacmods.goldgrabber.core.LevelCheckTest" time="0.067"/>
+  <testcase name="aTrapBrickOnTheOnlyPathIsCaught()" classname="com.zacmods.goldgrabber.core.LevelCheckTest" time="0.004"/>
+  <testcase name="aTrenchGoesDownAsManyLayersAsItIsWide()" classname="com.zacmods.goldgrabber.core.LevelCheckTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

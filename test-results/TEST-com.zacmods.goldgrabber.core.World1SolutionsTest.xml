@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.World1SolutionsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:54:25.222Z" hostname="ip-10-0-132-128" time="0.053">
+  <properties/>
+  <testcase name="handOverHand()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="baitStayingUpTopTheGuardNeverFillsTheGap()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.002"/>
+  <testcase name="goldThiefDawdlingLosesTheGoldInThePit()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="goldThief()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.005"/>
+  <testcase name="doubleDig()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="theGauntlet()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.004"/>
+  <testcase name="firstGuard()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="hiddenDoor()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.003"/>
+  <testcase name="bait()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.006"/>
+  <testcase name="buryHim()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.002"/>
+  <testcase name="steppingStone()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.0"/>
+  <testcase name="buryHimDiggingLateDoesNotWork()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.002"/>
+  <testcase name="chainDigOneHoleIsNotEnough()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.003"/>
+  <testcase name="chainDig()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.004"/>
+  <testcase name="digDown()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="twoSides()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="runAndClimb()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

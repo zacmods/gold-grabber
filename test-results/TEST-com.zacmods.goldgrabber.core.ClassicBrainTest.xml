@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.ClassicBrainTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:54:23.963Z" hostname="ip-10-0-132-128" time="0.02">
+  <properties/>
+  <testcase name="dropsOffAnEdgeToReachARunnerBelow()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.001"/>
+  <testcase name="climbsUpALadderToTheRunnersRow()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.001"/>
+  <testcase name="walksStraightAtTheRunnerOnTheSameRow()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.001"/>
+  <testcase name="keepsComingWhenAHoleOpensInItsPath()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.004"/>
+  <testcase name="headsForTheLadderThatReachesTheRunnersRow()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.001"/>
+  <testcase name="aLoneGuardMovesAtHalfTheRunnersSpeed()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.003"/>
+  <testcase name="walksIntoAnOpenHole()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.001"/>
+  <testcase name="twoGuardsMeetingOnALadderDontLockUp()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.002"/>
+  <testcase name="prefersReachingTheRunnersRowOverStoppingAbove()" classname="com.zacmods.goldgrabber.core.ClassicBrainTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

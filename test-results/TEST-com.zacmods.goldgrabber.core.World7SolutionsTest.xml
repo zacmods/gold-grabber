@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.World7SolutionsTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:54:25.531Z" hostname="ip-10-0-132-128" time="0.042">
+  <properties/>
+  <testcase name="theLastLadder()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.002"/>
+  <testcase name="leapOfFaith()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.001"/>
+  <testcase name="leapOfFaithRunningForItGetsYouCaught()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.003"/>
+  <testcase name="theWoodlandMansion()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.002"/>
+  <testcase name="theLastLadderWithoutTheFreezeHeClimbsOutIntoYou()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.001"/>
+  <testcase name="theWoodlandMansionLandingOnTheCobblestone()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.009"/>
+  <testcase name="theWoodlandMansionWithoutTheFreeze()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.002"/>
+  <testcase name="mindTheBridgeCobblestoneFirstAndTheTntBlowsItUp()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.006"/>
+  <testcase name="sinkingATrenchThreeWideRunsOutOfRoom()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.001"/>
+  <testcase name="mindTheBridge()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.0"/>
+  <testcase name="excuseMeAHoleDoesntHoldHimLongEnough()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.003"/>
+  <testcase name="excuseMe()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.001"/>
+  <testcase name="sinking()" classname="com.zacmods.goldgrabber.core.World7SolutionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

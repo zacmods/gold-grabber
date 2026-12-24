@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.World6SolutionsTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-24T21:54:25.467Z" hostname="ip-10-0-132-128" time="0.063">
+  <properties/>
+  <testcase name="secondLifeOneDeathIsntEnough()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.004"/>
+  <testcase name="musicalChairs()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="specialDelivery()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.002"/>
+  <testcase name="musicalChairsTwoDeathsLeaveTheGapHalfFull()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.005"/>
+  <testcase name="pileUp()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="pileUpWithThePotionWastedTheTntOnlyGetsOne()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="headCount()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.004"/>
+  <testcase name="specialDeliveryTheCobwebFirstLeavesGoldOnTheLedge()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.002"/>
+  <testcase name="theTrialChambersWithoutTheRockYouNeverCrossTheGap()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.005"/>
+  <testcase name="bombingRun()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.002"/>
+  <testcase name="catchHim()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="theTrialChambers()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.006"/>
+  <testcase name="expressDeliveryOnTheLeftFirstStrandsTheOtherGold()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="catchWithoutThePotionThereIsNoWayBack()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="secondLife()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="afterYou()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="afterYouTheOtherPortalPutsYouInTheGap()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="afterYouTheFirstRockOnTheRightStrandsTheLeftGold()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.003"/>
+  <testcase name="specialDeliveryALateHoleLetsHimOut()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="expressDelivery()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <testcase name="headCountBothMiddleRocksOnTheRightLeavesTheLeftGapOpen()" classname="com.zacmods.goldgrabber.core.World6SolutionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
