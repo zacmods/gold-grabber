@@ -490,7 +490,7 @@ public final class SmokeTest {
 		BoardWorld w = new BoardWorld(arena, geo, EXIT_SLOT);
 		w.build(s, null);
 		try {
-			w.apply(s, List.of(), 20);
+			w.tick(s);
 			List<Entity> glows = new ArrayList<>();
 			for (Entity e : tagged(arena)) {
 				if (e.entityTags().contains(BoardWorld.GLOW_TAG) && e.entityTags().contains(BoardWorld.TAG + "_" + EXIT_SLOT)) glows.add(e);
@@ -508,7 +508,7 @@ public final class SmokeTest {
 			check(Math.abs(g.getX() - (top.getX() + 0.5)) < 0.01 && g.getY() > top.getY() + 0.5,
 					"the glow should sit at the top of the escape ladder, not at " + g.position());
 			check(g instanceof Display.ItemDisplay, "the glow should be an item display");
-			for (int i = 0; i < 40; i++) w.apply(s, List.of(), 20);
+			for (int i = 0; i < 40; i++) w.tick(s);
 		} finally {
 			w.remove();
 		}
