@@ -46,6 +46,7 @@ public final class LookPreview {
         double yaw = a.length > 3 ? Double.parseDouble(a[3]) : 0;
         double pitch = a.length > 4 ? Double.parseDouble(a[4]) : 8;
         double zoom = a.length > 5 ? Double.parseDouble(a[5]) : 1;
+        String exit = System.getProperty("exit");     // door:<wood> | arch | end | beacon: how the exit could look
         Level lv = BuiltInLevels.load(name);
         BoardState s = new BoardState(lv, Rules.classic(), 1, new ClassicBrain());
         Theme theme = Theme.forLevel(name);
@@ -79,12 +80,15 @@ public final class LookPreview {
                 } else if (t == Tile.LADDER) {
                     sprites.add(new double[] {x, wy, 0, 1});
                     spriteNames.add("ladder");
+                } else if (t == Tile.HIDDEN_LADDER && exit != null) {
+                    sprites.add(new double[] {x, wy, 0, 1});
+                    spriteNames.add("ladder");
                 } else if (t == Tile.BAR) {
                     sprites.add(new double[] {x, wy + 0.38, 0, 0.35});
                     spriteNames.add("iron_chain_bar");
                 }
                 if (look != null) cube.put(key(x, wy, 0), look);
-                if (s.hasGold(x, y)) {
+                if (s.hasGold(x, y) && exit == null) {
                     sprites.add(new double[] {x, wy - 0.2, 0.1, 0.4});
                     spriteNames.add("gold_block");
                 }
@@ -101,8 +105,40 @@ public final class LookPreview {
                 }
             }
         }
-        sprites.add(new double[] {s.runner().tileX(), h - 1 - s.runner().tileY() + 0.05, 0.1, 0.9});
-        spriteNames.add("@runner");
+        List<int[]> exits = new ArrayList<>();
+        for (int x = 0; x < w; x++) if (s.tileAt(x, 0) == Tile.HIDDEN_LADDER) exits.add(new int[] {x, h});
+        if (exit != null) {
+            for (int[] e : exits) {
+                int x = e[0], y = e[1];
+                String frame = exit.equals("end") ? "end_portal_frame" : icon(theme.solid);
+                if (exit.startsWith("door:")) {
+                    sprites.add(new double[] {x, y, 0.0, 1, 2});
+                    spriteNames.add(exit.substring(5) + "_door");
+                } else if (exit.equals("arch") || exit.equals("end")) {
+                    for (int k = 0; k < 2; k++) {
+                        cube.put(key(x - 1, y + k, 0), frame);
+                        cube.put(key(x + 1, y + k, 0), frame);
+                    }
+                    for (int dx = -1; dx <= 1; dx++) cube.put(key(x + dx, y + 2, 0), frame);
+                    sprites.add(new double[] {x, y, -0.2, 1, 2});
+                    spriteNames.add(exit.equals("end") ? "@endglow" : "@glow");
+                } else if (exit.equals("beacon")) {
+                    cube.put(key(x, y, 0), "beacon");
+                    sprites.add(new double[] {x, y + 1, -0.1, 0.6, 40});
+                    spriteNames.add("@beam");
+                }
+            }
+            if (!exits.isEmpty()) {
+                // the runner on his way out, at the top of the ladder
+                sprites.add(new double[] {exits.get(0)[0], h - 1 + 0.05, 0.1, 0.9});
+                spriteNames.add("@runner");
+            }
+        } else {
+            sprites.add(new double[] {s.runner().tileX(), h - 1 - s.runner().tileY() + 0.05, 0.1, 0.9});
+            spriteNames.add("@runner");
+        }
+        sprites.add(new double[0]);
+        spriteNames.add("");
         for (Guard g : s.guards()) {
             sprites.add(new double[] {g.tileX(), h - 1 - g.tileY() + 0.05, 0.1, 0.9});
             spriteNames.add("@guard");
@@ -111,7 +147,7 @@ public final class LookPreview {
         // The camera, as in BoardCamera.
         double tanHalf = Math.tan(Math.toRadians(FOV) / 2), aspect = W / (double) H;
         double dist = Math.max((h / 2.0 + 1.5) / tanHalf, (w / 2.0 + 1.0) / (tanHalf * aspect)) * zoom;
-        double[] c = {w / 2.0, h / 2.0, 0.5};
+        double[] c = {w / 2.0, h / 2.0 + Double.parseDouble(System.getProperty("lift", "0")), 0.5};
         double ry = Math.toRadians(yaw), rp = Math.toRadians(pitch);
         double[] eye = {c[0] + Math.sin(ry) * Math.cos(rp) * dist, c[1] + Math.sin(rp) * dist, c[2] + Math.cos(ry) * Math.cos(rp) * dist};
         double[] f = norm(sub(c, eye));
@@ -120,6 +156,10 @@ public final class LookPreview {
         double focal = (H / 2.0) / tanHalf;
         Cam cam = new Cam(eye, f, r, u, focal);
 
+        for (int[] e : exits) {
+            double[][] p = cam.project(new double[][] {{e[0] + 0.5, e[1] + 1, 0.5}});
+            if (p != null) System.out.println("exit " + (int) p[0][0] + " " + (int) p[0][1]);
+        }
         List<Face> list = new ArrayList<>();
         int[][] dirs = {{0, 0, 1}, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
         double[] shade = {0.8, 0.8, 0.6, 0.6, 1.0, 0.5};
@@ -140,9 +180,11 @@ public final class LookPreview {
         }
         for (int i = 0; i < sprites.size(); i++) {
             double[] sp = sprites.get(i);
-            double hs = sp[3] / 2;
-            double cx = sp[0] + 0.5, cy = sp[1] + 0.5, cz = sp[2] + 0.55;
-            double[][] q = {{cx - hs, cy + hs, cz}, {cx + hs, cy + hs, cz}, {cx - hs, cy - hs, cz}};
+            if (sp.length == 0) continue;
+            double hw = sp[3] / 2, hh = (sp.length > 4 ? sp[4] : sp[3]) / 2;
+            double cx = sp[0] + 0.5, cy = sp[1] + (sp.length > 4 ? hh : 0.5), cz = sp[2] + 0.55;
+            if (sp.length > 4) cx = sp[0] + hw + (1 - sp[3]) / 2 - 0.0;
+            double[][] q = {{cx - hw, cy + hh, cz}, {cx + hw, cy + hh, cz}, {cx - hw, cy - hh, cz}};
             double[][] p = cam.project(q);
             if (p == null) continue;
             list.add(new Face(p, sprite(spriteNames.get(i)), len(sub(eye, new double[] {cx, cy, cz})) - 0.3));
@@ -234,7 +276,31 @@ public final class LookPreview {
     static BufferedImage sprite(String name) throws Exception {
         BufferedImage t = tex.get("#" + name);
         if (t != null) return t;
-        if (name.startsWith("@")) {
+        if (name.equals("@glow") || name.equals("@endglow") || name.equals("@beam")) {
+            boolean beam = name.equals("@beam"), end = name.equals("@endglow");
+            int tw = 32, th = beam ? 640 : 64;
+            t = new BufferedImage(tw, th, BufferedImage.TYPE_INT_ARGB);
+            Random rnd = new Random(3);
+            for (int y = 0; y < th; y++) {
+                for (int x = 0; x < tw; x++) {
+                    double dx = (x - tw / 2.0) / (tw / 2.0), dy = beam ? 0 : (y - th / 2.0) / (th / 2.0);
+                    double a = Math.max(0, 1 - Math.sqrt(dx * dx * (beam ? 1.6 : 1) + dy * dy * 0.6));
+                    if (beam) a *= Math.max(0, 1 - y / (double) th * 0.15) * 0.85;
+                    int r, g, b;
+                    if (end) {
+                        boolean star = rnd.nextDouble() < 0.04;
+                        r = star ? 200 : 10; g = star ? 255 : 40; b = star ? 230 : 50;
+                        a = Math.min(1, 0.95);
+                    } else if (beam) {
+                        r = 255; g = 250; b = 215;
+                    } else {
+                        r = 255; g = 225; b = 120;
+                        a = Math.min(1, a * 1.3);
+                    }
+                    t.setRGB(x, y, ((int) (a * 255) << 24) | (r << 16) | (g << 8) | b);
+                }
+            }
+        } else if (name.startsWith("@")) {
             t = new BufferedImage(8, 16, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = t.createGraphics();
             boolean guard = name.equals("@guard");
@@ -253,6 +319,17 @@ public final class LookPreview {
             g.dispose();
         } else {
             t = ImageIO.read(new File(faces, name + "_sprite.png"));
+            if (name.endsWith("_door")) {
+                int x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+                for (int y = 0; y < t.getHeight(); y++) {
+                    for (int x = 0; x < t.getWidth(); x++) {
+                        if ((t.getRGB(x, y) >>> 24) > 0) {
+                            x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+                        }
+                    }
+                }
+                t = t.getSubimage(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+            }
         }
         tex.put("#" + name, t);
         return t;

@@ -6,5 +6,5 @@
 mkdir -p "$OUT/look"
 javac -d "$OUT/look" $(find "$CORE_SRC" -name '*.java') "$ROOT/tools/look/LookPreview.java" 2>&1 | grep -v Picked
 cp -r "$CORE_RES"/* "$OUT/look/"
-java -Djava.awt.headless=true -cp "$OUT/look" com.zacmods.goldgrabber.tools.LookPreview "${GG_FACES:-/tmp/mctex/faces}" "$2" "$1" "${@:3}" 2>&1 | grep -v Picked
+java -Djava.awt.headless=true $GG_JAVA_OPTS -cp "$OUT/look" com.zacmods.goldgrabber.tools.LookPreview "${GG_FACES:-/tmp/mctex/faces}" "$2" "$1" "${@:3}" 2>&1 | grep -v Picked
 exit 0
