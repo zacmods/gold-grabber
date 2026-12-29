@@ -57,6 +57,10 @@ public final class LookPreview {
         List<double[]> sprites = new ArrayList<>();      // x, y, z, size, then the texture name in spriteNames
         List<String> spriteNames = new ArrayList<>();
         for (Backdrop.Block b : Backdrop.build(theme, w, h, name.hashCode())) {
+            if (b.deco().name().startsWith("LIGHT_")) {
+                lamps.add(new int[] {b.x(), b.y(), b.z(), b.deco().light()});
+                continue;
+            }
             if (b.deco().thin()) {
                 if (b.deco() == Deco.GLASS) continue;
                 sprites.add(new double[] {b.x(), b.y(), b.z(), 1});
@@ -155,6 +159,13 @@ public final class LookPreview {
         double[] u = cross(r, f);
         double focal = (H / 2.0) / tanHalf;
         Cam cam = new Cam(eye, f, r, u, focal);
+        mode = System.getProperty("mode", "light");
+        if (mode.equals("light")) light = light(cube, sprites, spriteNames, w, h, Integer.getInteger("fill", 5));
+        String hz = System.getProperty("haze");
+        if (hz != null) {
+            String[] c3 = hz.split(",");
+            haze = new double[] {Integer.parseInt(c3[0]), Integer.parseInt(c3[1]), Integer.parseInt(c3[2]), Double.parseDouble(c3.length > 3 ? c3[3] : "0.75")};
+        }
 
         for (int[] e : exits) {
             double[][] p = cam.project(new double[][] {{e[0] + 0.5, e[1] + 1, 0.5}});
@@ -175,7 +186,7 @@ public final class LookPreview {
                 double[][] p = cam.project(q);
                 if (p == null) continue;
                 String which = d == 4 ? "_top" : d == 5 ? "_top" : "_side";
-                list.add(new Face(p, texture(e.getValue() + which, shade[d]), len(toEye)));
+                list.add(new Face(p, texture(e.getValue() + which, shade[d] * bright(x + n[0], y + n[1], z + n[2]), hazeAt(z)), len(toEye)));
             }
         }
         for (int i = 0; i < sprites.size(); i++) {
@@ -187,7 +198,9 @@ public final class LookPreview {
             double[][] q = {{cx - hw, cy + hh, cz}, {cx + hw, cy + hh, cz}, {cx - hw, cy - hh, cz}};
             double[][] p = cam.project(q);
             if (p == null) continue;
-            list.add(new Face(p, sprite(spriteNames.get(i)), len(sub(eye, new double[] {cx, cy, cz})) - 0.3));
+            String sn = spriteNames.get(i);
+            double sb = sn.startsWith("@glow") || sn.contains("lantern") || sn.contains("bulb") ? 1 : bright((int) Math.floor(sp[0]), (int) Math.floor(sp[1] + 0.5), (int) Math.floor(sp[2]));
+            list.add(new Face(p, tinted(sprite(sn), sb, hazeAt((int) Math.floor(sp[2]))), len(sub(eye, new double[] {cx, cy, cz})) - 0.3));
         }
         list.sort((p, q) -> Double.compare(q.depth, p.depth));
 
@@ -250,6 +263,104 @@ public final class LookPreview {
         String n = d.name().toLowerCase();
         for (String suf : new String[] {"_x", "_hanging", "_lit"}) if (n.endsWith(suf)) n = n.substring(0, n.length() - suf.length());
         return n;
+    }
+
+    static String mode = "current";
+    /** Invisible light blocks: x, y, z, level. */
+    static final List<int[]> lamps = new ArrayList<>();
+    static Map<Long, Integer> light;
+    static double[] haze;
+
+    /** How bright a face lit from this air cell looks: Minecraft's light curve and warm block light. */
+    static double bright(int x, int y, int z) {
+        if (light == null) return 1;
+        int l = light.getOrDefault(key(x, y, z), 0);
+        double f = l / 15.0;
+        double dark = f / (4 - 3 * f), brightCurve = 1 - Math.pow(1 - f, 4);
+        return Math.round((0.03 + 0.97 * (dark + brightCurve) / 2) * 24) / 24.0;
+    }
+
+    static double hazeAt(int z) {
+        if (haze == null || z >= 0) return 0;
+        return Math.round(Math.min(1, Math.max(0, (-z - 1) / 16.0)) * haze[3] * 12) / 12.0;
+    }
+
+    static int mix(int c, double b, double hz, int ch) {
+        double v = c * b;
+        if (haze != null) v = v * (1 - hz) + haze[ch] * hz;
+        return (int) Math.max(0, Math.min(255, v));
+    }
+
+    static BufferedImage tinted(BufferedImage src, double b, double hz) {
+        if (b >= 0.999 && hz == 0) return src;
+        String k = System.identityHashCode(src) + "#" + b + "#" + hz;
+        BufferedImage t = tex.get(k);
+        if (t != null) return t;
+        t = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < src.getHeight(); y++) {
+            for (int x = 0; x < src.getWidth(); x++) {
+                int p = src.getRGB(x, y);
+                double bb = b;
+                int rr = mix((p >> 16) & 255, bb, hz, 0), gg = mix((p >> 8) & 255, warm(bb, 1), hz, 1), bl = mix(p & 255, warm(bb, 2), hz, 2);
+                t.setRGB(x, y, (p & 0xFF000000) | (rr << 16) | (gg << 8) | bl);
+            }
+        }
+        tex.put(k, t);
+        return t;
+    }
+
+    /** Minecraft's block light is warm: green and blue fall off faster in the dark. */
+    static double warm(double b, int ch) {
+        if (light == null) return b;
+        return ch == 1 ? b * ((b * 0.6 + 0.4) * 0.6 + 0.4) : b * (b * b * 0.6 + 0.4);
+    }
+
+    /**
+     * Block light as Minecraft spreads it: from each source, one level less per step through
+     * anything that isn't a full block (two less through leaves).
+     */
+    static Map<Long, Integer> light(Map<Long, String> cube, List<double[]> sprites, List<String> names, int w, int h, int fill) {
+        Map<Long, Integer> lv = new HashMap<>();
+        java.util.ArrayDeque<long[]> q = new java.util.ArrayDeque<>();
+        java.util.function.BiConsumer<Long, Integer> src = (k, l) -> {
+            if (lv.getOrDefault(k, -1) < l) { lv.put(k, l); q.add(new long[] {k, l}); }
+        };
+        for (Backdrop.Block b : Backdrop.boardLights(w, h)) src.accept(key(b.x(), b.y(), b.z()), b.deco().light());
+        for (int[] l : lamps) src.accept(key(l[0], l[1], l[2]), l[3]);
+        for (int i = 0; i < sprites.size(); i++) {
+            double[] sp = sprites.get(i);
+            if (sp.length == 0) continue;
+            String n = names.get(i);
+            int l = n.equals("soul_lantern") ? 10 : n.equals("lantern") || n.equals("copper_bulb") ? 15 : 0;
+            if (l > 0) src.accept(key((int) sp[0], (int) Math.floor(sp[1] + 0.5), (int) sp[2]), l);
+        }
+        for (Map.Entry<Long, String> e : cube.entrySet()) {
+            if (e.getValue().equals("copper_bulb")) {
+                long k = e.getKey();
+                for (int[] d : new int[][] {{0, 0, 1}, {0, 1, 0}, {0, -1, 0}, {1, 0, 0}, {-1, 0, 0}}) src.accept(key(kx(k) + d[0], ky(k) + d[1], kz(k) + d[2]), 14);
+            }
+        }
+        int[][] dirs = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        while (!q.isEmpty()) {
+            long[] c = q.poll();
+            long k = c[0];
+            int l = (int) c[1];
+            if (lv.get(k) != l) continue;
+            int x = kx(k), y = ky(k), z = kz(k);
+            if (x < -40 || x > w + 40 || y < -12 || y > h + 20 || z < -24 || z > 4) continue;
+            for (int[] d : dirs) {
+                long nk = key(x + d[0], y + d[1], z + d[2]);
+                String b = cube.get(nk);
+                if (b != null && !b.contains("leaves") && !b.equals("glass")) continue;
+                int nl = l - (b != null ? 2 : 1);
+                if (nl > lv.getOrDefault(nk, 0)) { lv.put(nk, nl); q.add(new long[] {nk, nl}); }
+            }
+        }
+        return lv;
+    }
+
+    static BufferedImage texture(String name, double shade, double hz) throws Exception {
+        return tinted(texture(name, shade), 1, hz);
     }
 
     static BufferedImage texture(String name, double shade) throws Exception {

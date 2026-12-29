@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.12.0+26.4)
+## Status (v0.13.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -69,9 +69,13 @@ game itself (controls, items, level format).
     "Any amount of glow that is visible at the top of the ladder is enough." He added that future
     exits may not be at the top at all, so `BoardLook.exits` finds the top of each escape climb
     wherever it is.
+  - After playing 0.12 he found the board hard to see against the scene in some worlds (Topsoil
+    and the Mineshaft blended; the Ancient City was dark on dark; the Mansion's bookshelves worked).
+    Of two mock-ups (A: light the board, leave the scene in shadow; B: fade the scene into a haze
+    per world) he chose A for every world (0.13.0): "Really makes the board pop out".
 - **Tests:** 213 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.12.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.12.0+26.4.jar`; not the `-sources` jar).
+- **Jar naming for delivery:** `gold-grabber-0.13.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.13.0+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
@@ -328,6 +332,12 @@ for the solver to try.
 
 ### The look (0.11.0)
 
+- **Lighting (0.13.0).** No night vision on a board, and `has_skylight` is false in the board
+  dimension, so only block light counts. `Backdrop.boardLights` puts invisible light blocks
+  (level 15) in the layer in front of the board (z = 1, one cell past each edge); each scene has
+  its own lamps plus a faint fill of invisible light (level 2 to 6 by world). `tools/look.sh` now
+  simulates Minecraft's block light (`-Dmode=current` for the old full-bright look). Keep scene
+  lamps sparse: a wall full of copper bulbs lit itself up as bright as the board.
 - **Readability first.** The board must stand out from the scene behind it. What worked: a scene
   that differs in colour from that world's board (brown library behind grey stone bricks, copper
   behind tuff, a mostly empty deep dark behind deepslate), set well back (`Backdrop.BACK` = -20)

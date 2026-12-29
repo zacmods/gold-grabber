@@ -13,8 +13,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The scene behind each player's board ({@link Backdrop}). It stays up while the player restarts a
- * level, and is only rebuilt when the next level wants a different one.
+ * The scene behind each player's board ({@link Backdrop}) and the invisible lights in front of it
+ * that show the board. It stays up while the player restarts a level, and is only rebuilt when the
+ * next level wants a different one.
  */
 public final class Scenery {
 	/** Like the board: no neighbour or shape updates, so nothing hangs on anything or falls. */
@@ -44,7 +45,9 @@ public final class Scenery {
 			sweep(level, geo);     // first scene in this slot since the server started: clear anything left from a crash
 		}
 		Scenery s = new Scenery(level, key);
-		for (Backdrop.Block b : Backdrop.build(theme, geo.width(), geo.height(), seed)) {
+		List<Backdrop.Block> blocks = new ArrayList<>(Backdrop.build(theme, geo.width(), geo.height(), seed));
+		blocks.addAll(Backdrop.boardLights(geo.width(), geo.height()));
+		for (Backdrop.Block b : blocks) {
 			BlockPos p = new BlockPos(geo.left() + b.x(), geo.bottom() + b.y(), geo.z() + b.z());
 			BlockState state = Looks.of(b.deco());
 			level.setBlock(p, state, FLAGS);
@@ -71,7 +74,8 @@ public final class Scenery {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int x = -Backdrop.SIDE; x < SWEEP_WIDTH + Backdrop.SIDE; x++) {
 			for (int y = -Backdrop.BELOW; y < SWEEP_HEIGHT + Backdrop.ABOVE; y++) {
-				for (int z = Backdrop.BACK; z <= Backdrop.NEAREST; z++) {
+				for (int z = Backdrop.BACK; z <= 1; z++) {
+					if (z > Backdrop.NEAREST && z != 1) continue;     // never the board's own layer or the gap behind it
 					p.set(geo.left() + x, geo.bottom() + y, geo.z() + z);
 					if (!level.getBlockState(p).isAir()) level.setBlock(p, air, FLAGS);
 				}

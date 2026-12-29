@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndPortalFrameBlock;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -19,6 +20,7 @@ public final class Looks {
 
 	public static BlockState of(Deco d) {
 		return switch (d) {
+			case LIGHT_2, LIGHT_3, LIGHT_4, LIGHT_6, LIGHT_15 -> Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, d.light());
 			case STONE -> plain(Blocks.STONE);
 			case DIRT -> plain(Blocks.DIRT);
 			case GRASS_BLOCK -> plain(Blocks.GRASS_BLOCK);

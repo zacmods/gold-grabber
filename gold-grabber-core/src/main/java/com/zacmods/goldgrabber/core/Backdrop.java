@@ -15,6 +15,10 @@ import java.util.Random;
  * sides), {@code y} is rows above the board's bottom row, and {@code z} is blocks behind the board's
  * plane (always {@link #NEAREST} or further, so the board stands clear of it).
  *
+ * <p>Lighting does the rest: players have no night vision on a board. The board is lit by a layer of
+ * invisible light blocks just in front of it ({@link #boardLights}); the scene gets only its own
+ * lamps and a faint fill of invisible light, so it sits in shadow and the board stands out.
+ *
  * <p>Nothing here looks like something you can play with: no ladders, chains across, cobblestone,
  * cobwebs, TNT, honey, gold, ice or portals.
  */
@@ -61,7 +65,25 @@ public final class Backdrop {
             case TRIAL_CHAMBERS -> trialChambers(s);
             case WOODLAND_MANSION -> mansion(s);
         }
+        s.fill(switch (theme) {
+            case TOPSOIL, HIVE -> Deco.LIGHT_6;          // moonlight
+            case MINESHAFT -> Deco.LIGHT_3;
+            case ANCIENT_CITY -> Deco.LIGHT_2;
+            case STRONGHOLD, TRIAL_CHAMBERS, WOODLAND_MANSION -> Deco.LIGHT_4;
+        });
         return s.blocks();
+    }
+
+    /**
+     * The light that shows the board: invisible light blocks (level 15) in the layer just in front
+     * of it, one cell past each edge. Same coordinates as the scene, at z = 1.
+     */
+    public static List<Block> boardLights(int width, int height) {
+        List<Block> out = new ArrayList<>();
+        for (int x = -1; x <= width; x++) {
+            for (int y = -1; y <= height; y++) out.add(new Block(x, y, 1, Deco.LIGHT_15));
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ the scenes
@@ -290,7 +312,7 @@ public final class Backdrop {
                 Deco fill = panel.computeIfAbsent(id, k -> copper[s.rnd.nextInt(copper.length)]);
                 Deco d;
                 if (col == 0 || row == 0) d = (col == 0 && row == 0) ? Deco.CHISELED_TUFF : Deco.OXIDIZED_CUT_COPPER;
-                else if (col == 4 && row == 3) d = Deco.COPPER_BULB_LIT;
+                else if (col == 4 && row == 3 && Math.floorMod(id, 3) == 0) d = Deco.COPPER_BULB_LIT;   // a lamp in one panel of three
                 else if (col >= 3 && col <= 5 && row >= 2 && row <= 4) d = fill == Deco.WEATHERED_CUT_COPPER ? Deco.OXIDIZED_COPPER_GRATE : Deco.COPPER_GRATE;
                 else d = fill;
                 s.put(x, y, BACK, d);
@@ -300,7 +322,7 @@ public final class Backdrop {
         for (int x = s.x0; x <= s.x1; x++) {
             for (int z = BACK; z <= NEAREST; z++) {
                 if (Math.floorMod(x + z, 2) == 0) s.put(x, FLOOR, z, Deco.CHISELED_TUFF_BRICKS);
-                s.put(x, s.y1, z, Math.floorMod(x + px, 8) == 4 && Math.floorMod(z, 4) == 0 ? Deco.COPPER_BULB_LIT
+                s.put(x, s.y1, z, Math.floorMod(x + px, 16) == 4 && Math.floorMod(z, 6) == 0 ? Deco.COPPER_BULB_LIT
                         : Math.floorMod(x + z, 3) == 0 ? Deco.WEATHERED_CUT_COPPER : Deco.POLISHED_TUFF);
             }
         }
@@ -391,6 +413,15 @@ public final class Backdrop {
         void floor(java.util.function.IntFunction<Deco> pick) {
             for (int x = x0; x <= x1; x++) {
                 for (int z = BACK; z <= NEAREST; z++) put(x, FLOOR, z, pick.apply(x));
+            }
+        }
+
+        /** A faint, even fill of invisible light through the scene's open air. */
+        void fill(Deco light) {
+            for (int x = x0 + 2; x <= x1; x += 4) {
+                for (int y = y0 + 2; y <= y1; y += 4) {
+                    for (int z = -14; z <= -8; z += 6) putIfEmpty(x, y, z, light);
+                }
             }
         }
 

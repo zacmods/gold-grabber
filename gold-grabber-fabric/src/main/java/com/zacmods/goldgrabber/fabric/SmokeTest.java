@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
@@ -250,11 +252,20 @@ public final class SmokeTest {
 			}
 		}
 		int expected = Backdrop.build(Theme.TOPSOIL, geo.width(), geo.height(), TEST_LEVEL.name().hashCode()).size();
+		int lights = 0, expectedLights = Backdrop.boardLights(geo.width(), geo.height()).size();
+		for (int x = -1; x <= geo.width(); x++) {
+			for (int y = -1; y <= geo.height(); y++) {
+				BlockState b = arena.getBlockState(new BlockPos(geo.left() + x, geo.bottom() + y, geo.z() + 1));
+				if (b.is(Blocks.LIGHT) && b.getValue(LightBlock.LEVEL) == 15) lights++;
+			}
+		}
 		if (up) {
-			check(Scenery.blocksIn(0) == expected && blocks == expected,
+			check(Scenery.blocksIn(0) == expected + expectedLights && blocks == expected,
 					"the scene should have " + expected + " blocks; placed " + Scenery.blocksIn(0) + ", found " + blocks);
+			check(lights == expectedLights, "the board should be lit by " + expectedLights + " light blocks, found " + lights);
 		} else {
 			check(Scenery.blocksIn(0) == 0 && blocks == 0, "blocks of the scene left after the board closed: " + blocks);
+			check(lights == 0, "light blocks left in front of the board: " + lights);
 		}
 		// Nothing of the scene may stand in the board's own layer or the gap just behind it.
 		for (int x = -Backdrop.SIDE; x < geo.width() + Backdrop.SIDE; x++) {

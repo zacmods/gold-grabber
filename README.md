@@ -170,6 +170,10 @@ Every world has one block you can dig and one you can't, and a scene built behin
 slice of Minecraft, like a diorama; each level gets its own variation). Cobblestone only ever means
 a dropped rock.
 
+The board is lit by invisible light blocks just in front of it, and the scene behind gets only its
+own lamps and a faint glow, so it sits in shadow and the board stands out. (There's no night vision
+on a board, and the board dimension has no sky light.)
+
 | World | Dig | Solid | Behind the board |
 | --- | --- | --- | --- |
 | 1 Topsoil | Dirt (grass on top) | Stone | Grass hills, trees, a snowy ridge |

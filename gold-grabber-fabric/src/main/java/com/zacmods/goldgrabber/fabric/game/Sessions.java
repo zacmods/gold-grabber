@@ -83,8 +83,10 @@ public final class Sessions {
 		}
 
 		player.setGameMode(GameType.SPECTATOR);
-		player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0,
-				false, false));
+		// No night vision: the board is lit by light blocks in front of it, and the scene behind
+		// stays in shadow so the board stands out. (Night vision is still taken away on the way out,
+		// for anyone who played an older version.)
+		player.removeEffect(MobEffects.NIGHT_VISION);
 		Vec3 c = s.world().geometry().center();
 		player.teleport(new TeleportTransition(arena, new Vec3(c.x, c.y, c.z + 16), Vec3.ZERO, 180f, 0f,
 				TeleportTransition.DO_NOTHING));
