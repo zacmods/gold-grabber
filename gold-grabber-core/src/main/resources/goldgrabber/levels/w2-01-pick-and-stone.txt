@@ -1,0 +1,10 @@
+; title: Pick and Stone
+; hint: You carry one thing at a time: walk over it with empty hands to pick it up. Space drops cobblestone in front of you; it falls and stays, to fill a gap or wall someone out. With the pickaxe, Z or X breaks stone, once.
+                    @S
+@$&C     P         $@S
+@@@@@@@ @@@@@@@@@@@@@S
+@@@@@@@@@    $@@@@@@@S
+@@@@@@@@@#####@@@@@@@S
+@ $ 0                S
+@####################@
+@@@@@@@@@@@@@@@@@@@@@@

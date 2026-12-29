@@ -1,0 +1,9 @@
+; title: Heads Up
+; hint: Dig in a guard's path: he falls in, and you can run across his head. He climbs out soon, but if the hole fills in while he's still in it, he's sent away. So dig early.
+@@@@@@@@@@    @@@@@@@@@S
+@@@@@@@@@@@@@@@@@@@@@@@S
+@ &    $        0   $ @S
+@@###################H@S
+@@@@@@@@@@@@@@@@@@@@@H@S
+@ $                  H S
+@@@@@@@@@@@@@@@@@@@#@@@@

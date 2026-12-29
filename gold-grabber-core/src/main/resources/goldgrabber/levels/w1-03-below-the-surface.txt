@@ -1,0 +1,10 @@
+; title: Below the Surface
+; hint: Two layers of dirt? Dig two holes side by side, drop into one and dig again. And not every block is what it seems.
+                   @S
+ &   $           $ @S
+@##################@S
+@@@@@@@@@@#@@@@@@@@@S
+@  $               @S
+@@@@@@@@@@@@@X@@@@@@S
+@@@@@@@@@@@  $      S
+@@@@@@@@@@@@@@@@@@@@@

@@ -1,5 +1,5 @@
 ; title: Bait
-; hint: The guard won't fill the gap while you're up here with him. Give him a reason.
+; hint: A guard who falls into a gap fills it, and you can walk across him. But he won't drop in while you're up here with him. Give him a reason.
 ; needs-guards: yes
                      S
                    $ S

@@ -1,0 +1,12 @@
+; title: Ground Rules
+; hint: Arrows or WASD move and climb. Hang from a bar; DOWN lets go. Z and X dig down to your left and right, and holes fill back in. Take all the gold, then climb the ladder that appears.
+                    @S@
+    $  H--------$   @S@
+@@@@@@@H        @##@@S@
+@@@@@@@H        @$ @@S@
+@@@@@@@H        @##@@S@
+@@@@@@@H        @    S@
+@@@@@@@H        @    S@
+@@@@@@@H        @    S@
+@ &  $ H    $   @  $ S@
+@@@@@@@@@@@@@@@@@@@@@@@

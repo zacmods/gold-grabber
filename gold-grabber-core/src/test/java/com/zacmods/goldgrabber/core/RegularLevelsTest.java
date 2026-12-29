@@ -50,7 +50,7 @@ class RegularLevelsTest {
 
     @Test
     void oneWayDown() {
-        play("w1-14-one-way-down")
+        play("w1-07-one-way-down")
                 .go(2).go(22)               // both top golds first: there's no coming back up
                 .go(17).dig(-1).go(16).land()   // into the RIGHT shelf, the higher one
                 .go(21)
@@ -71,7 +71,7 @@ class RegularLevelsTest {
     @Test
     void oneWayDownTheNearestDropStrandsYou() {
         assertFails("dropping into the left room first should cut off the right shelf", () ->
-                play("w1-14-one-way-down")
+                play("w1-07-one-way-down")
                         .go(2).go(22).go(4).dig(-1).go(3).land()
                         .go(21));
     }
@@ -79,7 +79,7 @@ class RegularLevelsTest {
     @Test
     void oneWayDownTheSecondNearestDropStrandsYouToo() {
         assertFails("dropping to the low shelf first should cut off the high one", () ->
-                play("w1-14-one-way-down")
+                play("w1-07-one-way-down")
                         .go(2).go(22)
                         .go(17).dig(-1).go(16).land().go(21).go(12).land()
                         .go(2).dig(1).go(3).land()
@@ -90,7 +90,7 @@ class RegularLevelsTest {
 
     @Test
     void switchback() {
-        play("w1-15-switchback")
+        play("w1-08-switchback")
                 .waitTicks(120)             // let the first guard come down to you...
                 .dig(1).waitUntil("first trapped", Route.guardTrapped(1))
                 .go(3)                      // ...he dropped the gold he took on the way
@@ -108,7 +108,7 @@ class RegularLevelsTest {
 
     @Test
     void ropeBridge() {
-        play("w1-16-rope-bridge")
+        play("w1-09-rope-bridge")
                 .go(2).go(9).drop().land()  // onto the first ledge
                 .go(11).land()              // off it, onto the chasm floor
                 .dig(1).dig(-1)             // they come down both ladders: a hole each side
@@ -129,7 +129,7 @@ class RegularLevelsTest {
     @Test
     void ropeBridgeOneHoleIsNotEnough() {
         assertFails("with a hole on one side only, the other guard should get you", () ->
-                play("w1-16-rope-bridge")
+                play("w1-09-rope-bridge")
                         .go(2).go(9).drop().land().go(11).land()
                         .dig(1)
                         .waitUntil("trapped", Route.guardTrapped(0))
@@ -140,7 +140,7 @@ class RegularLevelsTest {
 
     @Test
     void digSite() {
-        play("w1-17-dig-site")
+        play("w1-06-dig-site")
                 .go(2).go(15)               // the top gold: no coming back up
                 .go(10).dig(1).go(11).land()        // into B (one layer)
                 .dig(1).go(12).land()               // B -> D
@@ -156,7 +156,7 @@ class RegularLevelsTest {
     @Test
     void digSiteTheShortcutPocketIsADeathTrap() {
         assertFails("the two-wide pocket over the deep gold should lead nowhere", () ->
-                play("w1-17-dig-site")
+                play("w1-06-dig-site")
                         .go(2).go(15)
                         .go(6).dig(-1).go(7).dig(-1).go(6).land().dig(-1).go(5).land()   // double dig into A
                         .go(4).dig(1).go(5).land()
@@ -167,7 +167,7 @@ class RegularLevelsTest {
 
     @Test
     void crossfire() {
-        follow(play("w1-18-crossfire"),
+        follow(play("w1-10-crossfire"),
                 "g13 c6 g8 g20"             // up the middle, the middle floor's gold
                 + " d1 d-1 w60"             // a hole each side and let them fall in
                 + " g26 c9 g1 c1"           // round by the side ladders to the top
@@ -180,7 +180,7 @@ class RegularLevelsTest {
 
     @Test
     void quarry() {
-        play("w2-11-quarry")
+        play("w2-06-quarry")
                 .go(6).go(10)
                 .dig(1).go(11).land()           // into A, not B
                 .go(13).go(15).holding(Item.PICKAXE)
@@ -203,7 +203,7 @@ class RegularLevelsTest {
     @Test
     void quarryTheNearChamberHasNoWayOn() {
         assertFails("breaking straight into B leaves no pickaxe for its floor", () ->
-                play("w2-11-quarry")
+                play("w2-06-quarry")
                         .go(6).go(10).go(17).dig(1).go(18).land()
                         .go(19).go(16).dig(1));
     }
@@ -211,7 +211,7 @@ class RegularLevelsTest {
     @Test
     void quarryLandingRightOfTheTntCostsYouTheWall() {
         assertFails("carrying the TNT first means it's gone before the wall", () ->
-                play("w2-11-quarry")
+                play("w2-06-quarry")
                         .go(6).go(10).dig(1).go(11).land().go(13).go(15).go(16).land().go(19)
                         .dig(1).go(20).land()
                         .go(13).holding(Item.TNT)
@@ -224,7 +224,7 @@ class RegularLevelsTest {
 
     @Test
     void demolition() {
-        follow(play("w2-12-demolition"),
+        follow(play("w2-07-demolition"),
                 "g5 g7 u1 w40"              // the pair, both in one blast
                 + " g11 g19"                // second TNT, and the ledge gold while it's quiet
                 + " g14 u1 w40"             // the last guard and the wall together
@@ -236,7 +236,7 @@ class RegularLevelsTest {
     @Test
     void demolitionTheWallFirstClosesBeforeYouGetThere() {
         assertFails("blasting the wall before the pair leaves no time to get through", () ->
-                follow(play("w2-12-demolition"),
+                follow(play("w2-07-demolition"),
                         "g5 g14 u1 w40 g11 g7 u1 w40 g8 k l g6 g12 g19"));
     }
 
@@ -244,7 +244,7 @@ class RegularLevelsTest {
 
     @Test
     void rockslide() {
-        follow(play("w2-13-rockslide"),
+        follow(play("w2-08-rockslide"),
                 "g13 g14 g16 g17 g19 u-1"   // a cobblestone wall on the top floor
                 + " g19 g20 g19 g20 g22 g20 c1 g19 g20 c3 c4 c5 c6"
                 + " g22 g20 g19 g17 g16 g14 g13 g11 g13 g14 d1 w20 d-1"
@@ -256,7 +256,7 @@ class RegularLevelsTest {
 
     @Test
     void powderKeg() {
-        follow(play("w2-14-powder-keg"),
+        follow(play("w2-09-powder-keg"),
                 "g6 g1 g2 c5 g13 c9"
                 + " g4 u-1"                 // TNT for the guard on the stone floor
                 + " g9 g1 g2 c6 g23 c9 g24 g23 c1 g24 g23 c0")
@@ -267,7 +267,7 @@ class RegularLevelsTest {
 
     @Test
     void deepMine() {
-        follow(play("w2-15-deep-mine"),
+        follow(play("w2-10-deep-mine"),
                 "g24 g20 g16 g14 d-1 t0"    // trap the surface guard on the dirt
                 + " g7 d-1 g6 l"            // the pickaxe through the stone into the chamber
                 + " g4 g10 g11 g12 u1 w40"  // TNT down the drop: the penned pair, and the pen's floor

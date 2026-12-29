@@ -62,13 +62,13 @@ runs the tests and a smoke test on a real dedicated server, and saves the jar an
 ## Levels
 
 Levels are text files in `gold-grabber-core/src/main/resources/goldgrabber/levels/`, listed in
-`BuiltInLevels.java`. World 1 (`w1-*`) teaches the classic game one idea at a time; every World 1
-level has a scripted solution in `World1SolutionsTest` that must win against the real guards on
-every build.
+`BuiltInLevels.java`. World 1 (`w1-*`) teaches the classic game in three boards (Ground Rules, Heads
+Up, Below the Surface) and then plays it; every World 1 level has a scripted solution in
+`World1SolutionsTest` that must win against the real guards on every build.
 
-Each world starts with tutorial levels, one idea at a time, then moves on to regular levels (World 1:
-`w1-14` to `w1-18`, World 2: `w2-11` to `w2-15`) that use everything the world has taught, and are
-harder. `RegularLevelsTest` wins each of them against the real guards; the action-heavy ones use routes
+Each world teaches its new ideas in a few short boards, several ideas to a board, then moves on to
+regular levels (World 1: `w1-06` to `w1-10`, World 2: `w2-06` to `w2-10`) that use everything the
+world has taught, and are harder. `RegularLevelsTest` wins each of them against the real guards; the action-heavy ones use routes
 found by a search, the logic ones also check that the tempting wrong move fails.
 
 Like the original, a board stays frozen until you press a key, and again after every restart.

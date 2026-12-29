@@ -18,7 +18,7 @@ class LookTest {
 
     @Test
     void eachBuiltInWorldHasItsOwnTheme() {
-        assertEquals(Theme.TOPSOIL, Theme.forLevel("w1-01-run-and-climb"));
+        assertEquals(Theme.TOPSOIL, Theme.forLevel("w1-01-ground-rules"));
         assertEquals(Theme.STRONGHOLD, Theme.forLevel("w3-05-web-weaver"));
         assertEquals(Theme.WOODLAND_MANSION, Theme.forLevel("w7-06-the-woodland-mansion"));
         assertEquals(Theme.TOPSOIL, Theme.forLevel("smoke"));

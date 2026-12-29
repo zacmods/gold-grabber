@@ -42,12 +42,12 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.13.0+26.4)
+## Status (v0.14.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
-| 1     | Topsoil           | w1-01..13 instruction, w1-14..18 regular  | digging, ladders, bars        |
-| 2     | The Mineshaft     | w2-01..10, w2-11..15 regular              | pickaxe, TNT, cobblestone     |
+| 1     | Topsoil           | w1-01..03 teaching, w1-04..10             | digging, ladders, bars        |
+| 2     | The Mineshaft     | w2-01..02 teaching, w2-03..10             | pickaxe, TNT, cobblestone     |
 | 3     | The Stronghold    | w3-01..10                                 | portals, cobweb               |
 | 4     | The Ancient City  | w4-01..07                                 | big TNT, slowness potion      |
 | 5     | The Hive          | w5-01..06                                 | honey                         |
@@ -73,9 +73,15 @@ game itself (controls, items, level format).
     and the Mineshaft blended; the Ancient City was dark on dark; the Mansion's bookshelves worked).
     Of two mock-ups (A: light the board, leave the scene in shadow; B: fade the scene into a haze
     per world) he chose A for every world (0.13.0): "Really makes the board pop out".
-- **Tests:** 213 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.13.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.13.0+26.4.jar`; not the `-sources` jar).
+  - Then the early worlds (0.14.0): too many one-idea teaching boards, some "way too basic. This
+    isn't meant for a 5 year old." Topsoil went from 18 boards to 10 (three new teaching boards
+    replace twelve; Chain Dig and The Gauntlet cut) and the Mineshaft from 15 to 10 (two new
+    teaching boards replace seven). Kept boards are unchanged apart from their numbers; Bait and
+    Gold Thief's hints now teach what Stepping Stone and the guard boards did. He said fewer boards
+    is fine for now; more can come later. Next: talk through Worlds 3 to 7 the same way.
+- **Tests:** 196 core tests, plus the server smoke test in CI.
+- **Jar naming for delivery:** `gold-grabber-0.14.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.14.0+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,

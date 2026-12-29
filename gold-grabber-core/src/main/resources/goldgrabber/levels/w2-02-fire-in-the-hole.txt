@@ -1,0 +1,8 @@
+; title: Fire in the Hole
+; hint: Space lights the TNT and tosses it ahead. The blast opens dirt and catches anyone near it, you included, so stand back. A guard caught in it is sent away.
+@@@@@@@@@@@ @@@@@@@@@@@S@
+@@@@@@@@@@@@@@@@@@@@@@@S@
+@ & T  @@@@@@@@@@@@@@@@S@
+@@@@@@  @@@@@@@@@@@@@@@S@
+@   $  0  T   #    $   S@
+@@@@@@@@@@@@@@@@@@@@@@@@@

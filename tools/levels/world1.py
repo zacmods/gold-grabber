@@ -7,129 +7,55 @@ def level(name, title, hint, rows, extra=()):
         assert len(r)==w, (name, i, len(r), w, r)
     levels[name]=(title,hint,rows,extra)
 
-level("w1-01-run-and-climb","Run and Climb",
- "Collect all the gold, then climb the ladder that appears. Arrows or WASD to move.",
- ["                 S  ",
-  "                 S  ",
-  "   $      $      S  ",
-  "#H##################",
-  " H              $   ",
-  " H       #####H#####",
-  " H            H     ",
-  " H &  $       H     ",
-  "@@@@@@@@@@@@@@@@@@@@"])
+# World 1 teaches the whole basic game in three boards, then plays it. The rest of the world is in
+# regular.py (Dig Site, One Way Down, Switchback, Rope Bridge, Crossfire).
 
-level("w1-02-hand-over-hand","Hand Over Hand",
- "Hang from the bar and move along it. Press DOWN to let go.",
- ["S                   ",
-  "S  ------------ $   ",
-  "#H#            ###H#",
-  " H                H ",
-  " H   $       $    H ",
-  " H  ###     ###   H ",
-  " H                H ",
-  " H                H ",
-  " H&      $        H ",
-  "@@@@@@@@@@@@@@@@@@@@"])
+# 1-1 Ground Rules: moving, ladders, a bar over a pit, digging down through two pockets, holes filling
+# back in. The right-hand ledge is only reachable along the bar; the chamber below it only by digging.
+level("w1-01-ground-rules","Ground Rules",
+ "Arrows or WASD move and climb. Hang from a bar; DOWN lets go. Z and X dig down to your left and right, and holes fill back in. Take all the gold, then climb the ladder that appears.",
+ ["                    @S@",
+  "    $  H--------$   @S@",
+  "@@@@@@@H        @##@@S@",
+  "@@@@@@@H        @$ @@S@",
+  "@@@@@@@H        @##@@S@",
+  "@@@@@@@H        @    S@",
+  "@@@@@@@H        @    S@",
+  "@@@@@@@H        @    S@",
+  "@ &  $ H    $   @  $ S@",
+  "@@@@@@@@@@@@@@@@@@@@@@@"])
 
-level("w1-03-dig-down","Dig Down",
- "Z digs down to your left, X to your right. Dig your way down. Holes fill back in!",
- ["              S ",
-  "  &     $     S ",
-  "###############H",
-  "@@@@$ @@@@@@@@@H",
-  "@@@@##@@@@@@@@@H",
-  "@@@@ $@@@@@@@@@H",
-  "@@@@##@@@@@@@@@H",
-  "@@@@$ @@@@@@@@@H",
-  "@@@@##@@@@@@@@@H",
-  "@         $    H",
-  "@@@@@@@@@@@@@@@@"])
+# 1-2 Heads Up: trap the guard to cross him on the top floor; then he follows you down. The lower
+# corridor has one dirt block: dig it as soon as you're past it, and he falls in late enough to be
+# buried. He comes back in the sealed cage at the top. Dug late, he climbs out and corners you.
+level("w1-02-heads-up","Heads Up",
+ "Dig in a guard's path: he falls in, and you can run across his head. He climbs out soon, but if the hole fills in while he's still in it, he's sent away. So dig early.",
+ ["@"*10+" "*4+"@"*9+"S",
+  "@"*23+"S",
+  "@ &    $        0   $ @S",
+  "@@"+"#"*19+"H@S",
+  "@"*21+"H@S",
+  "@ $"+" "*18+"H S",
+  "@"*19+"#"+"@"*4])
 
-level("w1-04-first-guard","First Guard",
- "Dig a hole in the guard's path. While he's stuck, run across his head.",
- ["                   S",
-  "                   S",
-  "                   S",
-  "                   S",
-  "                   S",
-  " &     $      0   $S",
-  "####################",
-  "@@@@@@@@@@@@@@@@@@@@"])
-
-level("w1-05-stepping-stone","Stepping Stone",
- "Too wide to cross alone? Let the guard fill the gap for you.",
- ["                   S",
-  "                   S",
-  "                   S",
-  "                   S",
-  "                   S",
-  " &  $          0 $$S",
-  "########## #########",
-  "@@@@@@@@@@@@@@@@@@@@"], ["needs-guards: yes"])
-
-level("w1-06-two-sides","Two Sides",
- "Guards on both sides. Trap one each way, then grab the gold while they're stuck.",
- ["          S           ",
-  "          S           ",
-  "          S           ",
-  "          S           ",
-  "          S           ",
-  "  0    $  S&   $    0 ",
-  "######################",
-  "@@@@@@@@@@@@@@@@@@@@@@"])
-
-level("w1-07-double-dig","Double Dig",
- "Two layers deep. Dig two holes side by side, drop into one, and dig again.",
- ["                 S",
-  "                @S",
-  "                @S",
-  " &   $          @S",
-  "@###############@S",
-  "@@@@@@@@@@#@@@@@@S",
-  "@                S",
-  "@ $    $       $ S",
-  "@@@@@@@@@@@@@@@@@@"])
-
-level("w1-08-hidden-door","Hidden Door",
- "Not everything here is what it seems. Look for the block that doesn't belong.",
- [
-  "                  @S",
-  "                  @S",
-  "                  @S",
-  "                  @S",
-  "                  @S",
-  " &      $         @S",
-  "@@@@@@@@@@@@@X@@@@@S",
-  "@@@@@@@@@@     @@@@S",
-  "@@@@@@@@@@  $  @@@@S",
-  "@@@@@@@@@@#####@@@@S",
-  "@  $  0            S",
-  "@##################@",
-  "@@@@@@@@@@@@@@@@@@@@"])
-
+# 1-3 Below the Surface: the top floor's second layer has one dirt block (a double dig), and the room
+# below has one fake block (X) over the vault. Take the room's gold before you find it.
+level("w1-03-below-the-surface","Below the Surface",
+ "Two layers of dirt? Dig two holes side by side, drop into one and dig again. And not every block is what it seems.",
+ [" "*19+"@S",
+  " &   $"+" "*11+"$ @S",
+  "@"+"#"*18+"@S",
+  "@"*10+"#"+"@"*8+"@S",
+  "@  $"+" "*15+"@S",
+  "@"*13+"X"+"@"*5+"@S",
+  "@"*11+"  $     "+" S",
+  "@"*21])
 
 def grid(w,h,fill=' '):
     return [[fill]*w for _ in range(h)]
 def rows_of(g): return [''.join(r) for r in g]
 
-# 1-9 Bury Him (24x9)
-g=grid(24,9,'@')
-for y in range(0,9): g[y][4]='S' if y<=7 else '@'
-for x in range(9,13): g[0][x]=' '            # the cage: the only open cells on the top row
-for y in (2,3,4):
-    for x in range(0,24):
-        if x!=4: g[y][x]=' '
-for x in range(1,23):
-    if x!=4: g[7][x]=' '
-g[8][7]='#'                                    # the only dirt in the corridor floor
-g[4][8]='&'; g[4][14]='$'
-g[7][21]='0'; g[7][22]='$'
-level("w1-09-bury-him","Bury Him",
- "This guard has to go for good. A hole that fills in on a guard sends him far away.",
- rows_of(g))
-
-# 1-10 Bait (22x7)
+# 1-4 Bait (22x7)
 g=grid(22,7,' ')
 for x in range(22): g[5][x]='@'; g[6][x]='@'
 for x in range(2,6): g[5][x]=' '               # the sunken spot
@@ -139,11 +65,11 @@ for x in range(15,21): g[2][x]='@'             # high floor
 for y in (2,3,4): g[y][17]='H'
 for y in range(0,5): g[y][21]='S'
 g[4][9]='&'; g[4][18]='0'; g[4][20]='$'; g[1][19]='$'
-level("w1-10-bait","Bait",
- "The guard won't fill the gap while you're up here with him. Give him a reason.",
+level("w1-04-bait","Bait",
+ "A guard who falls into a gap fills it, and you can walk across him. But he won't drop in while you're up here with him. Give him a reason.",
  rows_of(g), ["needs-guards: yes"])
 
-# 1-11 Gold Thief (22x11)
+# 1-5 Gold Thief (22x11)
 g=grid(22,11,' ')
 for x in range(22): g[10][x]='@'
 for x in range(1,21): g[9][x]='#'            # main floor: dirt, for trapping
@@ -158,42 +84,9 @@ for x in range(1,6): g[7][x]='@'              # the starting platform, level wit
 for y in range(0,9): g[y][21]='S'
 g[6][2]='&'; g[6][4]='$'
 g[2][13]='%'
-level("w1-11-gold-thief","Gold Thief",
- "That guard just took the gold. Don't let him take it somewhere you can't follow.",
+level("w1-05-gold-thief","Gold Thief",
+ "Guards pick up gold, and let go of it when they're trapped. That one just took some: don't let him take it somewhere you can't follow.",
  rows_of(g), ["needs-guards: yes"])
-
-# 1-12 Chain Dig (24x8)
-g=grid(24,8,' ')
-for x in range(24): g[6][x]='@'; g[7][x]='@'
-for x in range(6,12): g[6][x]='#'             # the only dirt
-for y in range(0,6): g[y][23]='S'
-g[5][2]='&'; g[5][16]='0'; g[5][17]='0'; g[5][22]='$'
-level("w1-12-chain-dig","Chain Dig",
- "Two guards in a line. One hole won't stop them both.",
- rows_of(g))
-
-# 1-13 The Gauntlet (28x16)
-g=grid(28,16,'@')
-for x in range(12,16): g[0][x]=' '            # cage: where buried guards end up
-for y in range(0,15): g[y][27]='S'            # exit shaft on the far right
-for y in (2,3):
-    for x in range(0,26): g[y][x]=' '         # top floor area
-for x in range(0,26): g[4][x]='#'             # top floor: dirt
-for y in range(5,9):
-    for x in range(1,26): g[y][x]=' '         # middle area
-for y in range(4,9): g[y][24]='H'             # ladder from the top floor down to the middle
-g[9][12]='X'                                  # the hidden door into the vault
-for y in (10,11):
-    for x in range(9,16): g[y][x]=' '         # vault
-for x in range(9,16): g[12][x]='#'            # vault floor, first layer: dirt
-g[13][13]='#'                                 # second layer: stone except one dirt block
-for x in range(1,27): g[14][x]=' '            # bottom corridor
-for x in range(1,27): g[15][x]='#'            # its floor: dirt
-g[3][1]='&'; g[3][18]='0'; g[3][20]='$'
-g[8][18]='$'; g[11][10]='$'; g[14][3]='$'; g[14][25]='0'
-level("w1-13-the-gauntlet","The Gauntlet",
- "Everything you've learned. Take it one floor at a time.",
- rows_of(g))
 
 os.makedirs(out, exist_ok=True)
 for name,(title,hint,rows,extra) in levels.items():
