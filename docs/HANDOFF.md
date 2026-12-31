@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.14.0+26.4)
+## Status (v0.14.1+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -80,8 +80,8 @@ game itself (controls, items, level format).
     Gold Thief's hints now teach what Stepping Stone and the guard boards did. He said fewer boards
     is fine for now; more can come later. Next: talk through Worlds 3 to 7 the same way.
 - **Tests:** 196 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.14.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.14.0+26.4.jar`; not the `-sources` jar).
+- **Jar naming for delivery:** `gold-grabber-0.14.1-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.14.1+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,
@@ -344,6 +344,13 @@ for the solver to try.
   its own lamps plus a faint fill of invisible light (level 2 to 6 by world). `tools/look.sh` now
   simulates Minecraft's block light (`-Dmode=current` for the old full-bright look). Keep scene
   lamps sparse: a wall full of copper bulbs lit itself up as bright as the board.
+- **Light reaching the player (0.14.1).** In 0.13 Zac saw lit block faces but black guards, gold
+  and runner: the server's light was right (the smoke test checks block light 14 in the runner's
+  cell), but the player was sent the area before the server had worked the light out, and
+  Minecraft only sends later light changes to players at the edge of their view distance. A light
+  block's face looks lit anyway (it glows), which hid the problem. `BoardSession.syncLight` now
+  sends the board's and scene's chunks' light (`ClientboundLightUpdatePacket`) 3, 10, 30 and 80
+  ticks after each build.
 - **Readability first.** The board must stand out from the scene behind it. What worked: a scene
   that differs in colour from that world's board (brown library behind grey stone bricks, copper
   behind tuff, a mostly empty deep dark behind deepslate), set well back (`Backdrop.BACK` = -20)

@@ -7,7 +7,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -79,6 +82,19 @@ public final class Scenery {
 					p.set(geo.left() + x, geo.bottom() + y, geo.z() + z);
 					if (!level.getBlockState(p).isAir()) level.setBlock(p, air, FLAGS);
 				}
+			}
+		}
+	}
+
+	/** Sends the player the server's block and sky light for every chunk the board and its scene touch. */
+	public static void sendLight(ServerLevel level, BoardGeometry geo, ServerPlayer player) {
+		if (player == null) return;
+		int x0 = (geo.left() - Backdrop.SIDE) >> 4, x1 = (geo.left() + geo.width() + Backdrop.SIDE) >> 4;
+		int z0 = (geo.z() + Backdrop.BACK) >> 4, z1 = (geo.z() + 2) >> 4;
+		for (int cx = x0; cx <= x1; cx++) {
+			for (int cz = z0; cz <= z1; cz++) {
+				player.connection.send(new ClientboundLightUpdatePacket(new ChunkPos(cx, cz),
+						level.getChunkSource().getLightEngine(), null, null));
 			}
 		}
 	}

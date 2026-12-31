@@ -33,6 +33,8 @@ public final class BoardSession {
 
 	final int slot;
 	final ServerPlayer player;
+	/** Ticks since the board was built, while its light is still being sent to the player (0 when done). */
+	private int lightSync;
 	final ReturnPoint returnPoint;
 	private final ServerLevel level;
 	private final List<Level> levels;
@@ -108,6 +110,7 @@ public final class BoardSession {
 			throw new BoardBuildFailed(e);
 		}
 		Scenery.show(level, geo, slot, world.theme(), lv.name().hashCode());
+		lightSync = 1;
 		held.clear();
 		pendingDig = null;
 		digBuffer = 0;
@@ -119,7 +122,21 @@ public final class BoardSession {
 		sendView(true);
 	}
 
+	/**
+	 * Sends the player the server's light for the board and its scene, a few times after it's built.
+	 * The player can be sent the area before the server has worked the new light out, and Minecraft
+	 * only sends later light changes to players at the edge of their view, so without this the
+	 * player's copy can stay dark: lit block faces, but black guards and gold.
+	 */
+	private void syncLight() {
+		if (lightSync <= 0) return;
+		lightSync++;
+		if (lightSync == 3 || lightSync == 10 || lightSync == 30 || lightSync == 80) Scenery.sendLight(level, world.geometry(), player);
+		if (lightSync >= 80) lightSync = 0;
+	}
+
 	public void tick() {
+		syncLight();
 		if (!started && state.status() == BoardState.Status.PLAYING) {
 			if (digBuffer > 0 || !held.isEmpty()) {
 				started = true;
