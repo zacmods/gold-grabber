@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.server.MinecraftServer;
@@ -171,6 +172,15 @@ public final class SmokeTest {
 			check(count(arena, Display.BlockDisplay.class) == 1, "expected 1 gold bar, found "
 					+ count(arena, Display.BlockDisplay.class));
 			pass("runner, guard and gold are in the world");
+			BoardGeometry g0 = session.world().geometry();
+			BlockPos inCell = g0.cell(session.state().runner().tileX(), session.state().runner().tileY());
+			int cellLight = arena.getBrightness(LightLayer.BLOCK, inCell);
+			int lampLight = arena.getBrightness(LightLayer.BLOCK, inCell.relative(Direction.SOUTH));
+			GoldGrabber.LOGGER.info(PREFIX + "block light: runner's cell " + cellLight + ", the light block in front " + lampLight
+					+ ", the block there " + arena.getBlockState(inCell.relative(Direction.SOUTH)));
+			check(cellLight >= 13, "the runner's cell should be lit by the light blocks in front of the board: block light "
+					+ cellLight + " (the light block itself: " + lampLight + ")");
+			pass("the board is lit");
 			session.move(Move.DIG_RIGHT, true);
 			return;
 		}
