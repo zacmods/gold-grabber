@@ -42,7 +42,7 @@ game itself (controls, items, level format).
   without asking:
   - a ladder item, ice, snowballs, redstone, piglins, baby zombies, trapdoors.
 
-## Status (v0.15.0+26.4)
+## Status (v0.16.0+26.4)
 
 | World | Theme             | Levels                                    | Tool(s)                       |
 | ----- | ----------------- | ----------------------------------------- | ----------------------------- |
@@ -89,9 +89,20 @@ game itself (controls, items, level format).
     now the smallest world and most in need of new boards.
   - Tried and dropped for the Stronghold: a two-guard cobweb board (one dug, one webbed). Guards
     run about four ticks a tile, so any spacing that made both needed was a timing gamble.
+  - 0.16.0: Web Weaver was luck (he couldn't beat it in a dozen tries; my own best route won
+    7-15% of replays), and Deep Mine was "a comfortable walk". Both rebuilt, each with a route
+    that wins 99-100% of replays up to 4 ticks late, and tests that skipping any trick fails.
+    Also fixed: stone shown around a pickaxe hole in a hollowed area stayed after the hole
+    filled (`BoardWorld.rehide`).
+- **Lessons from rebuilding boards (0.16):** guards carry gold they walk over, and wander
+  between floors by ladders and drops, so a board with shared ladders and loose gold turns into
+  luck. What made boards deterministic: one-way drops between floors (guards below can't
+  climb up), a dirt cap on a shaft so a guard can't fall down it early, gold where guards don't
+  walk, and a cage with room for every guard who can be buried. Measure every route with
+  `Steps`; anything under about 95% at late=4 is luck, not skill.
 - **Tests:** 191 core tests, plus the server smoke test in CI.
-- **Jar naming for delivery:** `gold-grabber-0.15.0-mc26.4.jar`, taken from the `builds` branch
-  (the file there is `gold-grabber-0.15.0+26.4.jar`; not the `-sources` jar).
+- **Jar naming for delivery:** `gold-grabber-0.16.0-mc26.4.jar`, taken from the `builds` branch
+  (the file there is `gold-grabber-0.16.0+26.4.jar`; not the `-sources` jar).
 
 **Next:** his feedback on Worlds 6 and 7. After that, ask him: a new mechanic for World 7 (the list above is
 still not approved), or the other ideas in the README's Next section (3D boards, a level editor,

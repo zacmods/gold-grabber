@@ -31,6 +31,11 @@ class RegularLevelsTest {
                 case 'k' -> r.drop();
                 case 'l' -> r.land();
                 case 't' -> r.waitUntil("guard " + arg + " trapped", Route.guardTrapped(Integer.parseInt(arg)));
+                case 'b' -> r.waitUntil("the blast", bs -> bs.bombs().isEmpty());
+                case 'n' -> {
+                    String[] q = arg.split(":");
+                    r.waitUntil("guard close", Route.guardWithin(Integer.parseInt(q[0]), Integer.parseInt(q[1])));
+                }
                 default -> throw new IllegalArgumentException(st);
             }
         }
@@ -274,13 +279,26 @@ class RegularLevelsTest {
     @Test
     void deepMine() {
         follow(play("w2-10-deep-mine"),
-                "g24 g20 g16 g14 d-1 t0"    // trap the surface guard on the dirt
-                + " g7 d-1 g6 l"            // the pickaxe through the stone into the chamber
-                + " g4 g10 g11 g12 u1 w40"  // TNT down the drop: the penned pair, and the pen's floor
-                + " g13 l"                  // down through the pen into the hall
-                + " g12 g11 g10 g7 g4 g2 g4 g18 g19 g20 g22 c13 c14 c15 c16"
-                + " g20 g19 g12 g13 d1 g2"  // the deep corridor, a trap for its guard
-                + " g27 c0")
+                "g20 g16 n0:3 d-1 t0"       // trap the surface guard on the dirt
+                + " g2 g6 d1 g7 l"          // its gold and the pickaxe; break through into the middle
+                + " g8 u1"                  // the cobblestone walls its guard out
+                + " g5 g4 u-1 g7 b"         // TNT against the dirt wall; stand back
+                + " g2 d-1 g1 l"            // the dead end's gold, down the shaft
+                + " d1 t2 g3 d1 t3"         // the bottom pair, one trap each
+                + " g23 g25 c0")
                 .won();
+    }
+
+    @Test
+    void deepMineWithoutTheWallTheMiddleGuardCornersYou() {
+        assertFails("the middle guard follows you into the dead end", () ->
+                follow(play("w2-10-deep-mine"), "g20 g16 n0:3 d-1 t0 g2 g6 d1 g7 l g8 g3 u-1 g5 g4 u-1 g7 b g2 d-1 g1 l"));
+    }
+
+    @Test
+    void deepMineOneTrapDoesntStopTheBottomPair() {
+        assertFails("the second bottom guard walks over the first and catches you", () ->
+                follow(play("w2-10-deep-mine"),
+                        "g20 g16 n0:3 d-1 t0 g2 g6 d1 g7 l g8 u1 g5 g4 u-1 g7 b g2 d-1 g1 l d1 t2 g10 g23 g25 c0"));
     }
 }

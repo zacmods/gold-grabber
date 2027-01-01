@@ -298,6 +298,7 @@ public final class BoardWorld {
 					level.setBlock(p, look, FLAGS);
 					sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.9f, 0.8f);
 					burst(p, look, 6);
+					rehide(s, ev.x(), ev.y());
 				}
 				case GOLD_COLLECTED -> sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 1.1f);
 				case LADDERS_REVEALED -> revealLadders(s);
@@ -597,6 +598,21 @@ public final class BoardWorld {
 		if (s.isRock(x, y)) return Blocks.COBBLESTONE.defaultBlockState();
 		if (s.tileAt(x, y) == Tile.SOLID) return Looks.of(theme.solid);
 		return diggableLook(s, x, y);
+	}
+
+	/**
+	 * A hole has filled back in: stone around it that is buried on all sides again (and the refilled
+	 * cell itself) goes back out of view, as it was before the hole was dug.
+	 */
+	private void rehide(BoardState s, int cx, int cy) {
+		for (int y = cy - 1; y <= cy + 1; y++) {
+			for (int x = cx - 1; x <= cx + 1; x++) {
+				if (y < 0 || y >= hidden.length || x < 0 || x >= hidden[y].length || hidden[y][x]) continue;
+				if (!BoardLook.hollow(s, x, y)) continue;
+				hidden[y][x] = true;
+				level.setBlock(geo.cell(x, y), Blocks.AIR.defaultBlockState(), FLAGS);
+			}
+		}
 	}
 
 	/** A cell next to this one was opened up: any hidden stone around it comes back into view. */

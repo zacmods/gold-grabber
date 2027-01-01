@@ -30,6 +30,10 @@ class World3SolutionsTest {
                 case 'u' -> r.use(Integer.parseInt(arg));
                 case 'w' -> r.waitTicks(Integer.parseInt(arg));
                 case 't' -> r.waitUntil("guard " + arg + " trapped", Route.guardTrapped(Integer.parseInt(arg)));
+                case 'n' -> {
+                    String[] q = arg.split(":");
+                    r.waitUntil("guard close", Route.guardWithin(Integer.parseInt(q[0]), Integer.parseInt(q[1])));
+                }
                 case 'k' -> r.drop();
                 case 'l' -> r.land();
                 default -> throw new IllegalArgumentException(st);
@@ -71,7 +75,14 @@ class World3SolutionsTest {
 
     @Test
     void webWeaver() {
-        wins("w3-03-web-weaver", "g5 g1 c6 g2 u1 g9 g1 c1 g22 u-1 c6 g14 u-1 w60 g13 g22 c0");
+        wins("w3-03-web-weaver", "g2 g5 n0:2 u1 w10 g21 g23 l g24 g23 n2:2 u-1 w10 g21 n1:3 d-1 t1 g3 g0 c0");
+    }
+
+    @Test
+    void webWeaverEveryGuardNeedsHisTool() {
+        fails("walking up to the guard on the top floor without webbing him", "w3-03-web-weaver", "g2 g21");
+        fails("webbing one of the pair and walking on into the other", "w3-03-web-weaver",
+                "g2 g5 n0:2 u1 w10 g21 g23 l g24 g23 n2:2 u-1 w10 g3 g0 c0");
     }
 
     @Test

@@ -185,31 +185,27 @@ level("w2-09-powder-keg","Powder Keg",
  g.rows())
 
 # ---------------------------------------------------------------- w2-10 Deep Mine
-# Trap the surface guard, pickaxe into the chamber, TNT the pair penned under its drop (the blast
-# also opens the pen's floor: your way down), trap the hall guard, wall him away from the ladder,
-# and clear the deep corridor's dead end.
-g=G(28,18)
-for x in (4,8): g.put(x,0,' ')              # where killed guards end up
-g.col(27,0,16,'S')
-g.row(2,1,25,' ')                           # the surface
-g.row(3,13,17,'#')                          # dirt to trap the surface guard in
-g.box(3,4,12,5,' ')                         # chamber A, under the stone: one pickaxe dig in
-g.put(13,5,' '); g.col(13,6,7,' ')          # A's right end drops into the pen
-g.box(12,8,14,9,' '); g.row(10,12,14,'#')   # the pen, with a dirt floor
-g.box(1,11,25,12,' ')                       # the hall
-g.row(13,16,20,'#')
-g.col(22,12,16,'H')                         # down to the deep corridor
-g.row(16,1,26,' ')                          # the deep corridor (dead end to the left)
-g.row(17,1,26,'#')
-for x,y in [(16,2),(24,2),(4,5),(10,5),(2,12),(18,12),(2,16),(12,16)]: g.put(x,y,'$')
-g.put(20,2,'P'); g.put(11,5,'T'); g.put(15,12,'C')
-g.put(23,2,'&')
-g.put(5,2,'0')                              # surface guard
-g.put(12,9,'0'); g.put(13,9,'0')            # the penned pair
-g.put(24,16,'0')                            # the deep guard
+# Rebuilt in 0.16 (the old one was a walk). Three levels, one way down, a job at each. The surface:
+# trap its guard on the dirt, take the pickaxe and break through the stone floor. The middle: wall
+# its guard out with the cobblestone, then blow open the dirt wall to the dead end's gold with the
+# TNT (and stand back), and dig down the shaft before the wall grows back. The bottom: two guards on
+# a dirt floor, one straight after the other: trap them both.
 level("w2-10-deep-mine","Deep Mine",
  "All the way down, four guards deep. Plan the whole route before you take a step.",
- g.rows())
+ [
+  "@@@@@   @@@@@@@@@@@@@@@@@S",
+  "@@@@@@@@@@@@@@@@@@@@@@@@@S",
+  "@ $P    0           $ & @S",
+  "@@@@@@@@@@@@####@@@@@@@@@S",
+  "@ $# T  C  0@@@@@@@@@@@@@S",
+  "@#@@@@@@@@@@@@@@@@@@@@@@@S",
+  "@ @@@@@@@@@@@@@@@@@@@@@@@S",
+  "@ @@@@@@@@@@@@@@@@@@@@@@@S",
+  "@         $  0      0  $ S",
+  "@@####################@@@@",
+  "@@@@@@@@@@@@@@@@@@@@@@@@@@",
+  "@@@@@@@@@@@@@@@@@@@@@@@@@@",
+ ])
 
 # END
 os.makedirs(out, exist_ok=True)

@@ -47,18 +47,24 @@ level("w3-02-cobweb","Cobweb",
  g.rows())
 
 # ---------------------------------------------------------------- w3-03 Web Weaver
-g=G(24,10)
-g.row(0,0,23,' '); g.row(1,0,23,' ')
-g.row(2,1,22,' '); g.row(7,1,22,' '); g.row(6,1,22,' ')
-for x in (1,11,22): g.col(x,2,7,'H')
-for x in (1,11,22): g.col(x,0,1,'S')
-g.put(5,2,'W'); g.put(18,7,'W'); g.put(16,2,'P')
-for x,y in [(8,2),(20,2),(2,6),(21,6),(14,7),(9,7)]: g.put(x,y,'$')
-g.put(3,2,'&')
-for x,y in [(15,2),(6,7),(19,7),(13,6)]: g.put(x,y,'0')
+# Rebuilt in 0.16: the old one came down to luck (a guard was usually waiting by the exit). Now
+# two floors joined by a drop, stone floors, a tool for each guard. Up top, web the guard coming
+# at you. Drop down, take the web that's waiting and step back to the drop's foot: web the first of
+# the pair there, walk through him, take the pickaxe and trap the second in the stone. The exit is
+# the far left, with everyone behind you.
 level("w3-03-web-weaver","Web Weaver",
- "All stone, four guards, two webs and one pickaxe. Make every one count.",
- g.rows())
+ "All stone, three guards, two webs and one pickaxe. Make every one count.",
+ [
+  "S@@@@@@@@@@@@@@@@@@@@@@@@@",
+  "S@@@@@@@@@@@@@@@@@@@@@@@@@",
+  "S@$& W         0     $  @@",
+  "S@@@@@@@@@@@@@@@@@@@@@@ @@",
+  "S@@@@@@@@@@@@@@@@@@@@@@ @@",
+  "S@@@@@@@@@@@@@@@@@@@@@@ @@",
+  "S  $  0   $   0  $   P  W@",
+  "@@@@@@@@@@@@@@@@@@@@@@@@@@",
+  "@@@@@@@@@@@@@@@@@@@@@@@@@@",
+ ])
 
 # ---------------------------------------------------------------- w3-04 Revolving Door
 g=G(24,9)
