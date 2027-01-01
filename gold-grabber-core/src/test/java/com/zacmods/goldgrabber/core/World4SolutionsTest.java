@@ -33,6 +33,11 @@ class World4SolutionsTest {
                 case 'k' -> r.drop();
                 case 'l' -> r.land();
                 case 'b' -> r.waitUntil("the blast", s -> s.bombs().isEmpty());
+                case 'n' -> {
+                    // n<guard>:<tiles>  wait until that guard is that close on your row
+                    String[] q = arg.split(":");
+                    r.waitUntil("guard close", Route.guardWithin(Integer.parseInt(q[0]), Integer.parseInt(q[1])));
+                }
                 case 'F' -> {
                     // F<guard>:<x>:<y>  wait until that guard is in that cell
                     String[] q = arg.split(":");
@@ -59,61 +64,64 @@ class World4SolutionsTest {
         fail(why);
     }
 
+    // ------------------------------------------------------------------ 4-01 Freeze, Then Blast
+
     @Test
-    void bigTnt() {
-        wins("w4-01-big-tnt", "g4 g6 g11 u1 g7 w60 g12 l g19 g22 c0");
+    void freezeThenBlast() {
+        wins("w4-01-freeze-then-blast", "g2 g8 u1 c4 g12 u-1 w5 g17 g12 l g22 c0");
     }
 
     @Test
-    void slowness() {
-        wins("w4-02-slowness", "g2 g5 g8 w20 u1 c4 g20 g8 c0");
+    void freezeThenBlastWithoutThePotionHeFollowsYou() {
+        fails("unfrozen, the guard follows you down and into the vault", "w4-01-freeze-then-blast",
+                "g2 g8 c4 g12 u-1 w5 g17 g12 l g22 c0");
     }
 
     @Test
-    void slownessWithoutThePotionHeCornersYou() {
-        fails("he should follow you down and corner you", "w4-02-slowness", "g2 g8 c4 g20 g8 c0");
+    void freezeThenBlastStandingByTheBigTntIsFatal() {
+        fails("the crater takes you with it", "w4-01-freeze-then-blast", "g2 g8 u1 c4 g12 u-1 w60");
     }
 
     @Test
     void twoVaults() {
-        wins("w4-03-two-vaults", "g9 g11 g2 g5 u1 g1 b g6 l g4 l c5 g2 g4 c3 g8 l g11 g13 c0");
+        wins("w4-02-two-vaults", "g9 g11 g2 g5 u1 g1 b g6 l g4 l c5 g2 g4 c3 g8 l g11 g13 c0");
     }
 
     @Test
     void twoVaultsTheRightVaultFirstStrandsYou() {
-        fails("the right vault has no way back up", "w4-03-two-vaults", "g9 g11 g2 g5 u1 g1 b g6 l g8 l g11 g4");
+        fails("the right vault has no way back up", "w4-02-two-vaults", "g9 g11 g2 g5 u1 g1 b g6 l g8 l g11 g4");
     }
 
     @Test
     void twoVaultsACraterOverOneVaultMissesTheOther() {
-        fails("a crater over the right vault leaves the left sealed", "w4-03-two-vaults", "g9 g11 g2 g8 u1 g4 b g9 l g11 g5");
+        fails("a crater over the right vault leaves the left sealed", "w4-02-two-vaults", "g9 g11 g2 g8 u1 g4 b g9 l g11 g5");
     }
 
     @Test
     void frozenBridge() {
-        wins("w4-04-frozen-bridge", "g10 F0:7:5 u-1 g12 F1:15:5 u1 g5 g2 g19 g23 g25 c0");
+        wins("w4-03-frozen-bridge", "g10 F0:7:5 u-1 g12 F1:15:5 u1 g5 g2 g19 g23 g25 c0");
     }
 
     @Test
     void frozenBridgeWithoutFreezingTheShaftsAreTooDeep() {
-        fails("a shaft with nobody frozen in it should swallow you", "w4-04-frozen-bridge", "w200 g5 g2");
+        fails("a shaft with nobody frozen in it should swallow you", "w4-03-frozen-bridge", "w200 g5 g2");
     }
 
     @Test
     void coldStorage() {
-        wins("w4-05-cold-storage", "d-1 g20 g2 c8 w20 c1 g19 d1 w60 g20 g22 g23 c3 c5 g24 g23 u1 g23 g22 g20 g19 g20"
+        wins("w4-04-cold-storage", "d-1 g20 g2 c8 w20 c1 g19 d1 w60 g20 g22 g23 c3 c5 g24 g23 u1 g23 g22 g20 g19 g20"
                 + " g19 g18 g16 d-1 w60 g13 c5 c6 c5 c6 c5 c6 c5 u-1 g1 g2 c0");
     }
 
     @Test
     void shockwave() {
-        wins("w4-06-shockwave", "g11 g10 g11 d1 d-1 w20 u-1 g3 g9 g18 g22 g23 d1 w20 g24 g25 g26 c5 c2 g23 g22 g23"
+        wins("w4-05-shockwave", "g11 g10 g11 d1 d-1 w20 u-1 g3 g9 g18 g22 g23 d1 w20 g24 g25 g26 c5 c2 g23 g22 g23"
                 + " g24 g23 g22 g23 g22 g23 g22 g19 g18 g16 g13 g11 g10 g9 g7 u-1 g4 g3 d1 d-1 w20 g1 c0");
     }
 
     @Test
     void theAncientCity() {
-        wins("w4-07-the-ancient-city",
+        wins("w4-06-the-ancient-city",
                 "g8 g11 u1 g4 g7 b"             // big TNT at column 12: the crater's edge is over the shaft
                 + " g10 l g11 g12 F0:14:10 u1"  // he follows you down, into the shaft: freeze him
                 + " g4 g18 g21 g22 g23 c10 c11 c10 c11 c12 c13 c14 g22 g21 g25 d-1 g26 g25 g26 w20"
@@ -122,7 +130,7 @@ class World4SolutionsTest {
 
     @Test
     void theAncientCityACraterInTheWrongPlaceLeavesNoBridge() {
-        fails("blasting further left, he lands in the hall instead of the shaft", "w4-07-the-ancient-city",
+        fails("blasting further left, he lands in the hall instead of the shaft", "w4-06-the-ancient-city",
                 "g8 u1 g3 b g6 l g11 g12 w100 g18");
     }
 }

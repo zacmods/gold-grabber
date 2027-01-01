@@ -69,26 +69,30 @@ level("w1-09-rope-bridge","Rope Bridge",
  g.rows())
 
 # ---------------------------------------------------------------- w1-06 Dig Site
-# A dirt block with gold in pockets. A two-wide pocket lets you dig one layer down; only a
-# three-wide one lets you double-dig. The pocket over the deep gold is a two-wide death trap: the
-# way down is the long way round, B -> D -> C -> E -> the bottom.
-g=G(21,13)
-g.row(0,0,17,' '); g.col(19,0,11,'S')
-g.row(1,1,17,' ')
-g.box(1,2,17,10,'#')
-g.box(4,4,5,4,' ')        # A: the trap (row 4, two wide)
-g.box(11,3,12,3,' ')      # B (row 3, two wide): one dig from the top
-g.box(7,5,13,5,' ')       # D (row 5): one dig from B
-g.box(3,7,8,7,' ')        # C (row 7): one dig from D
-g.box(2,9,4,9,' ')        # E (row 9): one dig from C
-g.row(11,1,19,' ')        # the way out
-g.row(12,1,18,'#')
-g.put(19,11,'S')
-for x,y in [(2,1),(15,1),(11,3),(9,5),(4,7),(2,9),(12,11)]: g.put(x,y,'$')
-g.put(8,1,'&'); g.put(14,11,'0')
+# Trenches: a trench goes as many layers down as it is wide. Three ways into the top block are wide
+# enough (3x3 of dirt): over the left pocket, over the middle of chamber A, and over A's right end
+# dug from the right. Only the left pocket works: its gold can't be reached from anywhere else, while
+# A can be climbed into from the passage below the pocket. The gaps between the stone columns
+# that are only two wide lead nowhere (and bury you). Then a two-wide trench in A's floor into B, and
+# a three-wide trench in B's floor to the bottom.
 level("w1-06-dig-site","Dig Site",
- "Two wide: one layer down. Three wide: two. Count before you dig.",
- g.rows())
+ "A trench goes as many layers down as it is wide: two wide for two layers, three for three. Dig from the far end back towards yourself, and be quick, because holes fill in. Look before you dig: not every way down lets you come back for the gold.",
+ [
+  "                   @S@",
+  "@ $  &        $    @S@",
+  "@###@##@###@##@####@S@",
+  "@###@##@###@##@####@S@",
+  "@###@##@###@##@####@S@",
+  "@ $ @@@@    $   @@@@S@",
+  "@###@@@@@H#@###@@@@@S@",
+  "@###@@@@@H#@###@@@@@S@",
+  "@     $  H@@@   $ @@S@",
+  "@@@@@@@@@@@@@#####@@S@",
+  "@@@@@@@@@@@@@#####@@S@",
+  "@@@@@@@@@@@@@#####@@S@",
+  "@  $             $  S@",
+  "@@@@@@@@@@@@@@@@@@@@@@",
+ ])
 
 # ---------------------------------------------------------------- w1-10 Crossfire
 g=G(28,12)

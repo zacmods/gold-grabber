@@ -1,0 +1,11 @@
+; title: Freeze, Then Blast
+; hint: Throw the splash potion at a guard and he freezes solid for a while: nobody gets past him. Big TNT blasts a crater right through stone, and what it breaks stays broken. Stand well back.
+                     @S@
+@ $ &G  H      0     @S@
+@@@@@@@@H@@@@@@@@@@@@@S@
+@@@@@@@@H@@@@@@@@@@@@@S@
+@@@@@@@@H   B    $  @@S@
+@@@@@@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@@@@@@@@@@@@@@S@
+@@@@@@@@@   $         S@
+@@@@@@@@@@@@@@@@@@@@@@@@

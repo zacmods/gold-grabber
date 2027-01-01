@@ -1,8 +1,7 @@
 ; title: Honey
-; hint: Honey slows everyone in it. Lay it, then dig under it: a guard who falls in sticks fast until the hole fills in on him.
-@S@@@@@@@@@@ @@@@@@@@@@@
-@S@@@@@@@@@@@@@@@@@@@@@@
-@S&Y           0     $ @
-@@@@@@@#@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@
+; hint: Honey slows everyone in it. Lay it on dirt and dig under it, or pour it into a hole with a guard already in: either way he sticks fast until the hole fills in on him.
+@S@@@@@@@@@@  @@@@@@@@@@@@@@@@@@@@
+@S@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@S&Y    P    Y    0           0 $@
+@@@@@@#@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

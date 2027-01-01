@@ -1,8 +1,0 @@
-; title: Pour It In
-; hint: Honey poured into a hole sticks whoever is already in it.
-@S@@@@@@@@@@ @@@@@@@@@@@
-@S@@@@@@@@@@@@@@@@@@@@@@
-@S P &       Y   0    $@
-@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@

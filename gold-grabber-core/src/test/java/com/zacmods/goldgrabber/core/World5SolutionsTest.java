@@ -33,6 +33,11 @@ class World5SolutionsTest {
                 case 'k' -> r.drop();
                 case 'l' -> r.land();
                 case 'b' -> r.waitUntil("the blast", s -> s.bombs().isEmpty());
+                case 'n' -> {
+                    // n<guard>:<tiles>  wait until that guard is that close on your row
+                    String[] q = arg.split(":");
+                    r.waitUntil("guard close", Route.guardWithin(Integer.parseInt(q[0]), Integer.parseInt(q[1])));
+                }
                 case 'F' -> {
                     // F<guard>:<x>:<y>  wait until that guard is in that cell
                     String[] q = arg.split(":");
@@ -59,58 +64,47 @@ class World5SolutionsTest {
         fail(why);
     }
 
+    // ------------------------------------------------------------------ 5-01 Honey
+
     @Test
     void honey() {
-        wins("w5-01-honey", "g6 u1 d1 t0 g21 g1 c0");
+        wins("w5-01-honey", "g3 g5 u1 n0:3 d1 t0 g8 g10 n1:3 d1 t1 g13 g12 u-1 g32 g1 c0");
     }
 
     @Test
-    void honeyAPlainHoleDoesntHoldHimLongEnough() {
-        fails("he climbs out and corners you in the dead end", "w5-01-honey", "g6 d1 t0 g21 g1 c0");
+    void honeyAPlainHoleDoesntHoldTheFirstGuard() {
+        fails("without the honey under him, the first guard climbs out and corners you",
+                "w5-01-honey", "g3 g4 u-1 g5 n0:3 d1 t0 g8 g10 n1:3 d1 t1 g13 g12 u-1 g32 g1 c0");
     }
 
     @Test
-    void pourItIn() {
-        wins("w5-02-pour-it-in", "g3 g7 d1 t0 g13 g9 u-1 g22 g1 c0");
-    }
-
-    @Test
-    void pourItInWithoutTheHoneyHeGetsOut() {
-        fails("a plain pickaxe hole lets him out", "w5-02-pour-it-in", "g3 g7 d1 t0 g22 g1 c0");
-    }
-
-    @Test
-    void wading() {
-        wins("w5-03-wading", "g11 d1 g7 t0 u1 g7 d1 t1 g24 g1 c0");
-    }
-
-    @Test
-    void wadingTheSecondGuardNeedsTheJarToo() {
-        fails("the second guard climbs out of a plain hole", "w5-03-wading", "g11 d1 g7 t0 g7 d1 t1 g24 g1 c0");
+    void honeyTheSecondGuardNeedsTheSecondJar() {
+        fails("a plain pickaxe hole lets the second guard out", "w5-01-honey",
+                "g3 g5 u1 n0:3 d1 t0 g8 g10 n1:3 d1 t1 g32 g1 c0");
     }
 
     @Test
     void beeLine() {
-        wins("w5-04-bee-line", "g15 u-1 d-1 g16 d-1 g20 w100 w100 g22 g12 c6 g22 g1 g12 c2 g1 c0");
+        wins("w5-02-bee-line", "g15 u-1 d-1 g16 d-1 g20 w100 w100 g22 g12 c6 g22 g1 g12 c2 g1 c0");
     }
 
     @Test
     void beeLineTwoPlainHolesDontDoIt() {
-        fails("the first guard climbs out", "w5-04-bee-line", "g15 d-1 g16 d-1 g20 w100 w100 g22 g12 c6 g22 g1 g12 c2 g1 c0");
+        fails("the first guard climbs out", "w5-02-bee-line", "g15 d-1 g16 d-1 g20 w100 w100 g22 g12 c6 g22 g1 g12 c2 g1 c0");
     }
 
     @Test
     void slowLane() {
-        wins("w5-05-slow-lane", "g11 g10 g11 g12 d1 g9 g10 d1 t1 g22 g19 c6 g22 g1 g4 c2 g1 c0");
+        wins("w5-03-slow-lane", "g11 g10 g11 g12 d1 g9 g10 d1 t1 g22 g19 c6 g22 g1 g4 c2 g1 c0");
     }
 
     @Test
     void theHive() {
-        wins("w5-06-the-hive", "g19 g16 d1 g13 g9 g7 g26 g23 c6 g26 g25 g17 g16 g15 g16 d-1 g17 g22 g23 c5 c4 c3 c2 g22 g21 g20 g19 g18 g17 g16 g15 g14 g13 g12 g11 u-1 d-1 t0 g4 c6 g1 g13 c10 g1 g13 c6 g9 d1 g4 c2 g23 c6 g13 c10 g26 g13 c6 g4 c2 g1 c0");
+        wins("w5-04-the-hive", "g19 g16 d1 g13 g9 g7 g26 g23 c6 g26 g25 g17 g16 g15 g16 d-1 g17 g22 g23 c5 c4 c3 c2 g22 g21 g20 g19 g18 g17 g16 g15 g14 g13 g12 g11 u-1 d-1 t0 g4 c6 g1 g13 c10 g1 g13 c6 g9 d1 g4 c2 g23 c6 g13 c10 g26 g13 c6 g4 c2 g1 c0");
     }
 
     @Test
     void theHiveWithoutPouringTheHoneyFails() {
-        fails("the guard climbs back out", "w5-06-the-hive", "g19 g16 d1 g13 g9 g7 g26 g23 c6 g26 g25 g17 g16 g15 g16 d-1 g17 g22 g23 c5 c4 c3 c2 g22 g21 g20 g19 g18 g17 g16 g15 g14 g13 g12 g11 d-1 t0 g4 c6 g1 g13 c10 g1 g13 c6 g9 d1 g4 c2 g23 c6 g13 c10 g26 g13 c6 g4 c2 g1 c0");
+        fails("the guard climbs back out", "w5-04-the-hive", "g19 g16 d1 g13 g9 g7 g26 g23 c6 g26 g25 g17 g16 g15 g16 d-1 g17 g22 g23 c5 c4 c3 c2 g22 g21 g20 g19 g18 g17 g16 g15 g14 g13 g12 g11 d-1 t0 g4 c6 g1 g13 c10 g1 g13 c6 g9 d1 g4 c2 g23 c6 g13 c10 g26 g13 c6 g4 c2 g1 c0");
     }
 }

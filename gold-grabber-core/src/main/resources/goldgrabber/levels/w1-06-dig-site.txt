@@ -1,15 +1,16 @@
 ; title: Dig Site
-; hint: Two wide: one layer down. Three wide: two. Count before you dig.
-                  @S@
-@ $     &      $  @S@
-@#################@S@
-@##########$ #####@S@
-@###  ############@S@
-@######  $    ####@S@
-@#################@S@
-@## $    #########@S@
-@#################@S@
-@#$  #############@S@
-@#################@S@
-@           $ 0    S@
-@##################@@
+; hint: A trench goes as many layers down as it is wide: two wide for two layers, three for three. Dig from the far end back towards yourself, and be quick, because holes fill in. Look before you dig: not every way down lets you come back for the gold.
+                   @S@
+@ $  &        $    @S@
+@###@##@###@##@####@S@
+@###@##@###@##@####@S@
+@###@##@###@##@####@S@
+@ $ @@@@    $   @@@@S@
+@###@@@@@H#@###@@@@@S@
+@###@@@@@H#@###@@@@@S@
+@     $  H@@@   $ @@S@
+@@@@@@@@@@@@@#####@@S@
+@@@@@@@@@@@@@#####@@S@
+@@@@@@@@@@@@@#####@@S@
+@  $             $  S@
+@@@@@@@@@@@@@@@@@@@@@@

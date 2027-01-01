@@ -140,27 +140,33 @@ class RegularLevelsTest {
 
     @Test
     void digSite() {
-        play("w1-06-dig-site")
-                .go(2).go(15)               // the top gold: no coming back up
-                .go(10).dig(1).go(11).land()        // into B (one layer)
-                .dig(1).go(12).land()               // B -> D
-                .go(9).go(8).dig(-1).go(7).land()   // D -> C, from its left end only
-                .go(4).dig(-1).go(3).land()         // C -> E
-                .go(2).go(3).dig(-1).go(2).land()   // E -> the bottom
-                .dig(1).waitUntil("guard trapped", Route.guardTrapped(0))
-                .go(12)
-                .go(19).climb(0)
+        follow(play("w1-06-dig-site"),
+                "g2 g14"                                            // the surface gold
+                + " g2 d-1 g3 d-1 g4 d-1"                           // a three-wide trench over the left pocket, from its right
+                + " g3 g2 d-1 g3 d-1 g2 d-1 g1 l"                   // down through three layers
+                + " g2 d1 g1 d1 g2 d1 g3 l"                         // the pocket's gold, then two wide into the passage
+                + " g6 g9 c5 g12"                                   // up the ladder into A: its gold
+                + " d1 g11 d1 g12 d1 g13 l"                         // two wide through A's floor into B
+                + " g16 g15 d1 g14 d1 g13 d1"                       // B's gold, then three wide through its floor
+                + " g14 g15 d1 g14 d1 g15 d1 g16 l"
+                + " g17 g3 g20 c0")
                 .won();
     }
 
     @Test
-    void digSiteTheShortcutPocketIsADeathTrap() {
-        assertFails("the two-wide pocket over the deep gold should lead nowhere", () ->
-                play("w1-06-dig-site")
-                        .go(2).go(15)
-                        .go(6).dig(-1).go(7).dig(-1).go(6).land().dig(-1).go(5).land()   // double dig into A
-                        .go(4).dig(1).go(5).land()
-                        .go(4));
+    void digSiteTheMiddleFirstStrandsTheLeftGold() {
+        assertFails("in through the middle, the left pocket's gold is out of reach for good", () ->
+                follow(play("w1-06-dig-site"),
+                        "g2 g14 g9 d1 g8 d1 g7 d1 g8 g9 d1 g8 d1 g9 d1 g10 l"
+                        + " g12 d1 g11 d1 g12 d1 g13 l"
+                        + " g16 g15 d1 g14 d1 g13 d1 g14 g15 d1 g14 d1 g15 d1 g16 l"
+                        + " g17 g3 g20 c0"));
+    }
+
+    @Test
+    void digSiteTwoWideIsNotEnough() {
+        assertFails("a two-wide trench through three layers leaves you in a hole that fills in", () ->
+                follow(play("w1-06-dig-site"), "g2 g14 g12 d1 g11 d1 g12 w200 g13"));
     }
 
     // ------------------------------------------------------------------ 1-18 Crossfire

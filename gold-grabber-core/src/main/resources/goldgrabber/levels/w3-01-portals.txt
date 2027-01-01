@@ -1,7 +1,12 @@
 ; title: Portals
-; hint: Walk into a portal, come out of its twin. Same number, same pair.
-@@@@@@@@@@@@@@@@@@@@@@@S@@
-@@@@@@@@@@@@@@@@@@@@@@@S@@
-@&  $ 1@1 $  $   2@2 $ S @
-@@@@@@@@@@@@@@@@@@@@@@@@@@
-@@@@@@@@@@@@@@@@@@@@@@@@@@
+; hint: Walk into a portal and you come out of its twin. One hanging in the air only works one way. Guards walk into portals too, and never see them coming.
+S@@@@@@@@@@@@@@@@@@@@@@@
+S@@@@@@@@@@@@@@@@@@@@@@@
+S@& $ 1@1 $    2  @@@@@@
+S@@@@@@@@@@@@@@@@@@@@@@@
+S      ------H     2   @
+S            H         @
+S    0    3  H   $     @
+@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@  3  @@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@
