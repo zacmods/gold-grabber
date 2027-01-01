@@ -1,0 +1,4 @@
+commit=6519bce6baf048deb505ed2275161dc2b3de0236
+outcome=success
+smoke=success
+run=https://github.com/zacmods/gold-grabber/actions/runs/53193752608

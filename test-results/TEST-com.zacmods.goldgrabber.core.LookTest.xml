@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.LookTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-01T20:17:13.598Z" hostname="runnervmtxfie" time="0.98">
+  <properties/>
+  <testcase name="backdropsStayInTheirBoxBehindTheBoard()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.905"/>
+  <testcase name="onlyStoneBuriedOnAllEightSidesIsHollow()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.002"/>
+  <testcase name="noBuiltInBoardHidesAnythingYouCanReach()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.019"/>
+  <testcase name="eachBuiltInWorldHasItsOwnTheme()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.001"/>
+  <testcase name="everyWorldGetsADifferentScene()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.04"/>
+  <testcase name="neighbouringScenesNeverTouch()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.001"/>
+  <testcase name="theExitIsTheTopOfEachEscapeClimb()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.003"/>
+  <testcase name="diggableAndSolidNeverLookAlike()" classname="com.zacmods.goldgrabber.core.LookTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

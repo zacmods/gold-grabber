@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.RegularLevelsTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2027-01-01T20:17:14.594Z" hostname="runnervmtxfie" time="0.079">
+  <properties/>
+  <testcase name="ropeBridgeOneHoleIsNotEnough()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.007"/>
+  <testcase name="quarry()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="digSiteTwoWideIsNotEnough()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="quarryLandingRightOfTheTntCostsYouTheWall()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.004"/>
+  <testcase name="oneWayDownTheSecondNearestDropStrandsYouToo()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.009"/>
+  <testcase name="demolition()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.003"/>
+  <testcase name="ropeBridge()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.005"/>
+  <testcase name="quarryTheNearChamberHasNoWayOn()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.001"/>
+  <testcase name="switchback()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.003"/>
+  <testcase name="deepMineWithoutTheWallTheMiddleGuardCornersYou()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.003"/>
+  <testcase name="deepMine()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.004"/>
+  <testcase name="deepMineOneTrapDoesntStopTheBottomPair()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.003"/>
+  <testcase name="powderKeg()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="rockslide()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="oneWayDown()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.003"/>
+  <testcase name="oneWayDownTheNearestDropStrandsYou()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="digSiteTheMiddleFirstStrandsTheLeftGold()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="crossfire()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="demolitionTheWallFirstClosesBeforeYouGetThere()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <testcase name="digSite()" classname="com.zacmods.goldgrabber.core.RegularLevelsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

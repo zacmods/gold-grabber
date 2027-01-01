@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.BoardStateTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2027-01-01T20:17:13.400Z" hostname="runnervmtxfie" time="0.051">
+  <properties/>
+  <testcase name="touchingAGuardKillsTheRunner()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="trappedGuardDropsCarriedGoldOnTopOfTheHole()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.005"/>
+  <testcase name="cannotDigSolidOrUnderALadder()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.0"/>
+  <testcase name="sameSeedAndInputsGiveTheSameGame()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.015"/>
+  <testcase name="walkingOffALedgeFallsAndLands()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="holeRefillingCrushesATrappedGuardWhoRespawnsAtTheTop()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.004"/>
+  <testcase name="doubleDigGetsThroughTwoLayers()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.002"/>
+  <testcase name="barsHoldYouAndDownDropsYou()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.001"/>
+  <testcase name="guardFallsInRunnerWalksOverItsHeadThenItClimbsOut()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.004"/>
+  <testcase name="digOpensHoleDiagonallyAndItRefills()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.001"/>
+  <testcase name="climbingUpALadderLetsYouStandOnTop()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.0"/>
+  <testcase name="cannotDigUnderAGuard()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.001"/>
+  <testcase name="runnerInsideARefillingHoleIsCrushed()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.001"/>
+  <testcase name="collectingAllGoldRevealsLaddersAndReachingTheTopWins()" classname="com.zacmods.goldgrabber.core.BoardStateTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

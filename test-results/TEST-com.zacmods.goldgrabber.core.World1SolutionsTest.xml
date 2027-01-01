@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zacmods.goldgrabber.core.World1SolutionsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2027-01-01T20:17:14.709Z" hostname="runnervmtxfie" time="0.04">
+  <properties/>
+  <testcase name="baitStayingUpTopTheGuardNeverFillsTheGap()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.002"/>
+  <testcase name="goldThiefDawdlingLosesTheGoldInThePit()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="goldThief()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.002"/>
+  <testcase name="groundRules()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="bait()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.006"/>
+  <testcase name="belowTheSurface()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.001"/>
+  <testcase name="belowTheSurfaceTheFakeBlockFirstStrandsYou()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.003"/>
+  <testcase name="headsUp()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.002"/>
+  <testcase name="headsUpDiggingLateGetsYouCornered()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.005"/>
+  <testcase name="groundRulesDiggingDownTooSoonStrandsYou()" classname="com.zacmods.goldgrabber.core.World1SolutionsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
